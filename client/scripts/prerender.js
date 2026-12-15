@@ -105,6 +105,12 @@ const coreRoutes = [
     seoKey: 'industries',
     h1Key: 'sec_ind_title',
     descKey: 'seo_industries_desc'
+  },
+  {
+    path: 'news',
+    seoKey: 'news',
+    h1Key: 'nav_news_social',
+    descKey: 'seo_news_desc'
   }
 ];
 

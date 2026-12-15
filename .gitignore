@@ -20,5 +20,8 @@ client/.env*.local
 # Temporary scratch scripts
 scratch/
 
+#Catalogue
+Catalogue/*
+
 # html
 google2c5d311f18436287.html

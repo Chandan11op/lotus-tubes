@@ -99,6 +99,10 @@ const enquirySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: null
     },
+    lineItems: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: []
+    },
     notes: {
       type: String,
       default: ''

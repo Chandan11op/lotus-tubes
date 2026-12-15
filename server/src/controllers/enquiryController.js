@@ -32,9 +32,29 @@ export const createEnquiry = async (req, res, next) => {
       finish,
       sizes,
       country,
-      sourceChannel
+      sourceChannel,
+      items
     } = req.body;
 
+    // Normalize multi-product line items if supplied
+    const normalizedItems = Array.isArray(items) && items.length > 0
+      ? items.map((it) => ({
+          productId: sanitizeText(it.productId || '', 80),
+          productName: sanitizeText(it.productName || 'Sanitary Component', 120),
+          category: sanitizeText(it.category || '', 80),
+          grade: sanitizeText(it.grade || 'SS 316L', 50),
+          productType: sanitizeText(it.productType || '', 80),
+          nominalSize: sanitizeText(it.nominalSize || '', 50),
+          outsideDiameter: sanitizeText(it.outsideDiameter || '', 50),
+          wallThickness: sanitizeText(it.wallThickness || '', 50),
+          standard: sanitizeText(it.standard || '', 80),
+          finish: sanitizeText(it.finish || 'Electro Polished (EP)', 50),
+          quantity: sanitizeText(String(it.quantity || '1'), 50),
+          unit: sanitizeText(it.unit || 'Pcs', 20)
+        }))
+      : [];
+
+    const firstItem = normalizedItems[0] || null;
     const reference = generateReference('LT-RFQ');
     const samplePdfUrl = '/sample-quotation.pdf';
     const userId = req.user ? (req.user.id || req.user._id) : null;
@@ -47,17 +67,29 @@ export const createEnquiry = async (req, res, next) => {
     const safeCountry = sanitizeText(country || 'India', 50);
     const safeLocation = sanitizeText(location || 'Mumbai, Maharashtra', 120);
     const safeNotes = sanitizeText(notes || '', 1000);
-    const safeGrade = sanitizeText(materialGrade || grade || 'SS 316L', 50);
-    const safeFinish = sanitizeText(finish || 'Electro Polished (EP)', 50);
-    const safeNominalSize = sanitizeText(nominalSize || '', 50);
-    const safeOD = sanitizeText(outsideDiameter || '', 50);
-    const safeThickness = sanitizeText(wallThickness || '', 50);
-    const safeStandard = sanitizeText(standard || '', 80);
-    const safeProductType = sanitizeText(productType || '', 80);
-    const safeUnit = sanitizeText(unit || 'Meter', 20);
-    const safeSizes = sanitizeText(sizes || (safeNominalSize ? `${safeNominalSize} (${safeOD}) x ${safeThickness}` : ''), 100);
-    const safeQuantity = sanitizeText(String(quantity || '1'), 50);
-    const safeProductName = sanitizeText(productName || 'Sanitary Component', 120);
+    const safeGrade = sanitizeText(materialGrade || grade || firstItem?.grade || 'SS 316L', 50);
+    const safeFinish = sanitizeText(finish || firstItem?.finish || 'Electro Polished (EP)', 50);
+    const safeNominalSize = sanitizeText(nominalSize || firstItem?.nominalSize || '', 50);
+    const safeOD = sanitizeText(outsideDiameter || firstItem?.outsideDiameter || '', 50);
+    const safeThickness = sanitizeText(wallThickness || firstItem?.wallThickness || '', 50);
+    const safeStandard = sanitizeText(standard || firstItem?.standard || '', 80);
+    const safeProductType = sanitizeText(productType || firstItem?.productType || '', 80);
+    const safeUnit = sanitizeText(unit || firstItem?.unit || 'Meter', 20);
+    const safeSizes = sanitizeText(
+      sizes ||
+        (normalizedItems.length > 1
+          ? normalizedItems.map((i) => `${i.productName}: ${i.nominalSize}`).join(' | ')
+          : safeNominalSize
+          ? `${safeNominalSize} (${safeOD}) x ${safeThickness}`
+          : ''),
+      300
+    );
+    const safeQuantity = normalizedItems.length > 1
+      ? `${normalizedItems.length} Products (${normalizedItems.map((i) => `${i.quantity} ${i.unit}`).join(', ')})`
+      : sanitizeText(String(quantity || firstItem?.quantity || '1'), 50);
+    const safeProductName = normalizedItems.length > 1
+      ? sanitizeText(`${normalizedItems[0].productName} + ${normalizedItems.length - 1} more products`, 180)
+      : sanitizeText(productName || firstItem?.productName || 'Sanitary Component', 120);
 
     if (!name || !company || !email) {
       return errorResponse(res, 'Customer name, company, and valid email are required', 400);
@@ -87,7 +119,7 @@ export const createEnquiry = async (req, res, next) => {
     // 1. Persist immediately to MongoDB Atlas to ensure zero data loss & instant response
     const savedEnquiry = await Enquiry.create({
       reference,
-      productId: productId || '',
+      productId: productId || firstItem?.productId || '',
       productName: safeProductName,
       name,
       company,
@@ -106,6 +138,8 @@ export const createEnquiry = async (req, res, next) => {
       quantity: safeQuantity,
       sizes: safeSizes,
       finish: safeFinish,
+      customSpecifications: normalizedItems.length > 0 ? { isMultiProduct: normalizedItems.length > 1, items: normalizedItems } : null,
+      lineItems: normalizedItems,
       notes: safeNotes,
       sourceChannel: sourceChannel || 'Website RFQ',
       priority: 'Medium',
@@ -153,7 +187,8 @@ export const createEnquiry = async (req, res, next) => {
       quantity: safeQuantity,
       unit: safeUnit,
       destination: safeLocation,
-      notes: safeNotes
+      notes: safeNotes,
+      items: normalizedItems
     });
 
     const customerEmailText = buildQuotationAcknowledgementText({
@@ -168,7 +203,8 @@ export const createEnquiry = async (req, res, next) => {
       quantity: safeQuantity,
       unit: safeUnit,
       destination: safeLocation,
-      notes: safeNotes
+      notes: safeNotes,
+      items: normalizedItems
     });
 
     const internalEmailHtml = `
@@ -177,12 +213,20 @@ export const createEnquiry = async (req, res, next) => {
       <p><strong>Company:</strong> ${escapeHtml(company)}</p>
       <p><strong>Email:</strong> ${escapeHtml(email)}</p>
       <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
-      <p><strong>Product:</strong> ${escapeHtml(safeProductName)}</p>
-      <p><strong>Grade:</strong> ${escapeHtml(safeGrade)}</p>
-      <p><strong>Nominal Size:</strong> ${escapeHtml(safeNominalSize)} ${safeOD ? `(OD: ${escapeHtml(safeOD)})` : ''}</p>
-      <p><strong>Wall Thickness:</strong> ${escapeHtml(safeThickness)}</p>
-      <p><strong>Standard:</strong> ${escapeHtml(safeStandard)}</p>
-      <p><strong>Quantity:</strong> ${escapeHtml(safeQuantity)} ${escapeHtml(safeUnit)}</p>
+      <p><strong>Product Summary:</strong> ${escapeHtml(safeProductName)}</p>
+      ${normalizedItems.length > 0 ? `
+        <h3>Requested Products (${normalizedItems.length})</h3>
+        <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; font-size: 13px;">
+          <tr><th>Product</th><th>Grade</th><th>Size</th><th>Wall / End</th><th>Standard</th><th>Qty</th></tr>
+          ${normalizedItems.map((it) => `<tr><td>${escapeHtml(it.productName)}</td><td>${escapeHtml(it.grade)}</td><td>${escapeHtml(it.nominalSize)}</td><td>${escapeHtml(it.wallThickness)}</td><td>${escapeHtml(it.standard)}</td><td>${escapeHtml(it.quantity)} ${escapeHtml(it.unit)}</td></tr>`).join('')}
+        </table>
+      ` : `
+        <p><strong>Grade:</strong> ${escapeHtml(safeGrade)}</p>
+        <p><strong>Nominal Size:</strong> ${escapeHtml(safeNominalSize)} ${safeOD ? `(OD: ${escapeHtml(safeOD)})` : ''}</p>
+        <p><strong>Wall Thickness:</strong> ${escapeHtml(safeThickness)}</p>
+        <p><strong>Standard:</strong> ${escapeHtml(safeStandard)}</p>
+        <p><strong>Quantity:</strong> ${escapeHtml(safeQuantity)} ${escapeHtml(safeUnit)}</p>
+      `}
       <p><strong>Delivery Location:</strong> ${escapeHtml(safeLocation)}</p>
       <p><strong>Notes:</strong> ${escapeHtml(safeNotes || 'None')}</p>
     `;
@@ -226,6 +270,7 @@ export const createEnquiry = async (req, res, next) => {
           reference,
           productName: safeProductName,
           quantity: safeQuantity,
+          items: normalizedItems,
           samplePdfUrl: 'https://lotustubes.com/sample-quotation.pdf'
         });
 

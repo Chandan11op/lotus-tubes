@@ -343,7 +343,7 @@ export const Navbar = ({ onToggleMobile }) => {
 
           {/* About Us */}
           <a
-            href="#about"
+            href={localizePath('/about', currentLang)}
             className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors"
           >
             {t('nav_about', 'About Us')}
@@ -351,7 +351,7 @@ export const Navbar = ({ onToggleMobile }) => {
 
           {/* News and Social Activities */}
           <a
-            href="#news-social"
+            href={localizePath('/news', currentLang)}
             className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
           >
             {t('nav_news_social', 'News and Social Activities')}
@@ -359,7 +359,7 @@ export const Navbar = ({ onToggleMobile }) => {
 
           {/* Contact Us */}
           <a
-            href="#contact"
+            href={localizePath('/contact', currentLang)}
             className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors"
           >
             {t('nav_contact', 'Contact Us')}

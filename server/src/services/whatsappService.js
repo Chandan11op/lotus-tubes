@@ -304,10 +304,13 @@ export const sendApprovedDocumentWhatsApp = async ({
 /**
  * Backward compatibility: Agent 1 (Ananya Mehta) Quotation dispatch
  */
-export const sendWhatsAppQuotation = async ({ phone, customerName, reference, productName, quantity, samplePdfUrl }) => {
+export const sendWhatsAppQuotation = async ({ phone, customerName, reference, productName, quantity, samplePdfUrl, items = [] }) => {
   const normalizedPhone = normalizePhoneNumber(phone);
-  const directLink = `https://wa.me/919930430789?text=${encodeURIComponent(
-    `Hello Lotus Tubes, I submitted quotation request ${reference} for ${productName || 'Sanitary Component'} (Qty: ${quantity}).`
+  const itemsLabel = Array.isArray(items) && items.length > 0
+    ? items.map((i, idx) => `${idx + 1}) ${i.productName} (${i.grade}, ${i.nominalSize}, Qty: ${i.quantity} ${i.unit})`).join('; ')
+    : `${productName || 'Sanitary Component'} (Qty: ${quantity})`;
+  const directLink = `https://wa.me/919867304316?text=${encodeURIComponent(
+    `Hello Lotus Tubes, I submitted quotation request ${reference} for ${itemsLabel}.`
   )}`;
 
   if (!isWhatsAppConfigured()) {
@@ -320,13 +323,46 @@ export const sendWhatsAppQuotation = async ({ phone, customerName, reference, pr
   }
 
   const pdfUrl = samplePdfUrl || `${config.backendPublicUrl}/sample-quotation.pdf`;
-  const bodyText = `Dear ${customerName || 'Customer'},\n\nThank you for choosing Lotus Tubes.\n\nYour Quotation Request (Ref: *${reference}*) for *${productName || 'Sanitary Component'}* (Qty: ${quantity}) has been registered.\n\nOur commercial sales lead *Ananya Mehta* and Super Admin *Chirag Shah* are preparing your formal quote within 24 hours.\n\nDownload Initial Specification: ${pdfUrl}\n\n*Lotus Tubes (Lotus Impex)*\nSales Desk: +91 99304 30789\nEmail: sales@lotustubes.com`;
+  const bodyText = `Dear ${customerName || 'Customer'},\n\nThank you for choosing Lotus Tubes.\n\nYour Quotation Request (Ref: *${reference}*) for:\n${Array.isArray(items) && items.length > 0 ? items.map((i, idx) => `• ${idx + 1}. *${i.productName}* — ${i.grade}, ${i.nominalSize} (Qty: ${i.quantity} ${i.unit})`).join('\n') : `*${productName || 'Sanitary Component'}* (Qty: ${quantity})`}\n\nhas been registered. Our commercial sales team is preparing your formal quote within 24 hours.\n\nDownload Initial Specification: ${pdfUrl}\n\n*Lotus Tubes (Lotus Impex)*\nSales Desk: +91 9867304316\nEmail: sales@lotustubes.com`;
 
   return sendWhatsAppMessage({
     to: normalizedPhone,
     type: 'text',
     text: { body: bodyText }
   });
+};
+
+/**
+ * Contact Us & Home Query Auto-Acknowledgement on WhatsApp
+ */
+export const sendWhatsAppContactAcknowledgement = async ({ phone, customerName, reference, subject }) => {
+  const normalizedPhone = normalizePhoneNumber(phone);
+  const bizWa = (config.whatsapp.businessNumber || '919867304316').replace(/[^0-9]/g, '');
+  const directLink = `https://wa.me/${bizWa}?text=${encodeURIComponent(
+    `Hello Lotus Tubes, regarding my query (Ref: ${reference}) - ${subject || 'Product Enquiry'}.`
+  )}`;
+
+  if (!isWhatsAppConfigured()) {
+    return {
+      success: false,
+      status: 'not_configured',
+      message: 'WhatsApp Business API credentials not configured on server.',
+      directLink
+    };
+  }
+
+  const bodyText = `Dear ${customerName || 'Valued Client'},\n\nThank you for contacting *Lotus Tubes*.\n\nWe have received your query (Ref: *${reference}*) regarding *${subject || 'Sanitary Stainless Steel Enquiry'}*.\n\nOur technical & commercial sales team in Mumbai is reviewing your message and will respond shortly via Email & WhatsApp.\n\n*Lotus Tubes Sales Desk*\nTel / WhatsApp: +91 9867304316\nEmail: sales@lotustubes.com`;
+
+  const result = await sendWhatsAppMessage({
+    to: normalizedPhone,
+    type: 'text',
+    text: { body: bodyText }
+  });
+
+  return {
+    ...result,
+    directLink
+  };
 };
 
 /**

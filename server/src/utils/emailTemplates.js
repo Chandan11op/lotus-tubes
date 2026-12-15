@@ -178,9 +178,46 @@ export const buildQuotationAcknowledgementEmail = ({
   quantity,
   unit = 'Meter',
   destination,
-  notes
+  notes,
+  items = []
 }) => {
   const displayRef = referenceNumber || reference || 'QT-PENDING';
+  const hasMultiItems = Array.isArray(items) && items.length > 0;
+
+  const multiItemsHtml = hasMultiItems
+    ? `
+      <div style="margin-top: 14px;">
+        <h4 style="margin: 0 0 8px 0; font-size: 12.5px; font-weight: 800; color: ${BRAND_NAVY}; text-transform: uppercase;">
+          Requested Line Items (${items.length})
+        </h4>
+        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse; font-size: 12px;">
+          <thead>
+            <tr style="background-color: ${BRAND_NAVY}; color: ${BRAND_WHITE};">
+              <th style="padding: 8px; text-align: left;">Product</th>
+              <th style="padding: 8px; text-align: left;">Grade</th>
+              <th style="padding: 8px; text-align: left;">Size / Wall</th>
+              <th style="padding: 8px; text-align: left;">Standard</th>
+              <th style="padding: 8px; text-align: right;">Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items
+              .map(
+                (it, idx) => `
+              <tr style="background-color: ${idx % 2 === 0 ? BRAND_WHITE : BRAND_LIGHT_BG}; border-bottom: 1px solid ${BRAND_BORDER};">
+                <td style="padding: 8px; color: ${BRAND_TEXT}; font-weight: 600;">${escapeHtml(it.productName || 'Sanitary Component')}</td>
+                <td style="padding: 8px; color: ${BRAND_TEXT};">${escapeHtml(it.grade || 'SS 316L')}</td>
+                <td style="padding: 8px; color: ${BRAND_TEXT};">${escapeHtml(it.nominalSize || '')}${it.wallThickness ? ` / ${escapeHtml(it.wallThickness)}` : ''}</td>
+                <td style="padding: 8px; color: ${BRAND_TEXT};">${escapeHtml(it.standard || '—')}</td>
+                <td style="padding: 8px; color: ${BRAND_NAVY}; font-weight: 700; text-align: right;">${escapeHtml(String(it.quantity || '1'))} ${escapeHtml(it.unit || 'Pcs')}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `
+    : '';
 
   const contentHtml = `
     <h2 style="color: ${BRAND_NAVY}; margin: 0 0 12px 0; font-size: 20px; font-weight: 800;">
@@ -212,6 +249,7 @@ export const buildQuotationAcknowledgementEmail = ({
           <td style="width: 40%; color: ${BRAND_MUTED};"><strong>Quotation Reference:</strong></td>
           <td style="color: ${BRAND_BLUE}; font-weight: 700; font-family: monospace; font-size: 14px;">${escapeHtml(displayRef)}</td>
         </tr>
+        ${!hasMultiItems ? `
         <tr>
           <td style="color: ${BRAND_MUTED};"><strong>Product:</strong></td>
           <td style="color: ${BRAND_TEXT}; font-weight: 600;">${escapeHtml(productName || 'Sanitary Component')}</td>
@@ -239,7 +277,11 @@ export const buildQuotationAcknowledgementEmail = ({
         <tr>
           <td style="color: ${BRAND_MUTED};"><strong>Quantity:</strong></td>
           <td style="color: ${BRAND_TEXT}; font-weight: 600;">${escapeHtml(String(quantity))} ${escapeHtml(unit)}</td>
-        </tr>
+        </tr>` : `
+        <tr>
+          <td style="color: ${BRAND_MUTED};"><strong>Requested Scope:</strong></td>
+          <td style="color: ${BRAND_TEXT}; font-weight: 600;">${items.length} Configured Products</td>
+        </tr>`}
         ${destination ? `
         <tr>
           <td style="color: ${BRAND_MUTED};"><strong>Delivery Destination:</strong></td>
@@ -251,6 +293,7 @@ export const buildQuotationAcknowledgementEmail = ({
           <td style="color: ${BRAND_TEXT};">${escapeHtml(notes)}</td>
         </tr>` : ''}
       </table>
+      ${multiItemsHtml}
     </div>
 
     <p style="margin: 0 0 14px 0; font-size: 13px; line-height: 1.6; color: #475569;">
@@ -284,9 +327,19 @@ export const buildQuotationAcknowledgementText = ({
   quantity,
   unit = 'Meter',
   destination,
-  notes
+  notes,
+  items = []
 }) => {
   const displayRef = referenceNumber || reference || 'QT-PENDING';
+  const itemsText = Array.isArray(items) && items.length > 0
+    ? items
+        .map(
+          (it, idx) =>
+            `  ${idx + 1}. ${it.productName} | Grade: ${it.grade} | Size: ${it.nominalSize}${it.wallThickness ? ` x ${it.wallThickness}` : ''} | Std: ${it.standard || 'Standard'} | Qty: ${it.quantity} ${it.unit}`
+        )
+        .join('\n')
+    : `- Product: ${productName || 'Sanitary Component'}\n${materialGrade ? `- Material Grade: ${materialGrade}\n` : ''}${nominalSize ? `- Nominal Size: ${nominalSize}${outsideDiameter ? ` (OD: ${outsideDiameter})` : ''}\n` : ''}${wallThickness ? `- Wall Thickness: ${wallThickness}\n` : ''}${standard ? `- Standard: ${standard}\n` : ''}- Quantity: ${quantity} ${unit}`;
+
   return `
 Dear ${customerName || 'Valued Client'},
 
@@ -297,8 +350,7 @@ Our commercial team is reviewing your requirements and will work towards sharing
 
 Submitted Requirement Summary:
 - Quotation Reference: ${displayRef}
-- Product: ${productName || 'Sanitary Component'}
-${materialGrade ? `- Material Grade: ${materialGrade}\n` : ''}${nominalSize ? `- Nominal Size: ${nominalSize}${outsideDiameter ? ` (OD: ${outsideDiameter})` : ''}\n` : ''}${wallThickness ? `- Wall Thickness: ${wallThickness}\n` : ''}${standard ? `- Standard: ${standard}\n` : ''}- Quantity: ${quantity} ${unit}
+${itemsText}
 ${destination ? `- Destination: ${destination}\n` : ''}${notes ? `- Notes: ${notes}\n` : ''}
 
 Contact / Assistance:

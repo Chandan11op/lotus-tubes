@@ -3,7 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { CONFIG } from '../data/siteData';
 import { apiService } from '../services/api';
 
-export const HomeView = ({ onOpenEnquiry }) => {
+export const HomeView = ({ onOpenEnquiry, onNotify }) => {
   const { t, currentLang, localizePath } = useLanguage();
 
   const rawPhone = (CONFIG.primaryPhone || '+91 9867304316').replace(/\s+/g, '');
@@ -12,28 +12,35 @@ export const HomeView = ({ onOpenEnquiry }) => {
     'Hello Lotus Tubes, I am interested in Stainless Steel Sanitary Pipes, Fittings, and Valves.'
   )}`;
 
-  // Contact Form State for Home Page RFQ
+  // Contact Form State for Home Page (Matched identically to Contact Us page with Email & WhatsApp Query Reply)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    subject: 'Home Inquiry / RFQ',
+    subject: 'Quotation Request',
     message: ''
   });
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState(null);
+  const [submittedWaLink, setSubmittedWaLink] = useState(null);
+  const [submitErrorMsg, setSubmitErrorMsg] = useState('');
 
   const handleFormChange = (e) => {
     const { id, value } = e.target;
-    setFormData((prev) => ({ ...prev, [id]: value }));
-    if (formErrors[id]) {
-      setFormErrors((prev) => ({ ...prev, [id]: null }));
+    const fieldKey = id.replace(/^home-contact-/, '');
+    setFormData((prev) => ({ ...prev, [fieldKey]: value }));
+    if (formErrors[fieldKey]) {
+      setFormErrors((prev) => ({ ...prev, [fieldKey]: null }));
     }
+    if (submitErrorMsg) setSubmitErrorMsg('');
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const errs = {};
     if (!formData.name.trim()) errs.name = 'Full name is required';
     if (!formData.email.trim() || !/^\S+@\S+\.\S+$/.test(formData.email)) {
@@ -43,7 +50,7 @@ export const HomeView = ({ onOpenEnquiry }) => {
       errs.phone = 'Valid phone number is required';
     }
     if (!formData.message.trim() || formData.message.length < 5) {
-      errs.message = 'Please describe your requirements (minimum 5 characters)';
+      errs.message = 'Please provide your requirements (minimum 5 characters)';
     }
 
     if (Object.keys(errs).length > 0) {
@@ -52,12 +59,32 @@ export const HomeView = ({ onOpenEnquiry }) => {
     }
 
     setIsSubmitting(true);
+    setSubmitErrorMsg('');
     try {
-      await apiService.submitContact({ ...formData, language: currentLang });
-      setIsSubmitted(true);
-    } catch {
-      // Graceful fallback to client notification
-      setIsSubmitted(true);
+      const res = await apiService.submitContact({ ...formData, language: currentLang });
+      if (res?.success !== false) {
+        const refCode = res?.data?.reference || '';
+        setSubmittedRef(refCode);
+        setSubmittedWaLink(
+          res?.data?.whatsappDirectLink ||
+            `https://wa.me/${waNumber}?text=${encodeURIComponent(
+              `Hello Lotus Tubes, I submitted contact inquiry ${refCode ? `(${refCode}) ` : ''}regarding "${formData.subject}". Please assist.`
+            )}`
+        );
+        setIsSubmitted(true);
+        if (onNotify) {
+          onNotify('Your message has been sent successfully. Confirmation sent via Email & WhatsApp.', 'success');
+        }
+      } else {
+        throw new Error(res?.message || 'Server did not acknowledge message.');
+      }
+    } catch (err) {
+      console.error('Home contact submission error:', err);
+      const fallbackMsg = 'Could not submit message to server. Please contact our desk directly via WhatsApp (+91 9867304316) or email sales@lotustubes.com.';
+      setSubmitErrorMsg(fallbackMsg);
+      if (onNotify) {
+        onNotify(fallbackMsg, 'danger');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -71,7 +98,8 @@ export const HomeView = ({ onOpenEnquiry }) => {
       try {
         const stored = localStorage.getItem('lotus_news_posts');
         if (stored) {
-          setNewsPosts(JSON.parse(stored));
+          const parsed = JSON.parse(stored);
+          setNewsPosts(Array.isArray(parsed) ? parsed : []);
         } else {
           setNewsPosts([]);
         }
@@ -82,8 +110,23 @@ export const HomeView = ({ onOpenEnquiry }) => {
 
     loadNews();
     window.addEventListener('lotus-news-updated', loadNews);
-    return () => window.removeEventListener('lotus-news-updated', loadNews);
+    window.addEventListener('storage', loadNews);
+    return () => {
+      window.removeEventListener('lotus-news-updated', loadNews);
+      window.removeEventListener('storage', loadNews);
+    };
   }, []);
+
+  // Latest single article updated/created most recently
+  const latestNewsPost = React.useMemo(() => {
+    if (!newsPosts.length) return null;
+    const sorted = [...newsPosts].sort((a, b) => {
+      const timeB = new Date(b.updatedAt || b.createdAt || b.date || 0).getTime() || 0;
+      const timeA = new Date(a.updatedAt || a.createdAt || a.date || 0).getTime() || 0;
+      return timeB - timeA;
+    });
+    return sorted[0];
+  }, [newsPosts]);
 
   // 1. BEST SELLING PRODUCTS FOR THE INFINITE MARQUEE NEWS BANNER LINE
   const bestSellers = [
@@ -746,34 +789,42 @@ export const HomeView = ({ onOpenEnquiry }) => {
       </section>
 
       {/* ========================================================
-          5. NEWS & SOCIAL ACTIVITIES SECTION
+          5. NEWS & SOCIAL ACTIVITIES SUBSECTION (LATEST 1 UPDATE ONLY)
           ======================================================== */}
       <section className="w-full py-16 lg:py-24 bg-slate-50/70 border-b border-slate-200/60" id="news-social">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-4 border-b border-slate-200 gap-4">
             <div>
               <div className="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#E93984] text-xs font-bold uppercase tracking-wider mb-2">
-                Updates &amp; Corporate Announcements
+                Latest Highlight &bull; Updates &amp; Corporate Announcements
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0C225E] tracking-tight">
                 {t('news_social_title', 'News and Social Activities')}
               </h2>
               <p className="mt-1 text-slate-600 text-sm">
-                Official company announcements, industry engagements, and corporate social activities from Lotus Tubes.
+                Showing the latest update from Lotus Tubes. Click Read More or View All to explore our complete archive.
               </p>
             </div>
 
-            <a
-              href="#crm/news-social"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 hover:text-[#0C225E] transition-colors w-fit"
-            >
-              <span>⚙️ Admin Portal (Post News)</span>
-              <span>→</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={localizePath('/news', currentLang)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0C225E] hover:bg-[#142A68] text-white text-xs font-bold transition-colors shadow-sm"
+              >
+                <span>All News &amp; Activities ({newsPosts.length})</span>
+                <span>→</span>
+              </a>
+              <a
+                href="#crm/news-social"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 hover:text-[#0C225E] transition-colors"
+              >
+                <span>⚙️ Admin Portal</span>
+              </a>
+            </div>
           </div>
 
-          {/* Dynamic Content: Empty State or Published Admin Articles */}
-          {newsPosts.length === 0 ? (
+          {/* Dynamic Content: Empty State or Single Latest Updated Article */}
+          {!latestNewsPost ? (
             <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-16 text-center max-w-2xl mx-auto shadow-sm">
               <div className="w-16 h-16 rounded-full bg-pink-50 text-[#E93984] flex items-center justify-center text-3xl mx-auto mb-4">
                 📰
@@ -784,49 +835,79 @@ export const HomeView = ({ onOpenEnquiry }) => {
               <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
                 Official press releases, exhibition updates, and company news published by the Lotus Tubes administration team will appear here.
               </p>
-              <a
-                href="#crm/news-social"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs font-bold transition-all shadow-md"
-              >
-                <span>Add First Article in Super Admin Dashboard</span>
-                <span>→</span>
-              </a>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={localizePath('/news', currentLang)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C225E] hover:bg-[#142A68] text-white text-xs font-bold transition-all shadow-sm"
+                >
+                  <span>Explore News &amp; Social Archive</span>
+                  <span>→</span>
+                </a>
+                <a
+                  href="#crm/news-social"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs font-bold transition-all shadow-md"
+                >
+                  <span>Add Article in Super Admin Dashboard</span>
+                  <span>→</span>
+                </a>
+              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {newsPosts.map((post) => (
-                <div
-                  key={post.id}
-                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between"
-                >
-                  {post.imageUrl && (
-                    <div className="h-48 overflow-hidden bg-slate-100">
-                      <img
-                        src={post.imageUrl}
-                        alt={post.title}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between text-xs text-slate-400 mb-2 font-mono">
-                        <span className="px-2 py-0.5 rounded bg-pink-50 text-[#E93984] font-bold text-[10px] uppercase">
-                          {post.category}
-                        </span>
-                        <span>{post.date}</span>
-                      </div>
-                      <h4 className="text-base font-bold text-slate-900 leading-snug mb-2">
-                        {post.title}
-                      </h4>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        {post.summary}
-                      </p>
-                    </div>
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-xl transition-all grid grid-cols-1 lg:grid-cols-12">
+              {latestNewsPost.imageUrl && (
+                <div className="lg:col-span-5 h-64 sm:h-72 lg:h-full min-h-[260px] overflow-hidden bg-slate-100 relative">
+                  <img
+                    src={latestNewsPost.imageUrl}
+                    alt={latestNewsPost.title}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#E93984] text-white text-[11px] font-bold uppercase tracking-wider shadow-md">
+                    ★ Latest Update
+                  </span>
+                </div>
+              )}
+
+              <div className={`${latestNewsPost.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'} p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6`}>
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-3 font-mono">
+                    <span className="px-2.5 py-1 rounded-full bg-pink-50 text-[#E93984] font-bold text-[11px] uppercase">
+                      {latestNewsPost.category || 'Company News'}
+                    </span>
+                    <span>
+                      {latestNewsPost.date} {latestNewsPost.author ? `• By ${latestNewsPost.author}` : ''}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#0C225E] leading-snug mb-3">
+                    {latestNewsPost.title}
+                  </h3>
+
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed line-clamp-4">
+                    {latestNewsPost.summary}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={localizePath(`/news?article=${encodeURIComponent(latestNewsPost.id)}`, currentLang)}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md transition-all cursor-pointer"
+                    >
+                      <span>Read More</span>
+                      <span>→</span>
+                    </a>
+
+                    <a
+                      href={localizePath('/news', currentLang)}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-100 hover:bg-[#0C225E] text-slate-800 hover:text-white text-xs font-bold transition-all"
+                    >
+                      <span>View All News &amp; Social ({newsPosts.length})</span>
+                      <span>↗</span>
+                    </a>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
           )}
         </div>
@@ -913,75 +994,98 @@ export const HomeView = ({ onOpenEnquiry }) => {
               </div>
             </div>
 
-            {/* Right: Interactive Contact & RFQ Form */}
+            {/* Right: Interactive Contact & Query Auto-Reply Form (Matched to Contact Us) */}
             <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
               <h3 className="text-lg font-bold text-[#0C225E] mb-1">
-                Send Us a Requirement Message
+                Send Us a Message
               </h3>
               <p className="text-xs text-slate-500 mb-6">
-                Fill in your details below. Our team reviews incoming inquiries promptly.
+                Fill in your query below. You will immediately receive confirmation via Email &amp; WhatsApp while our team reviews your requirements.
               </p>
 
+              {submitErrorMsg && !isSubmitted && (
+                <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                  ⚠️ {submitErrorMsg}
+                </div>
+              )}
+
               {isSubmitted ? (
-                <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                <div className="p-6 sm:p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
                   <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold mx-auto mb-3">
                     ✓
                   </div>
-                  <h4 className="text-base font-bold text-emerald-900 mb-1">
-                    Thank You! Inquiry Received
+                  <h4 className="text-lg font-extrabold text-emerald-900 mb-1">
+                    Thank You for Contacting Us!
                   </h4>
-                  <p className="text-xs sm:text-sm text-emerald-700 leading-relaxed max-w-md mx-auto mb-4">
-                    Your inquiry has been received. Our sales desk will review your specifications and contact you shortly.
+                  {submittedRef && (
+                    <div className="inline-block px-3 py-1 rounded-full bg-white border border-emerald-200 text-xs font-mono font-bold text-emerald-800 mb-3">
+                      Query Ref: {submittedRef}
+                    </div>
+                  )}
+                  <p className="text-xs sm:text-sm text-emerald-800 leading-relaxed max-w-lg mx-auto mb-3">
+                    Your query has been safely received by our sales and technical team. We have sent an automated acknowledgement confirmation to <strong>{formData.email}</strong> (Email) and <strong>{formData.phone}</strong> (WhatsApp).
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSubmitted(false);
-                      setFormData({
-                        name: '',
-                        email: '',
-                        phone: '',
-                        subject: 'Home Inquiry / RFQ',
-                        message: ''
-                      });
-                    }}
-                    className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
-                  >
-                    Send Another Message
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
+                    <a
+                      href={submittedWaLink || waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold transition-colors shadow-sm"
+                    >
+                      <span>💬 View / Follow Up on WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSubmitted(false);
+                        setSubmittedRef(null);
+                        setSubmittedWaLink(null);
+                        setFormData({
+                          name: '',
+                          email: '',
+                          phone: '',
+                          subject: 'Quotation Request',
+                          message: ''
+                        });
+                      }}
+                      className="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      Send Another Message
+                    </button>
+                  </div>
                 </div>
               ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-4">
+                <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
+                  <div>
+                    <label htmlFor="home-contact-name" className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name <span className="text-[#E93984]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="home-contact-name"
+                      value={formData.name}
+                      onChange={handleFormChange}
+                      placeholder="Your full name"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all ${
+                        formErrors.name ? 'border-red-500 bg-red-50/20' : 'border-slate-300 focus:border-[#E93984]'
+                      }`}
+                    />
+                    {formErrors.name && (
+                      <p className="text-[11px] text-red-500 mt-1">{formErrors.name}</p>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-xs font-bold text-slate-700 mb-1">
-                        Full Name <span className="text-[#E93984]">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        value={formData.name}
-                        onChange={handleFormChange}
-                        placeholder="e.g. Ramesh Kumar"
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all ${
-                          formErrors.name ? 'border-red-500 bg-red-50/20' : 'border-slate-300 focus:border-[#E93984]'
-                        }`}
-                      />
-                      {formErrors.name && (
-                        <p className="text-[11px] text-red-500 mt-1">{formErrors.name}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label htmlFor="email" className="block text-xs font-bold text-slate-700 mb-1">
-                        Business Email <span className="text-[#E93984]">*</span>
+                      <label htmlFor="home-contact-email" className="block text-xs font-bold text-slate-700 mb-1">
+                        Email Address <span className="text-[#E93984]">*</span>
                       </label>
                       <input
                         type="email"
-                        id="email"
+                        id="home-contact-email"
                         value={formData.email}
                         onChange={handleFormChange}
-                        placeholder="e.g. ramesh@company.com"
+                        placeholder="name@company.com"
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all ${
                           formErrors.email ? 'border-red-500 bg-red-50/20' : 'border-slate-300 focus:border-[#E93984]'
                         }`}
@@ -990,37 +1094,54 @@ export const HomeView = ({ onOpenEnquiry }) => {
                         <p className="text-[11px] text-red-500 mt-1">{formErrors.email}</p>
                       )}
                     </div>
+
+                    <div>
+                      <label htmlFor="home-contact-phone" className="block text-xs font-bold text-slate-700 mb-1">
+                        Phone / WhatsApp Number <span className="text-[#E93984]">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        id="home-contact-phone"
+                        value={formData.phone}
+                        onChange={handleFormChange}
+                        placeholder="+91 98673 04316"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all ${
+                          formErrors.phone ? 'border-red-500 bg-red-50/20' : 'border-slate-300 focus:border-[#E93984]'
+                        }`}
+                      />
+                      {formErrors.phone && (
+                        <p className="text-[11px] text-red-500 mt-1">{formErrors.phone}</p>
+                      )}
+                    </div>
                   </div>
 
                   <div>
-                    <label htmlFor="phone" className="block text-xs font-bold text-slate-700 mb-1">
-                      Phone Number <span className="text-[#E93984]">*</span>
+                    <label htmlFor="home-contact-subject" className="block text-xs font-bold text-slate-700 mb-1">
+                      Inquiry Subject
                     </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      value={formData.phone}
+                    <select
+                      id="home-contact-subject"
+                      value={formData.subject}
                       onChange={handleFormChange}
-                      placeholder="e.g. +91 98673 04316"
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all ${
-                        formErrors.phone ? 'border-red-500 bg-red-50/20' : 'border-slate-300 focus:border-[#E93984]'
-                      }`}
-                    />
-                    {formErrors.phone && (
-                      <p className="text-[11px] text-red-500 mt-1">{formErrors.phone}</p>
-                    )}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#E93984] text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all"
+                    >
+                      <option value="Quotation Request">Product Quotation Request</option>
+                      <option value="Technical Documentation">Technical Specification / MTC Query</option>
+                      <option value="Export Inquiry">Export Sourcing Inquiry</option>
+                      <option value="Vendor Registration">Vendor Registration / Supply Partner</option>
+                    </select>
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-xs font-bold text-slate-700 mb-1">
-                      Requirements &amp; Bill of Quantities <span className="text-[#E93984]">*</span>
+                    <label htmlFor="home-contact-message" className="block text-xs font-bold text-slate-700 mb-1">
+                      Requirements &amp; Quantities <span className="text-[#E93984]">*</span>
                     </label>
                     <textarea
-                      id="message"
+                      id="home-contact-message"
                       rows="4"
                       value={formData.message}
                       onChange={handleFormChange}
-                      placeholder="Enter product names, sizes (e.g. 1.5 inch TC bends), material grade (SS 304 / SS 316L), and required quantity..."
+                      placeholder="Specify product names, sizes (e.g. 1.5 inch TC bends), grades (SS 304 / SS 316L), quantities, and delivery destination..."
                       className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E93984]/20 transition-all ${
                         formErrors.message ? 'border-red-500 bg-red-50/20' : 'border-slate-300 focus:border-[#E93984]'
                       }`}
@@ -1035,7 +1156,7 @@ export const HomeView = ({ onOpenEnquiry }) => {
                     disabled={isSubmitting}
                     className="w-full py-3 px-6 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs sm:text-sm font-bold tracking-wide uppercase shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
-                    {isSubmitting ? 'Submitting Requirement...' : 'Send Inquiry / Request Quotation →'}
+                    {isSubmitting ? 'Sending Message...' : 'Send Message →'}
                   </button>
                 </form>
               )}

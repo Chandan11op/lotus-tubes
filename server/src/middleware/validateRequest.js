@@ -10,7 +10,7 @@ export const validateEnquiry = (req, res, next) => {
   const company = req.body.company || req.user?.company || 'Company';
   const email = req.body.email || req.user?.email;
   const phone = req.body.phone || req.user?.phone;
-  const { quantity, location } = req.body;
+  const { quantity, location, items } = req.body;
   const errors = [];
 
   if (!name || String(name).trim().length < 2) {
@@ -29,8 +29,9 @@ export const validateEnquiry = (req, res, next) => {
     errors.push({ field: 'phone', message: 'A valid contact phone or WhatsApp number is required' });
   }
 
-  if (!quantity || String(quantity).trim().length < 1) {
-    errors.push({ field: 'quantity', message: 'Estimated quantity is required' });
+  const hasValidItems = Array.isArray(items) && items.length > 0 && items.every((it) => it && String(it.quantity || '').trim().length > 0);
+  if (!hasValidItems && (!quantity || String(quantity).trim().length < 1)) {
+    errors.push({ field: 'quantity', message: 'At least one product with estimated quantity is required' });
   }
 
   if (!location || String(location).trim().length < 2) {

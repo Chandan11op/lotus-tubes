@@ -2,6 +2,7 @@ import { Contact } from '../models/Contact.js';
 import { Customer } from '../models/Customer.js';
 import { Enquiry } from '../models/Enquiry.js';
 import { sendEmail } from '../services/emailService.js';
+import { sendWhatsAppContactAcknowledgement } from '../services/whatsappService.js';
 import { processContactWithNeha } from '../services/agentOrchestrator.js';
 import { successResponse, errorResponse } from '../utils/responseHandler.js';
 import { assertDatabaseConnected } from '../config/db.js';
@@ -47,14 +48,14 @@ export const submitContact = async (req, res, next) => {
       });
     }
 
-    await Enquiry.create({
+    const savedEnquiry = await Enquiry.create({
       reference,
       productName: `Contact Inquiry: ${safeSubject}`,
       name: safeName,
       company: safeCompany,
       email: safeEmail,
       phone: safePhone,
-      location: 'Website Contact Page',
+      location: 'Website Contact Form',
       quantity: 'General',
       notes: safeMessage,
       sourceChannel: 'Website RFQ',
@@ -62,6 +63,11 @@ export const submitContact = async (req, res, next) => {
       status: 'New',
       customerId: customer._id
     });
+
+    const businessWaNumber = (config.whatsapp?.businessNumber || '919867304316').replace(/[^0-9]/g, '');
+    const whatsappDirectLink = `https://wa.me/${businessWaNumber}?text=${encodeURIComponent(
+      `Hello Lotus Tubes, I submitted my query (Ref: ${reference}) regarding "${safeSubject}".`
+    )}`;
 
     // Route inquiry to Agent 3: Neha Desai (enforcing Super Admin confirmation workflow)
     try {
@@ -125,7 +131,7 @@ export const submitContact = async (req, res, next) => {
           agentId: 'neha-desai'
         });
 
-        await sendEmail({
+        const emailRes = await sendEmail({
           agentId: 'neha-desai',
           to: safeEmail,
           subject: `[Lotus Tubes Received: ${reference}] Thank you for contacting our sales desk`,
@@ -134,8 +140,23 @@ export const submitContact = async (req, res, next) => {
           reference,
           idempotencyKey: `customer_ack_${reference}`
         });
+
+        // 3. Automated WhatsApp query acknowledgement to customer phone
+        const waRes = await sendWhatsAppContactAcknowledgement({
+          phone: safePhone,
+          customerName: safeName,
+          reference,
+          subject: safeSubject
+        });
+
+        if (savedEnquiry?._id) {
+          await Enquiry.findByIdAndUpdate(savedEnquiry._id, {
+            emailStatus: emailRes?.delivered ? 'sent' : emailRes?.demoMode ? 'pending' : 'failed',
+            whatsappStatus: waRes?.status || 'not_configured'
+          });
+        }
       } catch (err) {
-        console.error('Async contact email failed', reference, err.message);
+        console.error('Async contact email/WhatsApp ack failed', reference, err.message);
       }
     });
 
@@ -144,9 +165,10 @@ export const submitContact = async (req, res, next) => {
       {
         received: true,
         reference,
+        whatsappDirectLink,
         persisted: !!savedContact
       },
-      'Thank you for contacting Lotus Tubes. Our team will get back to you shortly.',
+      'Thank you for contacting Lotus Tubes. Query confirmation has been sent via Email and WhatsApp.',
       201
     );
   } catch (error) {

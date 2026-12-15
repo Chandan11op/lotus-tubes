@@ -94,8 +94,8 @@ export const AboutView = ({ onOpenEnquiry }) => {
           <div className="lg:col-span-5">
             <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-900">
               <img
-                src="/assets/images/company/lotus-tubes-facility.jpg"
-                alt="Lotus Tubes Mumbai Distribution and Warehousing Facility"
+                src="/assets/images/company/lotus-tubes-corporate-office.jpg"
+                alt="Lotus Tubes Corporate Office and Mumbai Distribution Center"
                 className="w-full h-80 sm:h-96 object-cover object-center"
                 loading="lazy"
               />

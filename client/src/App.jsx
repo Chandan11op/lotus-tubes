@@ -30,6 +30,7 @@ import QualityView from './pages/QualityView';
 import ResourcesView from './pages/ResourcesView';
 import ContactView from './pages/ContactView';
 import QuoteView from './pages/QuoteView';
+import NewsSocialView from './pages/NewsSocialView';
 import CRMView from './pages/crm/CRMView';
 import CustomerAccountView from './pages/CustomerAccountView';
 import NotFoundView from './pages/NotFoundView';
@@ -48,6 +49,8 @@ const KNOWN_ROUTES = [
   'resources',
   'contact',
   'quote',
+  'news',
+  'news-social',
   'account',
   'crm',
   'login',
@@ -231,6 +234,10 @@ export const App = () => {
       title = t('seo_quote_title', 'Request a Formal B2B Quotation | Lotus Tubes');
       description = t('seo_quote_desc', 'Submit your Bill of Quantities (BOQ) for instant review and competitive quotation on SS 304 and SS 316L sanitary pipes, fittings, and valves.');
       breadcrumbs.push({ name: t('nav_quote', 'Request Quote'), path: '/quote' });
+    } else if (route === 'news' || route === 'news-social') {
+      title = t('seo_news_title', 'News and Social Activities | Lotus Tubes Corporate Updates');
+      description = t('seo_news_desc', 'Official company announcements, pharmaceutical exhibition appearances, product releases, and social responsibility activities from Lotus Tubes.');
+      breadcrumbs.push({ name: t('nav_news_social', 'News and Social Activities'), path: '/news' });
     } else if (route === 'login') {
       title = 'Customer Account Sign In | Lotus Tubes Secure Portal';
       description = 'Secure login portal for Lotus Tubes customer accounts and staff workspace management.';
@@ -304,8 +311,10 @@ export const App = () => {
     if (typeof product === 'string') {
       const found = PRODUCTS.find((p) => p.id === product || p.slug === product);
       setEnquiryProduct(found || { id: product, name: productName || product });
-    } else {
+    } else if (product) {
       setEnquiryProduct(product);
+    } else {
+      setEnquiryProduct({ id: null, name: productName || 'Multi-Product RFQ', isGeneralRfq: true });
     }
   };
 
@@ -355,7 +364,11 @@ export const App = () => {
                   <HomeView
                     onOpenEnquiry={handleOpenEnquiry}
                     onOpenVideo={() => setIsVideoOpen(true)}
+                    onNotify={addToast}
                   />
+                )}
+                {(route === 'news' || route === 'news-social') && (
+                  <NewsSocialView onOpenEnquiry={handleOpenEnquiry} />
                 )}
                 {route === 'products' && (
                   <ProductsView onOpenEnquiry={handleOpenEnquiry} />

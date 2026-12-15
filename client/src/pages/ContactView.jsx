@@ -100,6 +100,8 @@ export const ContactView = ({ onNotify }) => {
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState(null);
+  const [submittedWaLink, setSubmittedWaLink] = useState(null);
 
   const validate = () => {
     const errs = {};
@@ -127,9 +129,17 @@ export const ContactView = ({ onNotify }) => {
     try {
       const res = await apiService.submitContact({ ...formData, language: currentLang });
       if (res?.success !== false) {
+        const refCode = res?.data?.reference || '';
+        setSubmittedRef(refCode);
+        setSubmittedWaLink(
+          res?.data?.whatsappDirectLink ||
+            `https://wa.me/${waNumber}?text=${encodeURIComponent(
+              `Hello Lotus Tubes, I submitted contact inquiry ${refCode ? `(${refCode}) ` : ''}regarding "${formData.subject}".`
+            )}`
+        );
         setIsSubmitted(true);
         if (onNotify) {
-          onNotify('Your message has been sent successfully. Our team will contact you shortly.', 'success');
+          onNotify('Your message has been sent successfully. Confirmation sent via Email & WhatsApp.', 'success');
         }
       } else {
         throw new Error(res?.message || 'Server did not acknowledge message.');
@@ -298,25 +308,42 @@ export const ContactView = ({ onNotify }) => {
               <div className="form-success-box" style={{ display: 'block', padding: '24px' }}>
                 <div className="success-icon">✓</div>
                 <h4>Thank You for Contacting Us!</h4>
+                {submittedRef && (
+                  <div style={{ display: 'inline-block', padding: '4px 12px', borderRadius: '9999px', background: '#FFFFFF', border: '1px solid #A7F3D0', fontSize: '12px', fontWeight: 700, fontFamily: 'monospace', color: '#065F46', marginBottom: '10px' }}>
+                    Query Ref: {submittedRef}
+                  </div>
+                )}
                 <p>
-                  Your message has been safely received by our sales and technical team. We will review your requirements and respond promptly.
+                  Your message has been safely received by our sales and technical team. An automated acknowledgement confirmation has been sent to <strong>{formData.email}</strong> (Email) and <strong>{formData.phone}</strong> (WhatsApp).
                 </p>
-                <button
-                  type="button"
-                  className="btn btn--secondary mt-3"
-                  onClick={() => {
-                    setIsSubmitted(false);
-                    setFormData({
-                      name: '',
-                      email: '',
-                      phone: '',
-                      subject: 'Quotation Request',
-                      message: ''
-                    });
-                  }}
-                >
-                  Send Another Message
-                </button>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginTop: '14px' }}>
+                  <a
+                    href={submittedWaLink || `https://wa.me/${waNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn--whatsapp"
+                  >
+                    💬 View / Follow Up on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => {
+                      setIsSubmitted(false);
+                      setSubmittedRef(null);
+                      setSubmittedWaLink(null);
+                      setFormData({
+                        name: '',
+                        email: '',
+                        phone: '',
+                        subject: 'Quotation Request',
+                        message: ''
+                      });
+                    }}
+                  >
+                    Send Another Message
+                  </button>
+                </div>
               </div>
             ) : (
               <form id="public-contact-form" onSubmit={handleSubmit} noValidate>

@@ -148,7 +148,7 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenEnquiry }) => {
 
             {/* 3. About Us */}
             <a
-              href="#about"
+              href={localizePath('/about', currentLang)}
               onClick={onClose}
               className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-50 hover:text-[#E93984] transition-colors"
             >
@@ -158,7 +158,7 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenEnquiry }) => {
 
             {/* 4. News and Social Activities */}
             <a
-              href="#news-social"
+              href={localizePath('/news', currentLang)}
               onClick={onClose}
               className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-50 hover:text-[#E93984] transition-colors"
             >
@@ -168,7 +168,7 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenEnquiry }) => {
 
             {/* 5. Contact Us */}
             <a
-              href="#contact"
+              href={localizePath('/contact', currentLang)}
               onClick={onClose}
               className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-50 hover:text-[#E93984] transition-colors"
             >
@@ -188,14 +188,17 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenEnquiry }) => {
 
         {/* Drawer Pinned Footer Action Bar */}
         <div className="p-4 border-t border-slate-200 bg-white space-y-2">
-          <a
-            href="#get-quotation"
-            onClick={onClose}
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              if (onOpenEnquiry) onOpenEnquiry(null, 'Multi-Product RFQ');
+            }}
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs font-bold tracking-wide uppercase transition-all shadow-md cursor-pointer"
           >
             <span>Request Official Quotation</span>
             <span>→</span>
-          </a>
+          </button>
 
           <div className="grid grid-cols-2 gap-2">
             <a
