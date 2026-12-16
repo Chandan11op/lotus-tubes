@@ -5,6 +5,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { config } from './config/env.js';
 import apiRoutes from './routes/apiRoutes.js';
+import {
+  getApiRobotsTxt,
+  getApiLlmsTxt,
+  getApiSitemapXml,
+  getApiRoot,
+  getMcpServerCard,
+  handleMcpJsonRpc
+} from './controllers/publicDocsController.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { generalApiLimiter } from './middleware/rateLimiters.js';
 
@@ -141,20 +149,28 @@ app.use((req, res, next) => {
   next();
 });
 
+// API-specific AI discovery & public documentation endpoints (mounted before static fallbacks)
+app.get('/', getApiRoot);
+app.get('/robots.txt', getApiRobotsTxt);
+app.get('/llms.txt', getApiLlmsTxt);
+app.get('/sitemap.xml', getApiSitemapXml);
+app.get('/.well-known/mcp/server-card.json', getMcpServerCard);
+app.post('/mcp', generalApiLimiter, handleMcpJsonRpc);
+
 // Static Files (serving sample quotation PDF, product catalogues, and static assets)
 app.use(express.static(path.join(__dirname, '../public')));
-app.use(express.static(path.join(__dirname, '../../client/public')));
+app.use(express.static(path.join(__dirname, '../../client/public'), { index: false }));
 app.use('/catalogues/individual', express.static(path.join(__dirname, '../../client/catalogue/catalogues-print/individual/pdf'), { maxAge: '1d' }));
 app.use('/catalogues/master', express.static(path.join(__dirname, '../../client/catalogue/catalogues-print/master'), { maxAge: '1d' }));
 
-// Root welcome & API health indicator
-app.get('/', (req, res) => {
-  res.json({
-    name: 'Lotus Tubes B2B API',
-    version: '2.0.0',
-    status: 'online',
-    documentation: '/api/health'
-  });
+// Prevent search engine indexation of private / operational API routes
+app.use('/api', (req, res, next) => {
+  const publicApiPrefixes = ['/health', '/products', '/catalogues'];
+  const isPublicApi = publicApiPrefixes.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`));
+  if (!isPublicApi) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
 });
 
 // Apply general API rate limiting to all /api routes

@@ -271,6 +271,14 @@ export const Footer = ({ onOpenTypography }) => {
             <a href={localizePath('/contact', currentLang)} className="hover:text-white transition-colors">
               Contact Us
             </a>
+            <span>•</span>
+            <a href={localizePath('/privacy-policy', currentLang)} className="hover:text-white transition-colors">
+              Privacy Policy
+            </a>
+            <span>•</span>
+            <a href={localizePath('/terms-and-conditions', currentLang)} className="hover:text-white transition-colors">
+              Terms &amp; Conditions
+            </a>
             {showTypographyPreview && (
               <>
                 <span>•</span>

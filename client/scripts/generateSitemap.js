@@ -27,7 +27,9 @@ const CORE_PAGES = [
   { path: 'industries', changefreq: 'monthly', priority: '0.8' },
   { path: 'resources', changefreq: 'monthly', priority: '0.8' },
   { path: 'about', changefreq: 'monthly', priority: '0.7' },
-  { path: 'contact', changefreq: 'monthly', priority: '0.7' }
+  { path: 'contact', changefreq: 'monthly', priority: '0.7' },
+  { path: 'privacy-policy', changefreq: 'yearly', priority: '0.4' },
+  { path: 'terms-and-conditions', changefreq: 'yearly', priority: '0.4' }
 ];
 
 export function buildSitemapXml() {

@@ -14,7 +14,7 @@ function getAllHtmlFiles(dir, fileList = []) {
     if (fs.statSync(fullPath).isDirectory()) {
       if (file === 'assets') continue;
       getAllHtmlFiles(fullPath, fileList);
-    } else if (file.endsWith('.html') && !file.startsWith('google')) {
+    } else if (file.endsWith('.html') && !file.startsWith('google') && file !== '404.html') {
       fileList.push(fullPath);
     }
   }

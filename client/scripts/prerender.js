@@ -111,6 +111,20 @@ const coreRoutes = [
     seoKey: 'news',
     h1Key: 'nav_news_social',
     descKey: 'seo_news_desc'
+  },
+  {
+    path: 'privacy-policy',
+    seoKey: 'privacy',
+    customTitle: 'Privacy Policy | Lotus Tubes (Lotus Impex)',
+    customDesc: 'Privacy Policy for Lotus Tubes (Lotus Impex) B2B stainless steel sanitary pipes, fittings, and valves enquiries and customer accounts.',
+    customH1: 'Privacy Policy'
+  },
+  {
+    path: 'terms-and-conditions',
+    seoKey: 'terms',
+    customTitle: 'Terms and Conditions | Lotus Tubes (Lotus Impex)',
+    customDesc: 'Commercial terms and conditions governing lotustubes.com, technical specifications, and B2B quotation enquiries.',
+    customH1: 'Terms and Conditions'
   }
 ];
 
@@ -199,11 +213,11 @@ for (const langConfig of SUPPORTED_LANGUAGES) {
         }));
       }
     } else {
-      pageTitle = t(`seo_${r.seoKey}_title`, lang, 'Lotus Tubes | SS Sanitary Pipes, Fittings & Valves');
-      pageDesc = t(`seo_${r.seoKey}_desc`, lang, 'Lotus Tubes supplies SS 316L and SS 304 sanitary pipe, ASTM A270 fittings, tri-clamp components, and valves.');
-      pageH1 = t(r.h1Key, lang, r.seoKey);
+      pageTitle = r.customTitle || t(`seo_${r.seoKey}_title`, lang, 'Lotus Tubes | SS Sanitary Pipes, Fittings & Valves');
+      pageDesc = r.customDesc || t(`seo_${r.seoKey}_desc`, lang, 'Lotus Tubes supplies SS 316L and SS 304 sanitary pipe, ASTM A270 fittings, tri-clamp components, and valves.');
+      pageH1 = r.customH1 || t(r.h1Key, lang, r.seoKey);
       if (r.path) {
-        pageBreadcrumbs.push({ name: t(`nav_${r.seoKey}`, lang, r.path), path: `/${r.path}` });
+        pageBreadcrumbs.push({ name: r.customH1 || t(`nav_${r.seoKey}`, lang, r.path), path: `/${r.path}` });
       }
       if (r.itemList) {
         pageItemList = r.itemList.map((item) => ({
@@ -376,11 +390,88 @@ for (const langConfig of SUPPORTED_LANGUAGES) {
 
     const outFilePath = path.join(targetDir, 'index.html');
     fs.writeFileSync(outFilePath, html, 'utf8');
+
+    // Write Markdown representation for HTTP Accept: text/markdown content negotiation
+    const mdLines = [
+      `# ${pageH1}`,
+      '',
+      `> ${pageDesc}`,
+      '',
+      `- **Canonical URL:** ${canonicalUrl}`,
+      `- **Language:** ${lang}`,
+      `- **Supplier:** Lotus Tubes (Lotus Impex), Mumbai, India`,
+      `- **Contact:** sales@lotustubes.com | +91 9867304316`,
+      ''
+    ];
+    if (r.isProduct && r.product) {
+      const p = r.product;
+      mdLines.push('## Specifications Summary', '');
+      if (p.material) mdLines.push(`- **Material:** ${p.material}`);
+      if (p.finish) mdLines.push(`- **Finish:** ${p.finish}`);
+      if (p.category) mdLines.push(`- **Category:** ${p.category}`);
+      if (p.standard) mdLines.push(`- **Standard:** ${p.standard}`);
+      if (p.sizes) mdLines.push(`- **Sizes:** ${Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes}`);
+      mdLines.push('');
+    }
+    if (Array.isArray(pageItemList) && pageItemList.length > 0) {
+      mdLines.push('## Items', '');
+      pageItemList.forEach((item) => {
+        const itemRel = localizePath(item.url, lang);
+        mdLines.push(`- [${item.name}](${CANONICAL_BASE}${itemRel === '/' ? '' : itemRel})`);
+      });
+      mdLines.push('');
+    }
+    mdLines.push(
+      '## Next Steps',
+      '',
+      `- [Request a Quote](${CANONICAL_BASE}${localizePath('/quote', lang)})`,
+      `- [Browse Full Catalogue](${CANONICAL_BASE}${localizePath('/products', lang)})`,
+      `- [LLMs Overview](${CANONICAL_BASE}/llms.txt)`
+    );
+    fs.writeFileSync(path.join(targetDir, 'index.md'), mdLines.join('\n') + '\n', 'utf8');
+
     totalGeneratedCount++;
   }
 }
 
 console.log(`✅ Multilingual static pre-rendering complete. ${totalGeneratedCount} static HTML files generated across all languages.`);
+
+// Generate branded 404.html for genuine HTTP 404 responses on Hostinger / Apache / Vercel
+const notFoundHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - Page Not Found | Lotus Tubes</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #030810; color: #f8fafc; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+    .card { max-width: 620px; text-align: center; background: #0b1628; border: 1px solid #1e293b; border-radius: 16px; padding: 40px 28px; }
+    h1 { font-size: 3.5rem; margin: 0 0 8px; color: #38bdf8; }
+    h2 { font-size: 1.35rem; margin: 0 0 12px; color: #ffffff; }
+    p { color: #cbd5e1; line-height: 1.6; margin: 0 0 24px; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    a { text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+    .primary { background: #0284c7; color: #ffffff; }
+    .secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>404</h1>
+    <h2>Page or Product Not Found</h2>
+    <p>The requested page or sanitary component specification could not be found on Lotus Tubes. Return to the homepage or browse our full product catalogue.</p>
+    <div class="actions">
+      <a class="primary" href="/">Return to Homepage</a>
+      <a class="secondary" href="/products">Browse Product Catalogue</a>
+      <a class="secondary" href="/contact">Contact Sales</a>
+    </div>
+  </main>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8');
+console.log('✅ Generated dist/404.html for genuine HTTP 404 responses.');
 
 // Ensure backward compatibility alias /assets/index.css and legacy hashes exist
 const assetsDir = path.join(DIST_DIR, 'assets');

@@ -1,13 +1,54 @@
+# Lotus Tubes - Robots & AI Crawler Policy
+# Canonical Domain: https://lotustubes.com/
+
 User-agent: *
 Allow: /
 Allow: /assets/
 Allow: /catalogues/
+Allow: /llms.txt
+Allow: /.well-known/mcp/server-card.json
 Allow: /sample-quotation.pdf
 Disallow: /crm
 Disallow: /crm/
 Disallow: /account
 Disallow: /account/
+Disallow: /login
+Disallow: /register
 Disallow: /api
 Disallow: /api/
+
+# Explicit AI Search & Assistant Crawlers
+User-agent: GPTBot
+Allow: /
+Disallow: /crm/
+Disallow: /account/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /crm/
+Disallow: /account/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /crm/
+Disallow: /account/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /crm/
+Disallow: /account/
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /crm/
+Disallow: /account/
+Disallow: /api/
+
+# Content Signals (https://contentsignals.org/)
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://lotustubes.com/sitemap.xml

@@ -31,6 +31,8 @@ import ResourcesView from './pages/ResourcesView';
 import ContactView from './pages/ContactView';
 import QuoteView from './pages/QuoteView';
 import NewsSocialView from './pages/NewsSocialView';
+import PrivacyPolicyView from './pages/PrivacyPolicyView';
+import TermsView from './pages/TermsView';
 import CRMView from './pages/crm/CRMView';
 import CustomerAccountView from './pages/CustomerAccountView';
 import NotFoundView from './pages/NotFoundView';
@@ -51,6 +53,8 @@ const KNOWN_ROUTES = [
   'quote',
   'news',
   'news-social',
+  'privacy-policy',
+  'terms-and-conditions',
   'account',
   'crm',
   'login',
@@ -238,6 +242,14 @@ export const App = () => {
       title = t('seo_news_title', 'News and Social Activities | Lotus Tubes Corporate Updates');
       description = t('seo_news_desc', 'Official company announcements, pharmaceutical exhibition appearances, product releases, and social responsibility activities from Lotus Tubes.');
       breadcrumbs.push({ name: t('nav_news_social', 'News and Social Activities'), path: '/news' });
+    } else if (route === 'privacy-policy') {
+      title = 'Privacy Policy | Lotus Tubes (Lotus Impex)';
+      description = 'Privacy Policy for Lotus Tubes (Lotus Impex) B2B stainless steel sanitary pipes, fittings, and valves enquiries, customer accounts, and communications.';
+      breadcrumbs.push({ name: 'Privacy Policy', path: '/privacy-policy' });
+    } else if (route === 'terms-and-conditions') {
+      title = 'Terms and Conditions | Lotus Tubes (Lotus Impex)';
+      description = 'Commercial terms and conditions governing the use of lotustubes.com, technical product specifications, and B2B quotation enquiries.';
+      breadcrumbs.push({ name: 'Terms and Conditions', path: '/terms-and-conditions' });
     } else if (route === 'login') {
       title = 'Customer Account Sign In | Lotus Tubes Secure Portal';
       description = 'Secure login portal for Lotus Tubes customer accounts and staff workspace management.';
@@ -392,6 +404,8 @@ export const App = () => {
                 {route === 'resources' && <ResourcesView onNotify={addToast} />}
                 {route === 'contact' && <ContactView onNotify={addToast} />}
                 {route === 'quote' && <QuoteView onNotify={addToast} />}
+                {route === 'privacy-policy' && <PrivacyPolicyView />}
+                {route === 'terms-and-conditions' && <TermsView />}
                 {route === 'account' && <CustomerAccountView onNotify={addToast} />}
                 {!KNOWN_ROUTES.includes(route) && (
                   <NotFoundView onOpenEnquiry={handleOpenEnquiry} />
