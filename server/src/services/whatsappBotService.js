@@ -15,6 +15,7 @@ import { WhatsAppConversation } from '../models/WhatsAppConversation.js';
 import { WhatsAppMessage } from '../models/WhatsAppMessage.js';
 import { sendWhatsAppMessage, normalizePhoneNumber } from './whatsappService.js';
 import { config } from '../config/env.js';
+import { resolveProductCataloguePdf } from '../utils/catalogueMap.js';
 import { generateReference, sanitizeText } from '../utils/security.js';
 
 // Standard Greeting
@@ -256,10 +257,25 @@ If there are specific surface finish requirements (e.g., Electro Polished Ra ≤
 
   // Workflow A: Product Catalogue Request
   if (intent === 'catalogue_request') {
-    const catalogueUrl = `${config.backendPublicUrl.replace(/\/+$/, '')}/sample-quotation.pdf`;
-    const replyText = `Here is the comprehensive Lotus Tubes Sanitary Stainless Steel Product Catalogue & Engineering Guide:
+    const baseUrl = config.backendPublicUrl.replace(/\/+$/, '');
+    const resolved = resolveProductCataloguePdf(normalizedText);
+    const masterUrl = `${baseUrl}/api/catalogues/master`;
+    const primaryUrl = resolved.isIndividual
+      ? `${baseUrl}/api/catalogues/individual/${resolved.filename}`
+      : masterUrl;
 
-${catalogueUrl}
+    const replyText = resolved.isIndividual
+      ? `Here is the Lotus Tubes Individual Product Datasheet (${resolved.filename}) you requested:
+
+${primaryUrl}
+
+You can also download our Complete Master Catalogue here:
+${masterUrl}
+
+To receive an official quotation for any product or size, simply send us your quantity and specifications!`
+      : `Here is the comprehensive Lotus Tubes Sanitary Stainless Steel Product Catalogue & Engineering Guide:
+
+${masterUrl}
 
 Key Product Lines Covered:
 • Sanitary Pipes & Tubes (ASTM A270 SS 304 / 316L, EP & MP)

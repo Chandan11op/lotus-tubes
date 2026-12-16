@@ -29,6 +29,7 @@ import {
 } from '../utils/emailTemplates.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
 import { config } from '../config/env.js';
+import { resolveProductCataloguePdf } from '../utils/catalogueMap.js';
 
 export const sendApprovedDocument = async ({
   documentId,
@@ -164,7 +165,30 @@ export const sendApprovedDocument = async ({
       $or: [{ phone: recipientPhone }, { whatsappPhone: recipientPhone }]
     });
   }
-  const pdfUrl = doc.pdfUrl || (documentType === 'invoice' ? '/sample-quotation.pdf' : 'https://lotustubes.com/sample-quotation.pdf');
+  const pdfUrl = doc.pdfUrl || `${config.backendPublicUrl.replace(/\/+$/, '')}/sample-quotation.pdf`;
+
+  // Resolve matching individual product catalogue PDF(s) to accompany approved quotations
+  const catalogueAttachments = [];
+  if (documentType === 'quotation') {
+    const seenFiles = new Set();
+    const candidateTerms = [
+      ...(Array.isArray(doc.lineItems) ? doc.lineItems.map((it) => it.productSlug || it.description || it.name || '') : []),
+      doc.productName || ''
+    ].filter(Boolean);
+
+    for (const term of candidateTerms) {
+      const resolved = resolveProductCataloguePdf(term);
+      if (resolved.isIndividual && resolved.absPath && !seenFiles.has(resolved.filename)) {
+        seenFiles.add(resolved.filename);
+        catalogueAttachments.push({
+          filename: resolved.filename,
+          path: resolved.absPath,
+          contentType: 'application/pdf'
+        });
+        if (catalogueAttachments.length >= 3) break; // Stay well within Resend attachment size limits
+      }
+    }
+  }
 
   // 3. Independent Dispatch: CHANNEL 1 — RESEND EMAIL
   if (channels.includes('email') && recipientEmail) {
@@ -218,6 +242,7 @@ export const sendApprovedDocument = async ({
         invoiceId: documentType === 'invoice' ? doc._id : null,
         customerId: customer?._id || null,
         approvedBy: actor,
+        attachments: catalogueAttachments,
         idempotencyKey: emailIdempotency
       });
 

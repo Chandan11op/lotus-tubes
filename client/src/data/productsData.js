@@ -5,6 +5,7 @@
  */
 
 import { productVideosManifest } from './productVideosManifest.js';
+import { PRODUCT_SLUG_TO_PDF } from './productCatalogueMap.js';
 
 const RAW_PRODUCTS = [
   // 1. SS 316L EP Pipe (Priority 1)
@@ -29,7 +30,8 @@ const RAW_PRODUCTS = [
     length: "6.0 Meters Standard (Custom cut lengths available)",
     mtc: "EN 10204 3.1 Material Test Certificate supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Immediate dispatch from Mumbai warehouse for standard sizes",    image: "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
+    leadTime: "Immediate dispatch from Mumbai warehouse for standard sizes",
+    image: "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
     images: [
       "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
       "/assets/images/products images/SS EP PIPE/TPM-11.jpg",
@@ -116,7 +118,8 @@ const RAW_PRODUCTS = [
     length: "6.0 Meters",
     mtc: "Available with chemical & mechanical analysis",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Standard stock available",    image: "/assets/images/products images/SS MP PIPE/TPM-1.jpg",
+    leadTime: "Standard stock available",
+    image: "/assets/images/products images/SS MP PIPE/TPM-1.jpg",
     images: [
       "/assets/images/products images/SS MP PIPE/TPM-1.jpg",
       "/assets/images/products images/SS MP PIPE/TPM-14.jpg",
@@ -158,7 +161,8 @@ const RAW_PRODUCTS = [
     length: "6.0 Meters",
     mtc: "Available on dispatch",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Ex-stock Mumbai",    image: "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
+    leadTime: "Ex-stock Mumbai",
+    image: "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
     images: [
       "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
       "/assets/images/products images/SS MP PIPE/TPM-19.jpg",
@@ -194,7 +198,8 @@ const RAW_PRODUCTS = [
     length: "Standard dimensions",
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Immediate dispatch from Mumbai",    image: "/assets/images/products images/cover page/TPM-195.jpg",
+    leadTime: "Immediate dispatch from Mumbai",
+    image: "/assets/images/products images/cover page/TPM-195.jpg",
     images: [
       "/assets/images/products images/cover page/TPM-195.jpg",
       "/assets/images/products images/cover page/TPM-196.jpg",
@@ -226,7 +231,8 @@ const RAW_PRODUCTS = [
     length: "Standard centerline radius 1.5D",
     mtc: "EN 10204 3.1 Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Immediate dispatch from Mumbai",    image: "/assets/images/products images/SS LONG BEND/TPM-100.jpg",
+    leadTime: "Immediate dispatch from Mumbai",
+    image: "/assets/images/products images/SS LONG BEND/TPM-100.jpg",
     images: [
       "/assets/images/products images/SS LONG BEND/TPM-100.jpg",
       "/assets/images/products images/SS LONG BEND/TPM-101.jpg",
@@ -269,7 +275,8 @@ const RAW_PRODUCTS = [
     length: "Equal branch & run dimensions",
     mtc: "EN 10204 3.1 Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Ex-stock Mumbai",    image: "/assets/images/products images/SS EQUAL TEE/TPM-103.jpg",
+    leadTime: "Ex-stock Mumbai",
+    image: "/assets/images/products images/SS EQUAL TEE/TPM-103.jpg",
     images: [
       "/assets/images/products images/SS EQUAL TEE/TPM-103.jpg",
       "/assets/images/products images/SS EQUAL TEE/TPM-104.jpg",
@@ -495,7 +502,8 @@ const RAW_PRODUCTS = [
     length: "Temperature range: -50°C to +200°C",
     mtc: "FDA Compliance Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Immediate dispatch from Mumbai",    image: "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
+    leadTime: "Immediate dispatch from Mumbai",
+    image: "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
     images: [
       "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
       "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-390.jpg",
@@ -530,7 +538,8 @@ const RAW_PRODUCTS = [
     length: "Compact union length",
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Immediate dispatch from Mumbai",    image: "/assets/images/products images/ss sms union/TPM-378.jpg",
+    leadTime: "Immediate dispatch from Mumbai",
+    image: "/assets/images/products images/ss sms union/TPM-378.jpg",
     images: [
       "/assets/images/products images/ss sms union/TPM-378.jpg",
       "/assets/images/products images/ss sms union/TPM-379.jpg",
@@ -610,7 +619,8 @@ const RAW_PRODUCTS = [
     length: "Weir type self-draining body design",
     mtc: "EN 10204 3.1 & FDA Diaphragm Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Immediate dispatch for standard sizes",    image: "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
+    leadTime: "Immediate dispatch for standard sizes",
+    image: "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
     images: [
       "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
       "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-206.jpg",
@@ -647,7 +657,8 @@ const RAW_PRODUCTS = [
     length: "Lockable lever handle",
     mtc: "Hydrostatic & Material Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Ready stock Mumbai",    image: "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg",
+    leadTime: "Ready stock Mumbai",
+    image: "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg",
     images: [
       "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg",
       "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-371.jpg",
@@ -683,7 +694,8 @@ const RAW_PRODUCTS = [
     length: "Spring Return / Double Acting",
     mtc: "Actuator torque & hydrostatic test report",
     availability: "Ready Stock (Dispatch in 24-48h)",
-    leadTime: "Assembled & tested within 48-72 hours",    image: "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc.jpg",
+    leadTime: "Assembled & tested within 48-72 hours",
+    image: "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc.jpg",
     images: [
       "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc.jpg",
       "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc-side.jpg",
@@ -1072,7 +1084,8 @@ const RAW_PRODUCTS = [
     length: "Custom Cut & Welded to Exact Millimeters",
     mtc: "Hydrostatic test report and 3.1 MTC",
     availability: "Custom Sizing Available",
-    leadTime: "Fabricated in 5-7 days against verified drawing",    image: "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
+    leadTime: "Fabricated in 5-7 days against verified drawing",
+    image: "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
     images: [
       "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
       "/assets/images/products images/SS HOSE NIPPLE/TPM-404.jpg",
@@ -1085,8 +1098,11 @@ const RAW_PRODUCTS = [
 
 export const MASTER_PRODUCTS = RAW_PRODUCTS.map((prod) => {
   const vid = productVideosManifest?.products?.[prod.id];
+  const pdfFile = PRODUCT_SLUG_TO_PDF[prod.slug] || PRODUCT_SLUG_TO_PDF[prod.id] || null;
   return {
     ...prod,
+    cataloguePdf: pdfFile || '',
+    hasIndividualPdf: !!pdfFile,
     has360: !!(vid?.has360 || vid?.video360),
     video360: vid?.video360 || null,
     video360Webm: vid?.video360Webm || null,

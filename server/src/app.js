@@ -20,28 +20,33 @@ app.set('trust proxy', 1);
 app.use(
   helmet({
     contentSecurityPolicy: false, // Allows flexible API & asset delivery across domains
-    crossOriginEmbedderPolicy: false
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
   })
 );
 
-// Comprehensive CORS configuration supporting production domains, Hostinger, and local dev
+// Production CORS configuration supporting lotustubes.com, api.lotustubes.com, and local dev
+const devOrigins = config.isProduction
+  ? []
+  : [
+      'http://localhost:5174',
+      'http://127.0.0.1:5174',
+      'http://localhost:1109',
+      'http://127.0.0.1:1109',
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://localhost:5000',
+      'http://127.0.0.1:5000'
+    ];
+
 const rawOrigins = [
   'https://lotustubes.com',
   'https://www.lotustubes.com',
-  'https://chocolate-goldfinch-515434.hostingersite.com',
-  'http://localhost:5174',
-  'http://127.0.0.1:5174',
-  'http://localhost:1109',
-  'http://127.0.0.1:1109',
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'http://localhost:5000',
-  'http://127.0.0.1:5000',
-  'https://lotus-tubes-design.vercel.app',
-  'https://lotus-tubes-react-design.vercel.app',
-  'https://lotus-tubes.onrender.com',
+  'https://api.lotustubes.com',
+  ...devOrigins,
   config.vercelApi,
   config.renderApi,
   ...(typeof config.clientUrl === 'string' ? config.clientUrl.split(',') : [])
@@ -58,46 +63,34 @@ const isOriginPermitted = (origin) => {
   if (normalizedAllowedOrigins.some((o) => o !== '*' && cleanOrigin === o)) {
     return true;
   }
-  // Production domain pattern match (lotustubes.com and www.lotustubes.com)
-  if (/^https:\/\/(www\.)?lotustubes\.com$/.test(cleanOrigin)) {
-    return true;
-  }
-  // Hostinger backend preview domain
-  if (/^https:\/\/chocolate-goldfinch-515434\.hostingersite\.com$/.test(cleanOrigin)) {
-    return true;
-  }
-  // Allow all Vercel deployments and preview URLs for this project
-  if (/^https:\/\/lotus-tubes(-[a-zA-Z0-9_-]+)?\.vercel\.app$/.test(cleanOrigin)) {
-    return true;
-  }
-  // Allow Render domains
-  if (/^https:\/\/lotus-tubes(-[a-zA-Z0-9_-]+)?\.onrender\.com$/.test(cleanOrigin)) {
+  // Production domain pattern match (lotustubes.com, www.lotustubes.com, api.lotustubes.com)
+  if (/^https:\/\/(www\.|api\.)?lotustubes\.com$/.test(cleanOrigin)) {
     return true;
   }
   return false;
 };
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (isOriginPermitted(origin)) {
-        return callback(null, true);
-      }
-      if (config.nodeEnv === 'development') {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'cf-turnstile-token', 'X-Requested-With', 'Accept', 'Origin'],
-    exposedHeaders: ['Content-Range', 'X-Content-Range'],
-    maxAge: 86400
-  })
-);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (isOriginPermitted(origin)) {
+      return callback(null, true);
+    }
+    if (config.nodeEnv === 'development') {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'cf-turnstile-token', 'X-Requested-With', 'Accept', 'Origin'],
+  exposedHeaders: ['Content-Range', 'X-Content-Range'],
+  maxAge: 86400
+};
 
-// Explicit preflight handler across all routes
-app.options('*', cors());
+app.use(cors(corsOptions));
+
+// Explicit preflight handler across all routes using the same origin-checked policy
+app.options('*', cors(corsOptions));
 
 // Request body size limits with rawBody capture for Resend webhook Svix cryptographic verification
 app.use(
@@ -110,9 +103,49 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
-// Static Files (serving sample quotation PDF and static assets)
+// Defense-in-depth: strip MongoDB operator keys ($ / .) from request inputs
+const sanitizeMongoOperators = (obj) => {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < obj.length; i += 1) {
+      sanitizeMongoOperators(obj[i]);
+    }
+    return obj;
+  }
+  for (const key of Object.keys(obj)) {
+    if (key.startsWith('$') || key.includes('.')) {
+      delete obj[key];
+    } else if (obj[key] && typeof obj[key] === 'object') {
+      sanitizeMongoOperators(obj[key]);
+    }
+  }
+  return obj;
+};
+
+app.use((req, res, next) => {
+  if (req.body) sanitizeMongoOperators(req.body);
+  if (req.query) sanitizeMongoOperators(req.query);
+  if (req.params) sanitizeMongoOperators(req.params);
+  next();
+});
+
+// Concise HTTP request logging (never logs Authorization headers, cookies, or request bodies)
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const durationMs = Date.now() - start;
+    if (req.path !== '/api/health' || res.statusCode >= 400) {
+      console.log(`[HTTP] ${req.method} ${req.originalUrl} ${res.statusCode} ${durationMs}ms`);
+    }
+  });
+  next();
+});
+
+// Static Files (serving sample quotation PDF, product catalogues, and static assets)
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(express.static(path.join(__dirname, '../../client/public')));
+app.use('/catalogues/individual', express.static(path.join(__dirname, '../../client/catalogue/catalogues-print/individual/pdf'), { maxAge: '1d' }));
+app.use('/catalogues/master', express.static(path.join(__dirname, '../../client/catalogue/catalogues-print/master'), { maxAge: '1d' }));
 
 // Root welcome & API health indicator
 app.get('/', (req, res) => {

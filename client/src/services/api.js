@@ -3,7 +3,7 @@
  * Reusable communication layer with authentication, quotation dispatch, and real backend calls
  */
 
-const PRODUCTION_API_URL = 'https://chocolate-goldfinch-515434.hostingersite.com/api';
+const PRODUCTION_API_URL = 'https://api.lotustubes.com/api';
 const LOCAL_DEV_API_URL = 'http://localhost:5000/api';
 
 /**

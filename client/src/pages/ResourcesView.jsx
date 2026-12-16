@@ -2,16 +2,22 @@ import React, { useState } from 'react';
 import { FAQS } from '../data/siteData';
 import { useLanguage } from '../context/LanguageContext';
 import PageHero from '../components/common/PageHero';
+import { API_BASE_URL } from '../services/api';
 
 export const ResourcesView = ({ onNotify }) => {
   const { t, currentLang, localizePath } = useLanguage();
   const [openFaq, setOpenFaq] = useState(null);
 
-  const handleDownload = (docName) => {
+  const masterCatalogueViewUrl = `${API_BASE_URL}/catalogues/master`;
+  const masterCatalogueDownloadUrl = `${API_BASE_URL}/catalogues/master?download=1`;
+
+  const handleDownload = (docName, customUrl = null) => {
     try {
       const link = document.createElement('a');
-      link.href = '/sample-quotation.pdf';
+      link.href = customUrl || masterCatalogueDownloadUrl;
       link.download = docName;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -56,13 +62,23 @@ export const ResourcesView = ({ onNotify }) => {
             <p className="resource-card__desc">
               Complete specification guide covering SS 304/316L tubes, bends, tees, clamps, ferrules, and valves.
             </p>
-            <button
-              type="button"
-              className="btn btn--outline-dark btn--sm download-mock-btn"
-              onClick={() => handleDownload('Lotus-Tubes-Full-Catalogue-2026.pdf')}
-            >
-              📥 Download PDF
-            </button>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <a
+                href={masterCatalogueViewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--outline-dark btn--sm"
+              >
+                👁 View Online
+              </a>
+              <button
+                type="button"
+                className="btn btn--outline-dark btn--sm download-mock-btn"
+                onClick={() => handleDownload('Lotus-Tubes-Master-Catalogue.pdf', masterCatalogueDownloadUrl)}
+              >
+                📥 Download PDF
+              </button>
+            </div>
           </div>
 
           <div className="resource-card">

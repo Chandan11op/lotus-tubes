@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { CRMIcon } from '../components/CRMIcon';
+import { API_BASE_URL } from '../../../services/api';
+import { getProductCatalogueInfo } from '../../../data/productCatalogueMap';
 
 export const CRMProductsView = ({
   products = [],
@@ -113,7 +115,7 @@ export const CRMProductsView = ({
 
       {/* Product List Table */}
       <div className="crm-card" style={{ marginTop: '16px' }}>
-        <div className="crm-card__header">
+        <div className="crm-card__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div className="crm-card__header-title">
             <CRMIcon name="products" size={18} />
             <h3>Sanitary Stainless Steel Component Catalogue</h3>
@@ -121,6 +123,14 @@ export const CRMProductsView = ({
               {filteredProducts.length} components
             </span>
           </div>
+          <a
+            href={`${API_BASE_URL}/catalogues/master`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="crm-btn crm-btn-secondary crm-btn-sm"
+          >
+            📘 View Master Catalogue PDF
+          </a>
         </div>
 
         <div className="crm-card__body" style={{ padding: 0 }}>
@@ -134,18 +144,21 @@ export const CRMProductsView = ({
                   <th>Material Grade</th>
                   <th>Hygienic Standard</th>
                   <th>Surface Finish (Ra)</th>
+                  <th>Catalogue PDF</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((p) => (
+                {filteredProducts.map((p) => {
+                  const catInfo = getProductCatalogueInfo(p.slug || p.id || '', API_BASE_URL);
+                  return (
                   <tr key={p._id}>
                     <td className="crm-td-ref">
-                      <strong>{p.code || 'LT-PROD'}</strong>
+                      <strong>{p.sku || p.code || 'LT-PROD'}</strong>
                     </td>
                     <td>
                       <div className="crm-cell-title">{p.name}</div>
-                      {p.sizeRange && <div className="crm-cell-sub">Sizes: {p.sizeRange}</div>}
+                      {(p.sizes || p.sizeRange) && <div className="crm-cell-sub">Sizes: {p.sizes || p.sizeRange}</div>}
                     </td>
                     <td>
                       <span className="crm-badge crm-badge-gray">
@@ -153,13 +166,24 @@ export const CRMProductsView = ({
                       </span>
                     </td>
                     <td>
-                      <strong>{p.grade || 'SS 316L'}</strong>
+                      <strong>{p.material || p.grade || 'SS 316L'}</strong>
                     </td>
                     <td>
                       <span className="crm-location-chip">{p.standard || 'ASME BPE'}</span>
                     </td>
                     <td>
-                      <span className="crm-cell-sub">{p.surfaceFinish || 'Ra < 0.4µm EP'}</span>
+                      <span className="crm-cell-sub">{p.roughness || p.surfaceFinish || 'Ra < 0.4µm EP'}</span>
+                    </td>
+                    <td>
+                      <a
+                        href={catInfo.viewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="crm-badge crm-badge-blue"
+                        style={{ textDecoration: 'none' }}
+                      >
+                        {catInfo.hasIndividualPdf ? '📄 Datasheet PDF' : '📘 Master PDF'}
+                      </a>
                     </td>
                     <td>
                       <span className="crm-status-pill crm-status-order-confirmed">
@@ -167,7 +191,8 @@ export const CRMProductsView = ({
                       </span>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

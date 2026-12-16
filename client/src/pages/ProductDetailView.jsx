@@ -4,6 +4,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { getCategoryFallbackImage, UNIVERSAL_FALLBACK_IMAGE, INLINE_SVG_FAILSAFE } from '../utils/mediaFallback';
 import { getTransparentProductImage } from '../utils/removeBackground';
 import { updatePageSEO } from '../utils/seo';
+import { API_BASE_URL } from '../services/api';
+import { getProductCatalogueInfo } from '../data/productCatalogueMap';
 
 /**
  * ProductDetailView
@@ -256,6 +258,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
   const waNumber = (CONFIG.whatsapp || '919867304316').replace(/\D/g, '');
   const waMessage = `Hello Lotus Tubes, I would like to enquire about ${prod.name} (Material: ${prod.material || 'SS 316L'}, Standard: ${prod.standard || 'Sanitary Standard'}). Please share pricing and availability.`;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`;
+  const catalogueInfo = getProductCatalogueInfo(prod.slug || prod.id, API_BASE_URL);
 
   return (
     <div className="product-detail-view-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -560,6 +563,54 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
             <span>⚡ Typical Quote Turnaround: &lt; 2 Hours</span>
             <span>•</span>
             <span>📍 Mumbai Central Sourcing Hub</span>
+          </div>
+
+          {/* Product Catalogue PDF Delivery Block */}
+          <div className="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-[#0C225E] flex items-center gap-1.5">
+                <span>📄</span>
+                <span>
+                  {catalogueInfo.hasIndividualPdf
+                    ? 'Individual Product Datasheet (PDF)'
+                    : 'Complete Lotus Tubes Master Catalogue (PDF)'}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {catalogueInfo.hasIndividualPdf
+                  ? `Verified technical specification sheet for ${prod.name}`
+                  : 'Full range engineering specifications, standards, and sizing charts'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href={catalogueInfo.viewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:border-[#0C225E] hover:text-[#0C225E] transition-colors"
+              >
+                👁 View PDF
+              </a>
+              <a
+                href={catalogueInfo.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download={catalogueInfo.filename}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#081D5B] text-white hover:bg-[#0C225E] transition-colors shadow-xs"
+              >
+                ⬇ Download PDF
+              </a>
+              {catalogueInfo.hasIndividualPdf && (
+                <a
+                  href={catalogueInfo.masterDownloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-xl text-[11px] font-medium text-slate-600 hover:text-[#E93984] underline"
+                >
+                  Full Catalogue
+                </a>
+              )}
+            </div>
           </div>
         </div>
 

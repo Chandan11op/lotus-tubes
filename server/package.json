@@ -13,7 +13,8 @@
     "test:email": "node src/tests/resendEmailAutomation.test.js",
     "test:auth": "node src/tests/passwordReset.test.js",
     "test:quotation": "node src/tests/quotationAcknowledgement.test.js",
-    "test:whatsapp": "node src/tests/whatsappCloudApiAndBot.test.js"
+    "test:whatsapp": "node src/tests/whatsappCloudApiAndBot.test.js",
+    "test:catalogue": "node src/tests/catalogueAndSecurity.test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -23,7 +24,7 @@
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.24.10",
+    "mongoose": "^9.13.6",
     "resend": "^4.0.1"
   },
   "overrides": {

@@ -1,6 +1,11 @@
 import express from 'express';
 import { getHealth } from '../controllers/healthController.js';
 import {
+  listCatalogues,
+  serveIndividualCatalogue,
+  serveMasterCatalogue
+} from '../controllers/catalogueController.js';
+import {
   createEnquiry,
   getEnquiries,
   getEnquiryById,
@@ -104,6 +109,11 @@ const router = express.Router();
 
 // Health Check
 router.get('/health', getHealth);
+
+// Public Product Catalogue PDFs (Individual & Master)
+router.get('/catalogues', listCatalogues);
+router.get('/catalogues/master', serveMasterCatalogue);
+router.get('/catalogues/individual/:filename', serveIndividualCatalogue);
 
 // Public / Customer Authentication (rate limited)
 router.post('/auth/customer/register', authLimiter, registerCustomer);

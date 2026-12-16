@@ -129,6 +129,16 @@ const productSchema = new mongoose.Schema(
       type: [String],
       default: ['EN 10204 3.1 MTC', 'Positive Material Identification (PMI) Report']
     },
+    cataloguePdf: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    cataloguePdfName: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     seo: {
       title: { type: String, default: '' },
       metaDescription: { type: String, default: '' },
