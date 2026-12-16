@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lotus Tubes — Modern Swiss Industrial | Precision Procurement Platform</title>
+  <meta name="description" content="Swiss grid enterprise procurement platform for Lotus Tubes SS 304 and SS 316L sanitary pipes, fittings, Tri-Clamp components, and hygienic valves.">
+  <link rel="icon" type="image/png" href="../../client/public/loader-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Dark Brand Bar -->
+  <header class="swiss-header" id="swiss-header">
+    <div class="container swiss-header-row">
+      <a href="#top" class="brand-wrap" aria-label="Lotus Tubes Home">
+        <img src="../../client/public/banner-image.png" alt="Lotus Tubes Logo" height="40">
+      </a>
+
+      <nav class="swiss-nav" aria-label="Primary Navigation">
+        <a href="#profiler">Surface Profiler</a>
+        <a href="#catalogue">Catalogue</a>
+        <a href="#standards">Standards</a>
+        <a href="#rfq">RFQ &amp; Contact</a>
+      </nav>
+
+      <div class="swiss-header-tools">
+        <a href="tel:+919867304316" class="swiss-phone">+91 9867304316</a>
+        <button type="button" class="boq-trigger" id="boq-open-btn" aria-label="Open Quote Basket">
+          <span>BOQ List</span>
+          <span class="boq-count" id="boq-count">0</span>
+        </button>
+        <button type="button" class="swiss-menu-btn" id="swiss-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="swiss-mobile-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="swiss-mobile-nav" id="swiss-mobile-nav" hidden>
+      <a href="#profiler">Surface Profiler</a>
+      <a href="#catalogue">Product Catalogue</a>
+      <a href="#standards">Standards Matrix</a>
+      <a href="#rfq">RFQ &amp; Contact</a>
+      <a href="tel:+919867304316">Call +91 9867304316</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Swiss 12-Column Modular Hero -->
+    <section class="swiss-hero" id="top">
+      <div class="container swiss-hero-grid">
+        <div class="hero-left swiss-anim">
+          <div class="swiss-index-tag">INDEX // LT-CAT-2026 &bull; MUMBAI, INDIA</div>
+          <h1>Structured Stainless Sanitary Supply.</h1>
+          <p class="swiss-lead">
+            Enterprise procurement platform for SS 304 and SS 316L sanitary pipes, tubes, bends, tees, Tri-Clamp fittings, and process valves. Audited photography, exact material grades, and EN 10204 3.1 MTC traceability.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#catalogue" class="s-btn s-btn-blue">Browse Catalogue</a>
+            <a href="#profiler" class="s-btn s-btn-outline">Interactive Ra Profiler</a>
+          </div>
+        </div>
+
+        <div class="hero-right swiss-anim">
+          <div class="swiss-spec-box">
+            <div class="spec-box-head">
+              <span>VERIFIED SUPPLY SUMMARY</span>
+              <span class="status-dot">ACTIVE</span>
+            </div>
+            <div class="spec-kpi-grid">
+              <div class="kpi-cell"><span>ALLOYS</span><strong>SS 316L / SS 304</strong></div>
+              <div class="kpi-cell"><span>FINISHES</span><strong>EP (&le; 0.38 &mu;m) / MP</strong></div>
+              <div class="kpi-cell"><span>STANDARDS</span><strong>ASTM A270 / ASME BPE</strong></div>
+              <div class="kpi-cell"><span>CERTIFICATION</span><strong>EN 10204 3.1 MTC</strong></div>
+            </div>
+            <div class="spec-box-img">
+              <img src="../../client/public/assets/images/products images/cover page/TPM-195.jpg" alt="Lotus Tubes verified sanitary pipes and fittings range">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Surface Roughness Canvas Profiler -->
+    <section class="swiss-section swiss-alt" id="profiler">
+      <div class="container">
+        <div class="swiss-sec-head">
+          <div>
+            <span class="swiss-code">01 / INTERACTIVE SURFACE FINISH PROFILER</span>
+            <h2>Compare EP vs. MP Internal Bore Roughness</h2>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Surface finish mode">
+            <button type="button" class="vt-btn active" id="prof-ep-btn" aria-pressed="true">EP (Ra &le; 0.38 &mu;m)</button>
+            <button type="button" class="vt-btn" id="prof-mp-btn" aria-pressed="false">MP (Ra &le; 0.8 &mu;m)</button>
+          </div>
+        </div>
+
+        <div class="profiler-box">
+          <div class="profiler-canvas-wrap">
+            <canvas id="ra-canvas" width="760" height="220" aria-label="Surface roughness profile visualization"></canvas>
+          </div>
+          <div class="profiler-readout" id="profiler-readout">
+            <span class="std-code" id="prof-code">ELECTRO-POLISHED (EP)</span>
+            <h3 id="prof-title">Mirror-Grade Pharma &amp; Biotech Bore</h3>
+            <p id="prof-desc">Electrochemical polishing dissolves microscopic surface peaks, achieving Ra &le; 0.38 &mu;m (15 &mu;in) for WFI loops and sterile cleanrooms.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enterprise Catalogue Workspace -->
+    <section class="swiss-section" id="catalogue">
+      <div class="container">
+        <div class="swiss-sec-head">
+          <div>
+            <span class="swiss-code">02 / ENTERPRISE PRODUCT CATALOGUE</span>
+            <h2>Search, Filter &amp; Build Your BOQ</h2>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Catalogue view mode">
+            <button type="button" class="vt-btn active" id="view-grid-btn" aria-pressed="true">Grid View</button>
+            <button type="button" class="vt-btn" id="view-table-btn" aria-pressed="false">Spec Table</button>
+          </div>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-search-wrap">
+            <label for="swiss-search" class="sr-only">Search catalogue</label>
+            <input type="search" id="swiss-search" placeholder="Search SKU, product name, ASTM/DIN standard...">
+          </div>
+
+          <div class="filter-selects">
+            <div class="sel-group">
+              <label for="filter-cat">Category</label>
+              <select id="filter-cat">
+                <option value="All">All Categories</option>
+                <option value="Sanitary Pipes & Tubes">Sanitary Pipes &amp; Tubes</option>
+                <option value="Sanitary Pipe Fittings">Sanitary Pipe Fittings</option>
+                <option value="Tri-Clamp & Unions">Tri-Clamp &amp; Unions</option>
+                <option value="Sanitary Valves">Sanitary Valves</option>
+                <option value="Tank & Cleaning">Tank &amp; Cleaning</option>
+              </select>
+            </div>
+            <div class="sel-group">
+              <label for="filter-grade">Material Grade</label>
+              <select id="filter-grade">
+                <option value="All">All Grades</option>
+                <option value="316L">SS 316L</option>
+                <option value="304">SS 304</option>
+              </select>
+            </div>
+            <div class="sel-group">
+              <label for="filter-finish">Surface Finish</label>
+              <select id="filter-finish">
+                <option value="All">All Finishes</option>
+                <option value="EP">Electro Polished (EP)</option>
+                <option value="MP">Mechanical Polished (MP)</option>
+              </select>
+            </div>
+            <button type="button" class="s-btn s-btn-outline s-btn-sm" id="swiss-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <span id="results-count">Showing 0 verified products</span>
+          <span class="audit-tag">100% Visually Verified Media</span>
+        </div>
+
+        <div class="swiss-grid" id="swiss-grid" aria-live="polite"></div>
+
+        <div class="swiss-table-wrap" id="swiss-table-wrap" hidden>
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Preview</th><th>SKU</th><th>Component Name</th><th>Grade</th><th>Finish</th><th>Standard</th><th>Sizes</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="swiss-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="swiss-empty" id="swiss-empty" hidden>
+          <p>No verified components match the selected filters.</p>
+          <button type="button" class="s-btn s-btn-blue" id="swiss-empty-reset">Clear All Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Standards Matrix -->
+    <section class="swiss-section swiss-alt" id="standards">
+      <div class="container">
+        <div class="swiss-sec-head">
+          <div>
+            <span class="swiss-code">03 / TECHNICAL STANDARDS &amp; COMPLIANCE</span>
+            <h2>Applicable Standards &amp; Surface Finishes</h2>
+          </div>
+        </div>
+
+        <div class="standards-grid">
+          <div class="std-card">
+            <span class="std-code">ASTM A270 / A269</span>
+            <h3>Sanitary &amp; Seamless Tubing</h3>
+            <p>Seamless and welded austenitic stainless-steel tubing for dairy, food, and pharmaceutical hygienic service.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-code">ASME BPE / 3-A</span>
+            <h3>Bioprocessing &amp; Dairy</h3>
+            <p>Dimensional consistency and surface finish requirements (EP Ra &le; 0.38 &mu;m / MP Ra &le; 0.8 &mu;m) confirmed per order.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-code">DIN 11851 / SMS 1145</span>
+            <h3>Hygienic Unions &amp; Fittings</h3>
+            <p>Metric and imperial hygienic threaded unions, Tri-Clamp ferrules (BS 4825), and heavy-duty clamps.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-code">EN 10204 3.1 MTC</span>
+            <h3>Mill Test Traceability</h3>
+            <p>Chemical composition and mechanical test reports linked to heat numbers supplied against dispatch.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RFQ & Contact -->
+    <section class="swiss-section" id="rfq">
+      <div class="container swiss-rfq-grid">
+        <div class="rfq-sidebar">
+          <span class="swiss-code">04 / PROCUREMENT DESK</span>
+          <h2>Submit Request for Quotation</h2>
+          <p>Add items from the catalogue into your BOQ List or enter your technical requirements directly.</p>
+          <div class="office-table">
+            <div><span>Entity</span><strong>Lotus Tubes (Lotus Impex)</strong></div>
+            <div><span>Phone</span><strong><a href="tel:+919867304316">+91 9867304316</a></strong></div>
+            <div><span>Email</span><strong><a href="mailto:sales@lotustubes.com">sales@lotustubes.com</a></strong></div>
+            <div><span>WhatsApp</span><strong><a href="https://wa.me/919867304316" target="_blank" rel="noopener noreferrer">+91 9867304316</a></strong></div>
+            <div><span>GSTIN</span><strong>27AAFHC5384L1ZX</strong></div>
+            <div><span>Address</span><strong>Shop No. 9, Jain Bhavan CHSL, Dr Bhajekar Lane, Girgaon, Mumbai 400004</strong></div>
+          </div>
+        </div>
+
+        <form class="swiss-form" id="swiss-rfq-form" novalidate>
+          <div class="sf-row">
+            <div class="sf-field">
+              <label for="s-name">Contact Name *</label>
+              <input type="text" id="s-name" required placeholder="Full name">
+              <span class="sf-err" id="s-err-name"></span>
+            </div>
+            <div class="sf-field">
+              <label for="s-company">Company / Organization *</label>
+              <input type="text" id="s-company" required placeholder="Company name">
+              <span class="sf-err" id="s-err-company"></span>
+            </div>
+          </div>
+          <div class="sf-row">
+            <div class="sf-field">
+              <label for="s-email">Business Email *</label>
+              <input type="email" id="s-email" required placeholder="procurement@company.com">
+              <span class="sf-err" id="s-err-email"></span>
+            </div>
+            <div class="sf-field">
+              <label for="s-phone">Phone / WhatsApp *</label>
+              <input type="tel" id="s-phone" required placeholder="+91 98XXXXXXXX">
+              <span class="sf-err" id="s-err-phone"></span>
+            </div>
+          </div>
+          <div class="sf-field">
+            <label for="s-boq">BOQ Items / Technical Requirements *</label>
+            <textarea id="s-boq" rows="5" required placeholder="List required products, OD sizes, wall thickness, material grade (316L/304), finish (EP/MP), and quantities..."></textarea>
+            <span class="sf-err" id="s-err-boq"></span>
+          </div>
+          <button type="submit" class="s-btn s-btn-magenta s-btn-full">Submit Quotation Request</button>
+          <p class="sf-disclaimer">Prototype Notice: Client-side validation active. Production CRM API integration pending; no live customer email is dispatched.</p>
+          <div class="sf-feedback" id="s-feedback" hidden role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="swiss-footer">
+    <div class="container swiss-footer-row">
+      <div class="sf-brand">
+        <img src="../../client/public/banner-image.png" alt="Lotus Tubes" height="34">
+        <span>Lotus Tubes (Lotus Impex) &bull; Girgaon, Mumbai 400004 &bull; GSTIN: 27AAFHC5384L1ZX</span>
+      </div>
+      <span>Design Concept 03 — Modern Swiss Industrial</span>
+    </div>
+  </footer>
+
+  <!-- BOQ Slide-Over Drawer -->
+  <aside class="boq-drawer" id="boq-drawer" hidden aria-label="Quote Basket">
+    <div class="boq-panel">
+      <div class="boq-head">
+        <h3>Quote Basket (BOQ)</h3>
+        <button type="button" class="boq-close" id="boq-close" aria-label="Close Quote Basket">&times;</button>
+      </div>
+      <div class="boq-items" id="boq-items"></div>
+      <div class="boq-foot">
+        <button type="button" class="s-btn s-btn-magenta s-btn-full" id="boq-transfer">Transfer BOQ to RFQ Form</button>
+        <button type="button" class="s-btn s-btn-outline s-btn-full" id="boq-clear">Clear Basket</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Spec Detail Modal -->
+  <div class="swiss-modal" id="swiss-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sm-title">
+    <div class="swiss-modal-card">
+      <button type="button" class="sm-close" id="sm-close" aria-label="Close specifications">&times;</button>
+      <div class="sm-layout">
+        <div class="sm-media"><img id="sm-img" src="" alt=""></div>
+        <div class="sm-details">
+          <span class="swiss-code" id="sm-sku"></span>
+          <h3 id="sm-title"></h3>
+          <p id="sm-desc"></p>
+          <table class="sm-spec-table" id="sm-table"></table>
+          <div class="sm-actions">
+            <button type="button" class="s-btn s-btn-blue" id="sm-add-boq">+ Add to BOQ</button>
+            <a href="https://wa.me/919867304316" target="_blank" rel="noopener noreferrer" class="s-btn s-btn-outline" id="sm-wa">WhatsApp Spec</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
