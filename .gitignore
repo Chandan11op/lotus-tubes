@@ -16,12 +16,20 @@ server/.env*.local
 client/.env
 client/.env.local
 client/.env*.local
+# Catalogue assets, source PDFs, and HTMLs (keep only generated PDF folders)
+client/catalogue/*
+!client/catalogue/catalogues-print/
+client/catalogue/catalogues-print/*
+!client/catalogue/catalogues-print/individual/
+client/catalogue/catalogues-print/individual/*
+!client/catalogue/catalogues-print/individual/pdf/
+!client/catalogue/catalogues-print/master/
+client/catalogue/catalogues-print/master/*
+!client/catalogue/catalogues-print/master/*.pdf
+
 
 # Temporary scratch scripts
 scratch/
-
-#Catalogue
-Catalogue/*
 
 # html
 google2c5d311f18436287.html
