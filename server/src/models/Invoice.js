@@ -190,7 +190,7 @@ const invoiceSchema = new mongoose.Schema(
     },
     pdfUrl: {
       type: String,
-      default: '/sample-quotation.pdf'
+      default: ''
     },
     whatsappStatus: {
       type: String,
@@ -214,6 +214,8 @@ const invoiceSchema = new mongoose.Schema(
       emailSentAt: { type: Date, default: null },
       whatsappSent: { type: Boolean, default: false },
       whatsappSentAt: { type: Date, default: null },
+      whatsappDeliveredAt: { type: Date, default: null },
+      whatsappReadAt: { type: Date, default: null },
       whatsappMessageId: { type: String, default: '' },
       error: { type: String, default: null },
       whatsappError: { type: mongoose.Schema.Types.Mixed, default: null }

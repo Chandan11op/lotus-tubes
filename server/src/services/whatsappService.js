@@ -19,9 +19,9 @@ import { Customer } from '../models/Customer.js';
  */
 export const normalizePhoneNumber = (phone) => {
   if (!phone) return '';
-  let cleaned = String(phone).replace(/[\s\-\(\)\.]/g, '');
-  if (cleaned.startsWith('+')) {
-    cleaned = cleaned.substring(1);
+  let cleaned = String(phone).replace(/[^\d]/g, '');
+  if (!cleaned || cleaned.length < 7) {
+    return '';
   }
   // Remove leading 0 if present before country code
   if (cleaned.startsWith('0') && cleaned.length === 11) {
@@ -92,6 +92,41 @@ export const verifyWebhookSignature = (signatureHeader, rawBody, customAppSecret
   return { isValid, reason: isValid ? 'Valid' : 'Signature digest mismatch' };
 };
 
+const RATE_LIMIT_ERROR_CODES = new Set([4, 17, 80007, 130429]);
+
+/**
+ * Validates and resolves a document PDF URL for WhatsApp delivery.
+ * Never falls back to sample-quotation.pdf for real quotations or invoices.
+ */
+export const validateDocumentPdfUrl = (pdfUrl, documentType = 'quotation') => {
+  if (!pdfUrl || typeof pdfUrl !== 'string' || !pdfUrl.trim()) {
+    return { valid: false, reason: `Missing approved PDF URL for ${documentType}` };
+  }
+
+  const trimmed = pdfUrl.trim();
+  if (trimmed.includes('..') || /^(javascript|data|vbscript):/i.test(trimmed)) {
+    return { valid: false, reason: `Unsafe or malformed PDF URL for ${documentType}` };
+  }
+
+  if ((documentType === 'quotation' || documentType === 'invoice') && /sample-quotation\.pdf/i.test(trimmed)) {
+    return { valid: false, reason: `Refusing to send sample-quotation.pdf as a fallback for real ${documentType}` };
+  }
+
+  const resolved = trimmed.startsWith('http://') || trimmed.startsWith('https://')
+    ? trimmed
+    : `${config.backendPublicUrl.replace(/\/+$/, '')}/${trimmed.replace(/^\/+/, '')}`;
+
+  try {
+    const parsed = new URL(resolved);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return { valid: false, reason: `Unsupported protocol in PDF URL for ${documentType}` };
+    }
+    return { valid: true, url: parsed.toString() };
+  } catch {
+    return { valid: false, reason: `Invalid PDF URL format for ${documentType}` };
+  }
+};
+
 /**
  * Core HTTP Dispatcher to Meta Graph API
  */
@@ -102,7 +137,8 @@ export const sendWhatsAppMessage = async ({
   template,
   document,
   interactive,
-  previewUrl = true
+  previewUrl = true,
+  requireExplicitOptIn = false
 }) => {
   const normalizedPhone = normalizePhoneNumber(to);
   if (!normalizedPhone) {
@@ -118,7 +154,8 @@ export const sendWhatsAppMessage = async ({
     const customer = await Customer.findOne({
       $or: [{ phone: normalizedPhone }, { whatsappPhone: normalizedPhone }]
     });
-    if (customer?.messagingConsent?.status === 'opted_out') {
+    const consentStatus = customer?.messagingConsent?.status;
+    if (consentStatus === 'opted_out') {
       return {
         success: false,
         status: 'SKIPPED_NO_CONSENT',
@@ -126,8 +163,23 @@ export const sendWhatsAppMessage = async ({
         phone: normalizedPhone
       };
     }
+    if (requireExplicitOptIn && consentStatus !== 'opted_in') {
+      return {
+        success: false,
+        status: 'SKIPPED_NO_CONSENT',
+        message: 'Customer has not explicitly opted in to WhatsApp commercial messaging',
+        phone: normalizedPhone
+      };
+    }
   } catch (err) {
-    // Proceed if DB lookup encounters non-fatal issue
+    if (requireExplicitOptIn) {
+      return {
+        success: false,
+        status: 'SKIPPED_NO_CONSENT',
+        message: 'Unable to verify customer WhatsApp opt-in consent',
+        phone: normalizedPhone
+      };
+    }
   }
 
   if (!isWhatsAppConfigured()) {
@@ -188,13 +240,22 @@ export const sendWhatsAppMessage = async ({
     const data = await response.json();
 
     if (!response.ok) {
-      console.warn('⚠️ Meta WhatsApp Cloud API Error:', JSON.stringify(data));
+      const metaCode = data.error?.code;
+      const isRateLimited = response.status === 429 || RATE_LIMIT_ERROR_CODES.has(metaCode);
+      console.warn('⚠️ Meta WhatsApp Cloud API Error:', JSON.stringify({
+        status: response.status,
+        code: metaCode,
+        subcode: data.error?.error_subcode,
+        type: data.error?.type,
+        message: data.error?.message
+      }));
       return {
         success: false,
         status: 'FAILED',
         error: data.error?.message || 'Meta Cloud API rejected request',
-        metaErrorCode: data.error?.code,
+        metaErrorCode: metaCode,
         metaErrorSubcode: data.error?.error_subcode,
+        rateLimited: isRateLimited,
         response: data
       };
     }
@@ -236,9 +297,7 @@ export const sendApprovedDocumentWhatsApp = async ({
     : config.whatsapp.quotationTemplate;
 
   const activeTemplate = templateName || defaultTemplate;
-  const fullPdfUrl = pdfUrl?.startsWith('http')
-    ? pdfUrl
-    : `${config.backendPublicUrl.replace(/\/+$/, '')}/${pdfUrl ? pdfUrl.replace(/^\/+/, '') : 'sample-quotation.pdf'}`;
+  const pdfValidation = validateDocumentPdfUrl(pdfUrl, documentType);
 
   const filename = documentType === 'invoice'
     ? `Lotus-Tubes-Invoice-${documentNumber || 'INV'}.pdf`
@@ -248,6 +307,26 @@ export const sendApprovedDocumentWhatsApp = async ({
   const directLink = `https://wa.me/${config.whatsapp.businessNumber?.replace(/[^0-9]/g, '') || '919930430789'}?text=${encodeURIComponent(
     `Hello Lotus Tubes, requesting copy of ${documentType.toUpperCase()} ${documentNumber || ''}.`
   )}`;
+
+  if (!pdfValidation.valid) {
+    return {
+      success: false,
+      status: 'FAILED',
+      error: pdfValidation.reason,
+      directLink
+    };
+  }
+
+  if (!activeTemplate || !String(activeTemplate).trim()) {
+    return {
+      success: false,
+      status: 'FAILED',
+      error: `WhatsApp template name is not configured for ${documentType}`,
+      directLink
+    };
+  }
+
+  const fullPdfUrl = pdfValidation.url;
 
   if (!isWhatsAppConfigured()) {
     console.log(`ℹ️ [WhatsApp Service] Meta API unconfigured for ${documentType} to +${normalizedPhone}.`);
@@ -287,6 +366,7 @@ export const sendApprovedDocumentWhatsApp = async ({
   const result = await sendWhatsAppMessage({
     to: normalizedPhone,
     type: 'template',
+    requireExplicitOptIn: true,
     template: {
       name: activeTemplate,
       language: config.whatsapp.templateLanguage || 'en',
@@ -297,8 +377,41 @@ export const sendApprovedDocumentWhatsApp = async ({
   return {
     ...result,
     directLink,
-    documentUrl: fullPdfUrl
+    documentUrl: fullPdfUrl,
+    filename
   };
+};
+
+/**
+ * Dispatches a supplementary eligible attachment (e.g. product catalogue PDF) via WhatsApp document message
+ */
+export const sendWhatsAppDocumentAttachment = async ({
+  phone,
+  link,
+  filename,
+  caption = '',
+  mimeType = 'application/pdf'
+}) => {
+  const validation = validateDocumentPdfUrl(link, 'attachment');
+  if (!validation.valid) {
+    return {
+      success: false,
+      status: 'FAILED',
+      error: validation.reason
+    };
+  }
+
+  return sendWhatsAppMessage({
+    to: phone,
+    type: 'document',
+    requireExplicitOptIn: true,
+    document: {
+      link: validation.url,
+      filename: filename || 'Lotus-Tubes-Attachment.pdf',
+      caption: caption || '',
+      mimeType
+    }
+  });
 };
 
 /**
@@ -378,7 +491,16 @@ export const sendWhatsAppInvoice = async ({ phone, customerName, invoiceNumber, 
     return { success: false, status: 'not_configured', directLink };
   }
 
-  const downloadUrl = pdfUrl || `${config.backendPublicUrl}/sample-quotation.pdf`;
+  if (!pdfUrl) {
+    return {
+      success: false,
+      status: 'FAILED',
+      error: 'Missing approved invoice PDF URL',
+      directLink
+    };
+  }
+
+  const downloadUrl = pdfUrl.startsWith('http') ? pdfUrl : `${config.backendPublicUrl.replace(/\/+$/, '')}/${pdfUrl.replace(/^\/+/, '')}`;
   const bodyText = `Dear ${customerName || 'Customer'},\n\nYour verified Commercial Invoice (*${invoiceNumber}*) for ₹${Number(grandTotal || 0).toLocaleString('en-IN')} has been authorized by Super Admin Chirag Shah.\n\nDownload Invoice PDF: ${downloadUrl}\n\nDispatched by:\n*Riya Shah (AI Commercial Billing Coordinator)*\nEmail: riyashah@lotustubes.com\nLotus Tubes (Lotus Impex), Fort, Mumbai`;
 
   return sendWhatsAppMessage({

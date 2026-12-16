@@ -478,6 +478,7 @@ async function runWhatsAppTestSuite() {
       ],
       subtotal: 32000,
       totalAmount: 37760,
+      pdfUrl: `https://api.lotustubes.com/quotes/${qNumber}.pdf`,
       status: 'Draft',
       approvalStatus: 'pending'
     });
@@ -564,6 +565,7 @@ async function runWhatsAppTestSuite() {
       subtotal: 32000,
       taxTotal: 5760,
       grandTotal: 37760,
+      pdfUrl: `https://api.lotustubes.com/invoices/${invNum}.pdf`,
       status: 'Approved',
       approvalStatus: 'approved',
       approvedByAdmin: superAdminId
@@ -628,6 +630,7 @@ async function runWhatsAppTestSuite() {
         items: [{ description: 'Pipe', size: '1"', quantity: 1, unitPrice: 1000, lineTotal: 1000 }],
         subtotal: 1000,
         totalAmount: 1180,
+        pdfUrl: `https://api.lotustubes.com/quotes/${qNumFail}.pdf`,
         status: 'Approved',
         approvalStatus: 'approved',
         approvedBy: superAdminId
@@ -825,6 +828,13 @@ async function runWhatsAppTestSuite() {
       });
 
       const templateTestPhone = `9199999${String(testSuffix).slice(-5)}`;
+      await Customer.create({
+        name: 'Test Customer',
+        company: 'Template Test Co',
+        email: `tpl_${testSuffix}@lotustubes.test`,
+        phone: templateTestPhone,
+        messagingConsent: { status: 'opted_in' }
+      });
       const result = await sendApprovedDocumentWhatsApp({
         phone: templateTestPhone,
         customerName: 'Test Customer',

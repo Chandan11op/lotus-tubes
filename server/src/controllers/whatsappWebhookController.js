@@ -14,6 +14,7 @@ import { WhatsAppMessage } from '../models/WhatsAppMessage.js';
 import { WhatsAppWebhookEvent } from '../models/WhatsAppWebhookEvent.js';
 import { Quote } from '../models/Quote.js';
 import { Invoice } from '../models/Invoice.js';
+import { Task } from '../models/Task.js';
 import {
   verifyWebhookChallenge,
   verifyWebhookSignature,
@@ -105,33 +106,71 @@ export const receiveMetaWebhook = async (req, res, next) => {
                 if (statusName === 'READ') normalizedStatus = 'READ';
                 if (statusName === 'FAILED') normalizedStatus = 'FAILED';
 
+                const metaError = Array.isArray(statusObj.errors) ? statusObj.errors[0] : null;
+                const existingMsgRecord = await WhatsAppMessage.findOne({ wamid });
+                const statusRank = { SEND_ATTEMPTED: 1, PROVIDER_ACCEPTED: 2, DELIVERED: 3, READ: 4 };
+                const currentRank = statusRank[existingMsgRecord?.deliveryStatus] || 0;
+                const nextRank = statusRank[normalizedStatus] || 0;
+                const shouldUpdateStatus = normalizedStatus === 'FAILED' || nextRank >= currentRank;
+
+                const updateDoc = {
+                  $push: {
+                    statusHistory: {
+                      status: normalizedStatus,
+                      timestamp,
+                      error: metaError
+                    }
+                  }
+                };
+                if (shouldUpdateStatus) {
+                  updateDoc.$set = {
+                    deliveryStatus: normalizedStatus,
+                    error: metaError,
+                    errorCode: metaError?.code ? String(metaError.code) : '',
+                    errorMessage: metaError?.title || metaError?.message || ''
+                  };
+                }
+
                 const updatedMsg = await WhatsAppMessage.findOneAndUpdate(
                   { wamid },
-                  {
-                    $set: {
-                      deliveryStatus: normalizedStatus,
-                      error: statusObj.errors ? statusObj.errors[0] : null
-                    },
-                    $push: {
-                      statusHistory: {
-                        status: normalizedStatus,
-                        timestamp,
-                        error: statusObj.errors ? statusObj.errors[0] : null
-                      }
-                    }
-                  },
+                  updateDoc,
                   { new: true }
                 );
 
                 // If message is linked to Quote or Invoice, cascade status update
-                if (updatedMsg?.documentType === 'quotation' && updatedMsg.documentId) {
-                  await Quote.findByIdAndUpdate(updatedMsg.documentId, {
-                    whatsappStatus: normalizedStatus
-                  });
-                } else if (updatedMsg?.documentType === 'invoice' && updatedMsg.documentId) {
-                  await Invoice.findByIdAndUpdate(updatedMsg.documentId, {
-                    whatsappStatus: normalizedStatus
-                  });
+                if (updatedMsg && shouldUpdateStatus) {
+                  if (updatedMsg.documentType === 'quotation' && updatedMsg.documentId) {
+                    const quoteUpdate = { whatsappStatus: normalizedStatus };
+                    if (normalizedStatus === 'FAILED' && metaError) {
+                      quoteUpdate.whatsappError = metaError.title || metaError.message || 'Meta delivery failed';
+                    }
+                    await Quote.findByIdAndUpdate(updatedMsg.documentId, quoteUpdate);
+                  } else if (updatedMsg.documentType === 'invoice' && updatedMsg.documentId) {
+                    const invUpdate = { whatsappStatus: normalizedStatus };
+                    if (normalizedStatus === 'DELIVERED') {
+                      invUpdate['deliveryRecords.whatsappDeliveredAt'] = timestamp;
+                    } else if (normalizedStatus === 'READ') {
+                      invUpdate['deliveryRecords.whatsappReadAt'] = timestamp;
+                    } else if (normalizedStatus === 'FAILED' && metaError) {
+                      invUpdate['deliveryRecords.whatsappError'] = metaError.title || metaError.message || 'Meta delivery failed';
+                    }
+                    await Invoice.findByIdAndUpdate(updatedMsg.documentId, invUpdate);
+                  }
+
+                  if (normalizedStatus === 'FAILED') {
+                    try {
+                      await Task.create({
+                        title: `⚠️ WhatsApp Webhook Delivery Failure (${updatedMsg.documentReference || wamid})`,
+                        description: `Meta webhook reported delivery failure for +${updatedMsg.to}: ${metaError?.title || metaError?.message || 'Unknown Meta error'} (code: ${metaError?.code || 'N/A'}).`,
+                        priority: 'High',
+                        status: 'Pending',
+                        dueDate: new Date(Date.now() + 4 * 3600 * 1000),
+                        relatedCustomer: updatedMsg.customerId || null
+                      });
+                    } catch (taskErr) {
+                      console.warn('Webhook failure task escalation warning:', taskErr.message);
+                    }
+                  }
                 }
               }
             }

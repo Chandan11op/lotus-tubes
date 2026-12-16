@@ -20,6 +20,8 @@ import { WhatsAppMessage } from '../models/WhatsAppMessage.js';
 import { sendEmail } from './emailService.js';
 import {
   sendApprovedDocumentWhatsApp,
+  sendWhatsAppDocumentAttachment,
+  validateDocumentPdfUrl,
   normalizePhoneNumber,
   isWhatsAppConfigured
 } from './whatsappService.js';
@@ -31,6 +33,24 @@ import { recordAuditEvent } from '../utils/auditLogger.js';
 import { config } from '../config/env.js';
 import { resolveProductCataloguePdf } from '../utils/catalogueMap.js';
 
+const buildWhatsAppDocumentSummary = ({
+  documentType,
+  documentNumber,
+  customerName,
+  grandTotal,
+  currency = 'INR',
+  leadTime,
+  validityDays,
+  dueDate,
+  agentName
+}) => {
+  const formattedTotal = `${currency} ${Number(grandTotal || 0).toLocaleString('en-IN')}`;
+  if (documentType === 'invoice') {
+    const dueStr = dueDate ? new Date(dueDate).toLocaleDateString('en-IN') : 'Immediate upon presentation';
+    return `Dear ${customerName || 'Valued Client'}, your approved Tax Invoice ${documentNumber} for ${formattedTotal} (Due: ${dueStr}) is attached. Coordinator: ${agentName}.`;
+  }
+  return `Dear ${customerName || 'Valued Client'}, your approved Commercial Quotation ${documentNumber} for ${formattedTotal} (Lead time: ${leadTime || '24-48h'}, Validity: ${validityDays || 15} days) is attached. Coordinator: ${agentName}.`;
+};
 export const sendApprovedDocument = async ({
   documentId,
   documentType, // 'quotation' | 'invoice'
@@ -48,8 +68,8 @@ export const sendApprovedDocument = async ({
     documentType,
     documentNumber: '',
     channelsRequested: channels,
-    email: { attempted: false, status: 'SKIPPED', messageId: null, error: null },
-    whatsapp: { attempted: false, status: 'SKIPPED', messageId: null, error: null, directLink: null },
+    email: { attempted: false, status: 'SKIPPED', messageId: null, error: null, attachmentsCount: 0 },
+    whatsapp: { attempted: false, status: 'SKIPPED', messageId: null, error: null, directLink: null, attachments: [] },
     overallSuccess: false
   };
 
@@ -155,17 +175,24 @@ export const sendApprovedDocument = async ({
     customer = await Customer.findById(resolvedCustomerId);
   }
   const recipientEmail = doc.email?.toLowerCase().trim();
-  const recipientPhone = normalizePhoneNumber(doc.phone);
+  const docPhoneNormalized = normalizePhoneNumber(doc.phone);
 
   if (!customer && recipientEmail) {
     customer = await Customer.findOne({ email: recipientEmail });
   }
-  if (!customer && recipientPhone) {
+  if (!customer && docPhoneNormalized) {
     customer = await Customer.findOne({
-      $or: [{ phone: recipientPhone }, { whatsappPhone: recipientPhone }]
+      $or: [{ phone: docPhoneNormalized }, { whatsappPhone: docPhoneNormalized }]
     });
   }
-  const pdfUrl = doc.pdfUrl || `${config.backendPublicUrl.replace(/\/+$/, '')}/sample-quotation.pdf`;
+
+  const recipientPhone = normalizePhoneNumber(
+    customer?.whatsappPhone || doc.phone || customer?.phone
+  );
+
+  // Validate exact approved PDF URL (never fall back to sample-quotation.pdf)
+  const pdfValidation = validateDocumentPdfUrl(doc.pdfUrl, documentType);
+  const pdfUrl = pdfValidation.valid ? pdfValidation.url : '';
 
   // Resolve matching individual product catalogue PDF(s) to accompany approved quotations
   const catalogueAttachments = [];
@@ -183,12 +210,14 @@ export const sendApprovedDocument = async ({
         catalogueAttachments.push({
           filename: resolved.filename,
           path: resolved.absPath,
-          contentType: 'application/pdf'
+          contentType: 'application/pdf',
+          publicUrl: `${config.backendPublicUrl.replace(/\/+$/, '')}/api/catalogues/individual/${encodeURIComponent(resolved.filename)}`
         });
         if (catalogueAttachments.length >= 3) break; // Stay well within Resend attachment size limits
       }
     }
   }
+  results.email.attachmentsCount = catalogueAttachments.length;
 
   // 3. Independent Dispatch: CHANNEL 1 — RESEND EMAIL
   if (channels.includes('email') && recipientEmail) {
@@ -212,7 +241,7 @@ export const sendApprovedDocument = async ({
           validityDays: doc.validityDays,
           paymentTerms: doc.paymentTerms,
           deliveryTerms: doc.deliveryTerms,
-          downloadPdfUrl: pdfUrl.startsWith('http') ? pdfUrl : `${config.backendPublicUrl}${pdfUrl}`
+          downloadPdfUrl: pdfUrl || ''
         });
         subject = `[Quotation ${doc.quotationNumber}] Lotus Tubes Commercial Offer`;
       } else {
@@ -226,7 +255,7 @@ export const sendApprovedDocument = async ({
           grandTotal: doc.grandTotal,
           dueDate: doc.dueDate ? new Date(doc.dueDate).toLocaleDateString('en-IN') : 'Immediate upon Presentation',
           paymentDetails: doc.paymentDetails,
-          downloadPdfUrl: pdfUrl.startsWith('http') ? pdfUrl : `${config.backendPublicUrl}${pdfUrl}`
+          downloadPdfUrl: pdfUrl || ''
         });
         subject = `[Tax Invoice ${doc.invoiceNumber}] Lotus Tubes Order Billing`;
       }
@@ -267,118 +296,229 @@ export const sendApprovedDocument = async ({
   }
 
   // 4. Independent Dispatch: CHANNEL 2 — META WHATSAPP CLOUD API
-  if (channels.includes('whatsapp') && recipientPhone) {
+  if (channels.includes('whatsapp')) {
     results.whatsapp.attempted = true;
 
-    // Check Customer Opt-In Status
-    const isOptedOut = customer?.messagingConsent?.status === 'opted_out';
-    if (isOptedOut) {
+    const whatsappSummary = buildWhatsAppDocumentSummary({
+      documentType,
+      documentNumber: results.documentNumber,
+      customerName: doc.customerName,
+      grandTotal: doc.grandTotal,
+      currency: doc.currency || 'INR',
+      leadTime: doc.leadTime,
+      validityDays: doc.validityDays,
+      dueDate: doc.dueDate,
+      agentName
+    });
+    results.whatsapp.summary = whatsappSummary;
+
+    const baseIdempotencyKey = `wa_${documentType}_${doc._id}_v${doc.version || 1}`;
+    const primaryIdempotencyKey = `${baseIdempotencyKey}_primary`;
+
+    if (!recipientPhone) {
+      results.whatsapp.status = 'FAILED';
+      results.whatsapp.error = 'Missing customer phone / WhatsApp number';
+      doc.whatsappStatus = 'FAILED';
+      if (documentType === 'quotation') {
+        doc.whatsappError = results.whatsapp.error;
+      } else {
+        doc.deliveryRecords.whatsappError = results.whatsapp.error;
+      }
+    } else if (customer?.messagingConsent?.status !== 'opted_in') {
+      const isOptedOut = customer?.messagingConsent?.status === 'opted_out';
       results.whatsapp.status = 'SKIPPED_NO_CONSENT';
-      results.whatsapp.message = 'Customer opted out of WhatsApp commercial messaging';
-      if (documentType === 'quotation') doc.whatsappStatus = 'SKIPPED_NO_CONSENT';
-      if (documentType === 'invoice') doc.whatsappStatus = 'SKIPPED_NO_CONSENT';
+      results.whatsapp.message = isOptedOut
+        ? 'Customer opted out of WhatsApp commercial messaging'
+        : 'Customer has not explicitly opted in to WhatsApp commercial messaging';
+      doc.whatsappStatus = 'SKIPPED_NO_CONSENT';
+    } else if (!pdfValidation.valid) {
+      results.whatsapp.status = 'FAILED';
+      results.whatsapp.error = pdfValidation.reason;
+      doc.whatsappStatus = 'FAILED';
+      if (documentType === 'quotation') {
+        doc.whatsappError = pdfValidation.reason;
+      } else {
+        doc.deliveryRecords.whatsappError = pdfValidation.reason;
+      }
     } else {
       try {
-        const waRes = await sendApprovedDocumentWhatsApp({
-          phone: recipientPhone,
-          customerName: doc.customerName,
-          documentType,
-          documentNumber: results.documentNumber,
-          totalAmount: doc.grandTotal,
-          currency: doc.currency || 'INR',
-          pdfUrl,
-          agentName
+        // Idempotency check: prevent duplicate primary WhatsApp dispatch for the same approved version
+        const existingPrimaryMsg = await WhatsAppMessage.findOne({
+          idempotencyKey: primaryIdempotencyKey,
+          deliveryStatus: { $in: ['PROVIDER_ACCEPTED', 'DELIVERED', 'READ'] }
         });
 
-        results.whatsapp.directLink = waRes.directLink;
-
-        if (waRes.success && waRes.status === 'PROVIDER_ACCEPTED') {
-          results.whatsapp.status = 'PROVIDER_ACCEPTED';
-          results.whatsapp.messageId = waRes.messageId;
-
-          if (documentType === 'quotation') {
-            doc.whatsappStatus = 'PROVIDER_ACCEPTED';
-            doc.whatsappSentAt = new Date();
-            doc.whatsappMessageId = waRes.messageId;
-          } else {
-            doc.whatsappStatus = 'PROVIDER_ACCEPTED';
-            doc.deliveryRecords.whatsappSent = true;
-            doc.deliveryRecords.whatsappSentAt = new Date();
-            doc.deliveryRecords.whatsappMessageId = waRes.messageId;
-          }
-
-          // Record in WhatsAppConversation and WhatsAppMessage
-          let conversation = await WhatsAppConversation.findOne({ customerPhone: recipientPhone });
-          if (!conversation) {
-            conversation = await WhatsAppConversation.create({
-              customerId: customer?._id || null,
-              customerPhone: recipientPhone,
-              customerName: doc.customerName,
-              company: doc.company,
-              email: recipientEmail,
-              assignedAgent: assignedAgentId,
-              status: 'active',
-              lastMessageAt: new Date(),
-              lastMessageText: `Dispatched approved ${documentType} ${results.documentNumber} with PDF`,
-              lastMessageDirection: 'outbound'
-            });
-          } else {
-            conversation.lastMessageAt = new Date();
-            conversation.lastMessageText = `Dispatched approved ${documentType} ${results.documentNumber} with PDF`;
-            conversation.lastMessageDirection = 'outbound';
-            if (customer?._id && !conversation.customerId) conversation.customerId = customer._id;
-            await conversation.save();
-          }
-
-          await WhatsAppMessage.create({
-            conversationId: conversation._id,
-            wamid: waRes.messageId,
-            customerId: customer?._id || null,
-            direction: 'outbound',
-            from: config.whatsapp.businessNumber || '919930430789',
-            to: recipientPhone,
-            type: 'template',
-            template: {
-              name: documentType === 'invoice' ? config.whatsapp.invoiceTemplate : config.whatsapp.quotationTemplate,
-              language: config.whatsapp.templateLanguage || 'en'
-            },
-            document: {
-              link: pdfUrl,
-              filename: `${results.documentNumber}.pdf`,
-              mimeType: 'application/pdf'
-            },
-            agentId: assignedAgentId,
-            deliveryStatus: 'PROVIDER_ACCEPTED',
-            statusHistory: [{ status: 'PROVIDER_ACCEPTED', timestamp: new Date() }],
-            documentType,
-            documentId: doc._id,
-            documentReference: results.documentNumber,
-            idempotencyKey: `wa_${documentType}_${doc._id}_${Date.now()}`
-          });
-        } else if (waRes.status === 'not_configured') {
-          results.whatsapp.status = 'not_configured';
-          results.whatsapp.message = waRes.message;
-          if (documentType === 'quotation') doc.whatsappStatus = 'not_configured';
-          if (documentType === 'invoice') doc.whatsappStatus = 'not_configured';
+        if (existingPrimaryMsg) {
+          results.whatsapp.status = existingPrimaryMsg.deliveryStatus;
+          results.whatsapp.messageId = existingPrimaryMsg.wamid;
+          results.whatsapp.deduplicated = true;
         } else {
-          results.whatsapp.status = 'FAILED';
-          results.whatsapp.error = waRes.error || 'Meta WhatsApp dispatch failed';
-          if (documentType === 'quotation') {
-            doc.whatsappStatus = 'FAILED';
-            doc.whatsappError = waRes.error;
+          const waRes = await sendApprovedDocumentWhatsApp({
+            phone: recipientPhone,
+            customerName: doc.customerName,
+            documentType,
+            documentNumber: results.documentNumber,
+            totalAmount: doc.grandTotal,
+            currency: doc.currency || 'INR',
+            pdfUrl,
+            agentName
+          });
+
+          results.whatsapp.directLink = waRes.directLink;
+
+          if (waRes.success && waRes.status === 'PROVIDER_ACCEPTED') {
+            results.whatsapp.status = 'PROVIDER_ACCEPTED';
+            results.whatsapp.messageId = waRes.messageId;
+
+            if (documentType === 'quotation') {
+              doc.whatsappStatus = 'PROVIDER_ACCEPTED';
+              doc.whatsappSentAt = new Date();
+              doc.whatsappMessageId = waRes.messageId;
+            } else {
+              doc.whatsappStatus = 'PROVIDER_ACCEPTED';
+              doc.deliveryRecords.whatsappSent = true;
+              doc.deliveryRecords.whatsappSentAt = new Date();
+              doc.deliveryRecords.whatsappMessageId = waRes.messageId;
+            }
+
+            // Record in WhatsAppConversation and WhatsAppMessage
+            let conversation = await WhatsAppConversation.findOne({ customerPhone: recipientPhone });
+            if (!conversation) {
+              conversation = await WhatsAppConversation.create({
+                customerId: customer?._id || null,
+                customerPhone: recipientPhone,
+                customerName: doc.customerName,
+                company: doc.company,
+                email: recipientEmail,
+                assignedAgent: assignedAgentId,
+                status: 'active',
+                lastMessageAt: new Date(),
+                lastMessageText: whatsappSummary,
+                lastMessageDirection: 'outbound'
+              });
+            } else {
+              conversation.lastMessageAt = new Date();
+              conversation.lastMessageText = whatsappSummary;
+              conversation.lastMessageDirection = 'outbound';
+              if (customer?._id && !conversation.customerId) conversation.customerId = customer._id;
+              await conversation.save();
+            }
+
+            await WhatsAppMessage.create({
+              conversationId: conversation._id,
+              wamid: waRes.messageId,
+              customerId: customer?._id || null,
+              direction: 'outbound',
+              from: config.whatsapp.businessNumber || '919930430789',
+              to: recipientPhone,
+              type: 'template',
+              text: { body: whatsappSummary },
+              template: {
+                name: documentType === 'invoice' ? config.whatsapp.invoiceTemplate : config.whatsapp.quotationTemplate,
+                language: config.whatsapp.templateLanguage || 'en'
+              },
+              document: {
+                link: pdfUrl,
+                filename: waRes.filename || `${results.documentNumber}.pdf`,
+                mimeType: 'application/pdf'
+              },
+              agentId: assignedAgentId,
+              deliveryStatus: 'PROVIDER_ACCEPTED',
+              statusHistory: [{ status: 'PROVIDER_ACCEPTED', timestamp: new Date() }],
+              documentType,
+              documentId: doc._id,
+              documentReference: results.documentNumber,
+              approvedVersionId: String(doc.version || 1),
+              idempotencyKey: primaryIdempotencyKey
+            });
+
+            // Deliver any additional eligible email attachments (e.g. product catalogues) via WhatsApp
+            for (let idx = 0; idx < catalogueAttachments.length; idx += 1) {
+              const att = catalogueAttachments[idx];
+              if (!att?.publicUrl || !att?.filename) continue;
+
+              const attIdempotencyKey = `${baseIdempotencyKey}_att_${idx}`;
+              const existingAttMsg = await WhatsAppMessage.findOne({
+                idempotencyKey: attIdempotencyKey,
+                deliveryStatus: { $in: ['PROVIDER_ACCEPTED', 'DELIVERED', 'READ'] }
+              });
+              if (existingAttMsg) {
+                results.whatsapp.attachments.push({
+                  filename: att.filename,
+                  status: existingAttMsg.deliveryStatus,
+                  messageId: existingAttMsg.wamid,
+                  deduplicated: true
+                });
+                continue;
+              }
+
+              const attRes = await sendWhatsAppDocumentAttachment({
+                phone: recipientPhone,
+                link: att.publicUrl,
+                filename: att.filename,
+                caption: `Technical specification sheet for ${results.documentNumber}`,
+                mimeType: att.contentType || 'application/pdf'
+              });
+
+              if (attRes.success && attRes.status === 'PROVIDER_ACCEPTED') {
+                await WhatsAppMessage.create({
+                  conversationId: conversation._id,
+                  wamid: attRes.messageId,
+                  customerId: customer?._id || null,
+                  direction: 'outbound',
+                  from: config.whatsapp.businessNumber || '919930430789',
+                  to: recipientPhone,
+                  type: 'document',
+                  document: {
+                    link: att.publicUrl,
+                    filename: att.filename,
+                    mimeType: att.contentType || 'application/pdf',
+                    caption: `Technical specification sheet for ${results.documentNumber}`
+                  },
+                  agentId: assignedAgentId,
+                  deliveryStatus: 'PROVIDER_ACCEPTED',
+                  statusHistory: [{ status: 'PROVIDER_ACCEPTED', timestamp: new Date() }],
+                  documentType: 'catalogue',
+                  documentId: doc._id,
+                  documentReference: results.documentNumber,
+                  approvedVersionId: String(doc.version || 1),
+                  idempotencyKey: attIdempotencyKey
+                });
+                results.whatsapp.attachments.push({
+                  filename: att.filename,
+                  status: 'PROVIDER_ACCEPTED',
+                  messageId: attRes.messageId
+                });
+              } else {
+                results.whatsapp.attachments.push({
+                  filename: att.filename,
+                  status: 'FAILED',
+                  error: attRes.error || 'Attachment delivery failed'
+                });
+              }
+            }
+          } else if (waRes.status === 'not_configured') {
+            results.whatsapp.status = 'not_configured';
+            results.whatsapp.message = waRes.message;
+            doc.whatsappStatus = 'not_configured';
           } else {
+            results.whatsapp.status = 'FAILED';
+            results.whatsapp.error = waRes.error || 'Meta WhatsApp dispatch failed';
             doc.whatsappStatus = 'FAILED';
-            doc.deliveryRecords.whatsappError = waRes.error;
+            if (documentType === 'quotation') {
+              doc.whatsappError = waRes.error;
+            } else {
+              doc.deliveryRecords.whatsappError = waRes.error;
+            }
           }
         }
       } catch (waErr) {
         results.whatsapp.status = 'FAILED';
         results.whatsapp.error = waErr.message;
+        doc.whatsappStatus = 'FAILED';
         if (documentType === 'quotation') {
-          doc.whatsappStatus = 'FAILED';
           doc.whatsappError = waErr.message;
         } else {
-          doc.whatsappStatus = 'FAILED';
           doc.deliveryRecords.whatsappError = waErr.message;
         }
       }
