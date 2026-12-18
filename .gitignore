@@ -3,7 +3,6 @@ texts/*
 Business Info first meet.txt
 Lotus Tubes.txt
 
-
 server/node_modules
 client/node_modules
 client/dist
@@ -27,9 +26,10 @@ client/catalogue/catalogues-print/individual/*
 client/catalogue/catalogues-print/master/*
 !client/catalogue/catalogues-print/master/*.pdf
 
-
 # Temporary scratch scripts
 scratch/
 
 # html
 google2c5d311f18436287.html
+
+Designs/*
