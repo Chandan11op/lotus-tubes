@@ -83,11 +83,11 @@
 /* Split-Scroll Hero */
 .d2-root .split-hero {
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 2rem;
-  width: min(1180px, 92%);
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 2.5rem;
+  width: min(1280px, 94%);
   margin: 0 auto;
-  padding: 1.4rem 0 2.6rem;
+  padding: 2.2rem 0 4rem;
   align-items: start;
 }
 
@@ -98,40 +98,44 @@
 
 .d2-root .hq-showcase-box {
   position: relative;
-  border-radius: 24px;
+  border-radius: 28px;
   overflow: hidden;
   border: 1px solid var(--border);
-  box-shadow: 0 24px 54px rgba(0, 10, 40, 0.2);
+  box-shadow: 0 28px 64px rgba(0, 10, 40, 0.22);
   background: #FFFFFF;
+  min-height: 540px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .d2-root .hq-showcase-img {
   width: 100%;
-  height: 410px;
-  min-height: 340px;
-  max-height: 420px;
+  height: 360px;
   object-fit: cover;
+  border-radius: 18px;
   display: block;
 }
 
 .d2-root .hq-facade-sign {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 34px;
+  left: 38px;
   z-index: 6;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
-  padding: 0.45rem 0.95rem;
-  border-radius: 12px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 10px;
   border: 1.5px solid rgba(0, 27, 94, 0.16);
-  box-shadow: 0 8px 24px rgba(0, 27, 94, 0.22);
+  box-shadow: 0 8px 22px rgba(0, 27, 94, 0.2);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .d2-root .hq-facade-sign img {
-  height: 28px;
+  height: 24px;
   width: auto;
 }
 
@@ -178,8 +182,9 @@
 
 .d2-root .split-right {
   display: grid;
-  gap: 1.25rem;
-  max-height: 420px;
+  gap: 1.8rem;
+  max-height: calc(100vh - 140px);
+  min-height: 540px;
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: none;
@@ -304,15 +309,20 @@
   overflow: hidden;
 }
 
+.d2-root .scroll-story-card {
+  padding: 1.15rem 1.35rem 0.25rem;
+}
+
 .d2-root .scroll-story-card .img-protect-wrap img,
 .d2-root .scroll-story-card .d2-wm-wrap img:not(.d2-watermark) {
   width: 100%;
   aspect-ratio: 16/7.5;
   object-fit: cover;
+  border-radius: 14px;
 }
 
 .d2-root .panel-body {
-  padding: 1rem 1.25rem;
+  padding: 1.1rem 0.35rem 1.25rem;
 }
 
 .d2-root .tag-pill {
