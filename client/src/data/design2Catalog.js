@@ -1,11 +1,29 @@
 ﻿// Auto-generated from client Products Images database
 export const LOTUS_COVER_IMAGES = [
-  "Products Images/SS BALL VALVE 2PCS/TPM-275.jpg",
-  "Products Images/SS BALL VALVE 2PCS/TPM-276.jpg",
-  "Products Images/SS BALL VALVE 2PCS/TPM-277.jpg",
-  "Products Images/SS BALL VALVE 2PCS/TPM-278.jpg"
+  "Products Images/CUSTOMIZE PRODUCTS/TPM-195.jpg",
+  "Products Images/CUSTOMIZE PRODUCTS/TPM-196.jpg",
+  "Products Images/CUSTOMIZE PRODUCTS/TPM-197.jpg",
+  "Products Images/CUSTOMIZE PRODUCTS/TPM-198.jpg"
 ];
 export const LOTUS_CATALOG = [
+  {
+    "id": "customize-products",
+    "folder": "CUSTOMIZE PRODUCTS",
+    "title": "Customized Sanitary Products & Manifolds",
+    "cat": "valves",
+    "std": "ASME BPE / DIN / 3A",
+    "finish": "Mirror / Electropolished (Ra ≤ 0.38 µm)",
+    "sizes": "Custom 1/2\" – 12\"+",
+    "desc": "Bespoke stainless steel SS 316L & SS 304 sanitary valves, multi-port manifolds, and custom fabrications built to client drawings.",
+    "images": [
+      "Products Images/CUSTOMIZE PRODUCTS/TPM-195.jpg",
+      "Products Images/CUSTOMIZE PRODUCTS/TPM-196.jpg",
+      "Products Images/CUSTOMIZE PRODUCTS/TPM-197.jpg",
+      "Products Images/CUSTOMIZE PRODUCTS/TPM-198.jpg"
+    ],
+    "pdfs": [],
+    "extraSpec": "Custom engineered sanitary valves, manifolds, and skid assemblies fabricated to exact customer drawings with EN 10204 3.1 MTC traceability."
+  },
   {
     "id": "mini-hex-ball-valve",
     "folder": "mini hex ball valve",

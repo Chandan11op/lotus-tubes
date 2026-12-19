@@ -223,7 +223,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Cosmetics & Personal Care',
       icon: '🧴',
       badge: 'Viscous Fluid Transfer',
-      image: '/F.Assets/images/industries/food-processing.jpg',
+      image: '/F.Assets/images/industries/food-beverage.jpg',
       usage: 'Viscous lotion & cream compounding tanks, perfume and alcohol blending lines, and sterile packaging delivery skids.',
       specs: 'High-Viscosity Flow Clearance • Smooth Ra ≤ 0.4 µm • Quick-Disassembly Tri-Clamps'
     }

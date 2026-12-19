@@ -38,9 +38,7 @@ const Watermark = () => (
 );
 
 export const Design2HomeView = ({ onNotify }) => {
-  // Custom Magnetic Cursor & Scroll Ribbon
-  const cursorRef = useRef(null);
-  const [cursorText, setCursorText] = useState('');
+  // Scroll Ribbon
   const [scrollPct, setScrollPct] = useState(0);
 
   useEffect(() => {
@@ -51,26 +49,6 @@ export const Design2HomeView = ({ onNotify }) => {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const cursor = cursorRef.current;
-    if (!cursor || !window.matchMedia('(pointer: fine)').matches) return;
-
-    const onMove = (e) => {
-      cursor.style.left = `${e.clientX}px`;
-      cursor.style.top = `${e.clientY}px`;
-      cursor.classList.add('is-moving');
-    };
-    const onLeave = () => {
-      cursor.classList.remove('is-moving');
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    document.addEventListener('mouseleave', onLeave);
-    return () => {
-      window.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
-    };
   }, []);
 
   // Scroll Reveal Observer (Window + Split-Right internal scroll container)
@@ -339,15 +317,6 @@ export const Design2HomeView = ({ onNotify }) => {
 
   return (
     <div className="d2-root">
-      {/* Custom Magnetic Cursor */}
-      <div
-        ref={cursorRef}
-        className={`cursor-follower ${cursorText ? 'active' : ''}`}
-        aria-hidden="true"
-      >
-        <span>{cursorText}</span>
-      </div>
-
       {/* Scroll Ribbon */}
       <div
         className="scroll-ribbon"
@@ -360,6 +329,9 @@ export const Design2HomeView = ({ onNotify }) => {
         <section className="split-hero" id="split-hero" onWheel={handleSplitHeroWheel}>
           <div className="split-left">
             <div className="hq-showcase-box img-protect-wrap">
+              <div className="hq-facade-sign">
+                <img src="/F.Assets/images/brand/final-logo.png" alt="Lotus Tubes" />
+              </div>
               <img
                 src="/F.Assets/images/brand/lotus-industrial-hq.jpg"
                 alt="Lotus Tubes Corporate Headquarters, Manufacturing Plant & Global Import-Export Hub"
@@ -430,8 +402,6 @@ export const Design2HomeView = ({ onNotify }) => {
               className="coverflow-viewport"
               onPointerDown={handlePointerDown}
               onPointerUp={handlePointerUp}
-              onMouseEnter={() => setCursorText('SCROLL / DRAG')}
-              onMouseLeave={() => setCursorText('')}
             >
               <div className="coverflow-track">
                 {coverflowProducts.map((item, i) => {
@@ -575,12 +545,8 @@ export const Design2HomeView = ({ onNotify }) => {
               </div>
             </div>
 
-            {/* Executive Leadership & Operational Team (Scroll-Stepped + Cursor Effect) */}
-            <div
-              ref={teamSectionRef}
-              onMouseEnter={() => setCursorText('SCROLL')}
-              onMouseLeave={() => setCursorText('')}
-            >
+            {/* Executive Leadership & Operational Team (Scroll-Stepped Sequential Reveal) */}
+            <div ref={teamSectionRef}>
               <div className="stage-head dark reveal-anim" data-anim="fade-up" style={{ marginBottom: '2rem' }}>
                 <span className="mono-kicker dark">HUMAN-CENTRIC ENGINEERING DESK • {revealedTeamCount} / {totalTeamMembers}</span>
                 <h2>Executive Leadership &amp; Operational Team</h2>

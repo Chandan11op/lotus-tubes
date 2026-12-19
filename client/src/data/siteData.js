@@ -142,7 +142,7 @@
     {
       id: 'food-processing',
       slug: 'food-processing',
-      image: '/F.Assets/images/industries/food-processing.jpg',
+      image: '/F.Assets/images/industries/food-beverage.jpg',
       name: 'Food Processing',
       icon: '🍲',
       summary: 'Sanitary flow lines, ingredient mixing manifolds, and washdown systems for food manufacturing plants.',

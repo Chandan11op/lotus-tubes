@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Lotus Tubes - 11 Core Product Categories & Mega-Menu Manifest
  * 
  * Maps the 11 verified B2B sanitary product categories to real product photographs
@@ -328,15 +328,15 @@ export const CATEGORIES_MANIFEST = [
     title: 'Customized Product',
     countBadge: '1 Product',
     description: 'Tailored sanitary fabrications engineered to client drawings and bespoke vessel requirements.',
-    viewAllLink: '/product/ss-sanitary-pipe-spool',
-    primaryProductLink: '/product/ss-sanitary-pipe-spool',
-    heroImage: '/F.Assets/images/products/SS SLIGHT GLASS TC END/TPM-324.jpg',
+    viewAllLink: '/product/customize-products',
+    primaryProductLink: '/product/customize-products',
+    heroImage: '/F.Assets/images/products/CUSTOMIZE PRODUCTS/TPM-195.jpg',
     products: [
       {
-        name: 'Large & Customized Size Sight Glass',
-        spec: 'Custom Borosilicate & Toughened Sight Ports up to 16" Diameter',
-        image: '/F.Assets/images/products/SS SLIGHT GLASS TC END/TPM-324.jpg',
-        link: '/product/ss-sanitary-pipe-spool'
+        name: 'Customized Sanitary Valves & Spools',
+        spec: 'Custom SS 316L / 304 Fabrications, Multi-Port Manifolds & Sight Ports',
+        image: '/F.Assets/images/products/CUSTOMIZE PRODUCTS/TPM-195.jpg',
+        link: '/product/customize-products'
       }
     ]
   },
