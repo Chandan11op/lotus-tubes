@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Lotus Tubes - Verified Master Product Catalogue Dataset
  * Extends the 20 Core Priority Launch Products to the full 55+ verified catalogue items
  * conforming to ASTM A270, BS 4825, ASME BPE, 3A, DIN 11851, and SMS standards.
@@ -31,13 +31,13 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Material Test Certificate supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai warehouse for standard sizes",
-    image: "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
+    image: "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
     images: [
-      "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-11.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-12.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-13.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-16.jpg"
+      "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-11.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-12.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-13.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg"
     ],
     overview: "SS 316L Electro Polished Sanitary Pipe is the gold standard for high-purity pharmaceutical, biotechnology, and sterile process applications. The electrochemical polishing process removes surface microscopic peaks and crevices, delivering ultra-smooth hygienic contact surfaces that eliminate bacterial harborage, minimize biofilm formation, and resist corrosive cleaning agents.",
     applications: [
@@ -76,11 +76,11 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Material Test Certificate supplied upon dispatch",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai warehouse for standard sizes",
-    image: "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
+    image: "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
     images: [
-      "/assets/images/products images/SS EP PIPE/TPM-10.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-11.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-12.jpg"
+      "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-11.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-12.jpg"
     ],
     overview: "SS 304 Electro Polished (EP) Sanitary Pipes provide an ultra-smooth internal electropolished bore (Ra ≤ 0.4 µm) conforming to ASTM A270 and 3-A standards. Specifically engineered for food, dairy, brewery, and beverage fluid processing loops requiring superior cleanability, residue-free CIP drainage, and high corrosion resistance at cost-efficient operating economics.",
     applications: [
@@ -119,12 +119,12 @@ const RAW_PRODUCTS = [
     mtc: "Available with chemical & mechanical analysis",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Standard stock available",
-    image: "/assets/images/products images/SS MP PIPE/TPM-1.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
     images: [
-      "/assets/images/products images/SS MP PIPE/TPM-1.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-14.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-15.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-17.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-14.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-15.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-17.jpg"
     ],
     overview: "Precision mechanically polished SS 316L tube designed for sanitary process piping where electro-polishing is not mandatorily specified, delivering superior molybdenum-assisted corrosion resistance.",
     applications: [
@@ -162,11 +162,11 @@ const RAW_PRODUCTS = [
     mtc: "Available on dispatch",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ex-stock Mumbai",
-    image: "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
     images: [
-      "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-19.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-20.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg"
     ],
     overview: "Economical and dependable mechanically polished SS 304 tube, offering robust hygienic flow surfaces for clean utility, brewery fermentation, and dairy fluid routing.",
     applications: [
@@ -199,12 +199,12 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/cover page/TPM-195.jpg",
+    image: "/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg",
     images: [
-      "/assets/images/products images/cover page/TPM-195.jpg",
-      "/assets/images/products images/cover page/TPM-196.jpg",
-      "/assets/images/products images/SS BUTWELDED ELBOW/TPM-136.jpg",
-      "/assets/images/products images/SS EQUAL TEE/TPM-103.jpg"
+      "/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg",
+      "/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg",
+      "/F.Assets/images/products/SS BUTWELDED ELBOW/TPM-136.jpg",
+      "/F.Assets/images/products/SS EQUAL TEE/TPM-103.jpg"
     ],
     overview: "Comprehensive suite of SS 316L hygienic pipe fittings including bends, tees, reducers, and crosses engineered for pharmaceutical, biotechnology, and aseptic dairy process loops.",
     applications: ["Aseptic process manifolds", "Pharma WFI loops", "Sterile mixing skids"]
@@ -232,13 +232,13 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/SS LONG BEND/TPM-100.jpg",
+    image: "/F.Assets/images/products/SS LONG BEND/TPM-100.jpg",
     images: [
-      "/assets/images/products images/SS LONG BEND/TPM-100.jpg",
-      "/assets/images/products images/SS LONG BEND/TPM-101.jpg",
-      "/assets/images/products images/SS LONG BEND/TPM-102.jpg",
-      "/assets/images/products images/SS BUTWELDED ELBOW/TPM-136.jpg",
-      "/assets/images/products images/SS TC BEND/TPM-177.jpg"
+      "/F.Assets/images/products/SS LONG BEND/TPM-100.jpg",
+      "/F.Assets/images/products/SS LONG BEND/TPM-101.jpg",
+      "/F.Assets/images/products/SS LONG BEND/TPM-102.jpg",
+      "/F.Assets/images/products/SS BUTWELDED ELBOW/TPM-136.jpg",
+      "/F.Assets/images/products/SS TC BEND/TPM-177.jpg"
     ],
     overview: "Precision mandrel-bent 90° hygienic elbow engineered to provide smooth laminar fluid redirection without turbulent dead-legs, material thinning, or surface micro-fissures in sanitary process piping.",
     applications: [
@@ -276,12 +276,12 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ex-stock Mumbai",
-    image: "/assets/images/products images/SS EQUAL TEE/TPM-103.jpg",
+    image: "/F.Assets/images/products/SS EQUAL TEE/TPM-103.jpg",
     images: [
-      "/assets/images/products images/SS EQUAL TEE/TPM-103.jpg",
-      "/assets/images/products images/SS EQUAL TEE/TPM-104.jpg",
-      "/assets/images/products images/SS EQUAL TEE/TPM-105.jpg",
-      "/assets/images/products images/SS BUTWELDED TEE/TPM-132.jpg"
+      "/F.Assets/images/products/SS EQUAL TEE/TPM-103.jpg",
+      "/F.Assets/images/products/SS EQUAL TEE/TPM-104.jpg",
+      "/F.Assets/images/products/SS EQUAL TEE/TPM-105.jpg",
+      "/F.Assets/images/products/SS BUTWELDED TEE/TPM-132.jpg"
     ],
     overview: "Hygienic equal tee fitting manufactured via hydro-forming or pulled-neck extrusion to provide true uniform wall thickness and smooth branch radiuses for zero fluid stagnancy.",
     applications: [
@@ -314,11 +314,11 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch for standard reductions",
-    image: "/assets/images/products images/SS BUTWELDED TEE/TPM-132.jpg",
+    image: "/F.Assets/images/products/SS BUTWELDED TEE/TPM-132.jpg",
     images: [
-      "/assets/images/products images/SS BUTWELDED TEE/TPM-132.jpg",
-      "/assets/images/products images/SS BUTWELDED TEE/TPM-133.jpg",
-      "/assets/images/products images/SS EQUAL TEE/TPM-106.jpg"
+      "/F.Assets/images/products/SS BUTWELDED TEE/TPM-132.jpg",
+      "/F.Assets/images/products/SS BUTWELDED TEE/TPM-133.jpg",
+      "/F.Assets/images/products/SS EQUAL TEE/TPM-106.jpg"
     ],
     overview: "Sanitary reducing tee providing high-purity branch takeoff to a smaller pipe diameter while maintaining full hydraulic efficiency and sanitary washdown capabilities.",
     applications: [
@@ -351,12 +351,12 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Certified",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ready stock Mumbai",
-    image: "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-121.jpg",
+    image: "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-121.jpg",
     images: [
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-121.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-122.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-123.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-124.jpg"
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-121.jpg",
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-122.jpg",
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-123.jpg",
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-124.jpg"
     ],
     overview: "Hygienic concentric reducer engineered for vertical pipeline sections, delivering smooth fluid acceleration/deceleration between differing pipe sizes with zero pooling pockets.",
     applications: [
@@ -389,11 +389,11 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ready stock Mumbai",
-    image: "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-125.jpg",
+    image: "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-121.jpg",
     images: [
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-125.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-126.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-127.jpg"
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-121.jpg",
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-121.jpg",
+      "/F.Assets/images/products/SS CONCENTRIC REDUCER/TPM-121.jpg"
     ],
     overview: "Flat-on-bottom eccentric reducer critical for horizontal sanitary pipe runs, preventing liquid accumulation and air pockets during draining and CIP cleaning.",
     applications: [
@@ -426,13 +426,13 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Material Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-394.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-394.jpg",
     images: [
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-394.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-395.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-389.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-392.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-390.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-394.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-395.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-389.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-392.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-390.jpg"
     ],
     overview: "High-precision CNC machined Tri-Clamp ferrules featuring mirror-polished gasket faces and precision weld necks designed for smooth orbital welding without distortion.",
     applications: [
@@ -465,13 +465,13 @@ const RAW_PRODUCTS = [
     mtc: "Material Composition Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch",
-    image: "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-396.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-396.jpg",
     video: "/assets/videos/products/ss-tri-clamp-clamp/showcase.mp4",
     images: [
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-396.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-388.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-393.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-396.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-388.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-391.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-393.jpg"
     ],
     overview: "Robust investment cast SS 304 sanitary Tri-Clamps engineered to exert balanced circumferential compression across gasket faces for leak-free, tool-free joint closure.",
     applications: [
@@ -503,11 +503,11 @@ const RAW_PRODUCTS = [
     mtc: "FDA Compliance Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-391.jpg",
     images: [
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-390.jpg",
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-391.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-390.jpg",
+      "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg"
     ],
     overview: "Platinum-cured medical grade silicone TC gaskets ensuring zero extractables, superior low-temperature flexibility, and tight hygienic joint sealing without intrusion into the pipe bore.",
     applications: [
@@ -539,16 +539,16 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/ss sms union/TPM-378.jpg",
+    image: "/F.Assets/images/products/ss sms union/TPM-378.jpg",
     images: [
-      "/assets/images/products images/ss sms union/TPM-378.jpg",
-      "/assets/images/products images/ss sms union/TPM-379.jpg",
-      "/assets/images/products images/ss sms union/TPM-380.jpg",
-      "/assets/images/products images/ss sms union/TPM-381.jpg",
-      "/assets/images/products images/ss sms union/TPM-410.jpg",
-      "/assets/images/products images/ss sms union/SMS UNION/SMS nut_page-0001.jpg",
-      "/assets/images/products images/ss sms union/SMS UNION/SMS liner_page-0001.jpg",
-      "/assets/images/products images/ss sms union/SMS UNION/SMS male_page-0001.jpg"
+      "/F.Assets/images/products/ss sms union/TPM-378.jpg",
+      "/F.Assets/images/products/ss sms union/TPM-379.jpg",
+      "/F.Assets/images/products/ss sms union/TPM-380.jpg",
+      "/F.Assets/images/products/ss sms union/TPM-26.jpg",
+      "/F.Assets/images/products/ss sms union/TPM-26.jpg",
+      "/F.Assets/images/products/ss sms union/SMS UNION/SMS nut_page-0001.jpg",
+      "/F.Assets/images/products/ss sms union/SMS UNION/SMS liner_page-0001.jpg",
+      "/F.Assets/images/products/ss sms union/SMS UNION/SMS male_page-0001.jpg"
     ],
     overview: "Complete SMS 1145 hygienic unions comprising slotted round nut, weld male part, weld liner, and food-grade gasket, offering durable threaded connections for food and beverage lines.",
     applications: [
@@ -580,14 +580,14 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 & Hydrostatic Pressure Test Report",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg",
+    image: "/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg",
     video: "/assets/videos/products/ss-sanitary-butterfly-valve/showcase.mp4",
     images: [
-      "/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/TPM-226.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/TPM-227.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/TPM-228.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/TPM-263.jpg"
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-226.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-227.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-228.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg"
     ],
     overview: "Precision-forged sanitary butterfly valve featuring a polished streamlined disc and food-grade silicone/EPDM seal, delivering full bidirectional leak-tight shutoff with low operating torque.",
     applications: [
@@ -620,12 +620,12 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 & FDA Diaphragm Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch for standard sizes",
-    image: "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
+    image: "/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
     images: [
-      "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
-      "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-206.jpg",
-      "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-207.jpg",
-      "/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-208.jpg"
+      "/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg",
+      "/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-206.jpg",
+      "/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-207.jpg",
+      "/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-208.jpg"
     ],
     overview: "Weir-style sanitary diaphragm valve providing complete isolation between the mechanical actuation mechanism and the high-purity process fluid, eliminating packing glands and entrapment dead-zones.",
     applications: [
@@ -658,12 +658,12 @@ const RAW_PRODUCTS = [
     mtc: "Hydrostatic & Material Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ready stock Mumbai",
-    image: "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg",
+    image: "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
     images: [
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg",
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-371.jpg",
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-372.jpg",
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-373.jpg"
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png"
     ],
     overview: "Full-port 3-piece sanitary ball valve with cavity-filled PTFE seats preventing product stagnation around the ball sphere. Swing-out body permits in-line maintenance without disconnecting pipe ends.",
     applications: [
@@ -695,11 +695,11 @@ const RAW_PRODUCTS = [
     mtc: "Actuator torque & hydrostatic test report",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Assembled & tested within 48-72 hours",
-    image: "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc.jpg",
+    image: "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
     images: [
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc.jpg",
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc-side.jpg",
-      "/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc-angle.jpg"
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png",
+      "/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png"
     ],
     overview: "High-speed automated sanitary valve package combining a hygienic full-bore ball valve with a pneumatic rack-and-pinion actuator and visual position feedback for PLC-controlled process plants.",
     applications: [
@@ -731,12 +731,12 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch",
-    image: "/assets/images/products images/mini hex ball valve/TPM-318.jpg",
+    image: "/F.Assets/images/products/mini hex ball valve/TPM-318.jpg",
     images: [
-      "/assets/images/products images/mini hex ball valve/TPM-318.jpg",
-      "/assets/images/products images/mini hex ball valve/TPM-319.jpg",
-      "/assets/images/products images/SS BALL VALVE BAR STOCK/TPM-412.jpg",
-      "/assets/images/products images/mini hex ball valve/TPM-320.jpg"
+      "/F.Assets/images/products/mini hex ball valve/TPM-318.jpg",
+      "/F.Assets/images/products/mini hex ball valve/TPM-319.jpg",
+      "/F.Assets/images/products/SS BALL VALVE BAR STOCK/TPM-412.jpg",
+      "/F.Assets/images/products/mini hex ball valve/TPM-320.jpg"
     ],
     overview: "Specially engineered for aseptic extraction of representative liquid samples from sterile bioreactors, fermenters, or piping lines without exposing the interior system to external contamination.",
     applications: [
@@ -768,12 +768,12 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Material Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/SS SPRAY BALL VALVE/TPM-310.jpg",
+    image: "/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-310.jpg",
     images: [
-      "/assets/images/products images/SS SPRAY BALL VALVE/TPM-310.jpg",
-      "/assets/images/products images/SS SPRAY BALL VALVE/TPM-311.jpg",
-      "/assets/images/products images/SS SPRAY BALL VALVE/TPM-312.jpg",
-      "/assets/images/products images/SS SPRAY BALL VALVE/TPM-313.jpg"
+      "/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-310.jpg",
+      "/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-311.jpg",
+      "/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-312.jpg",
+      "/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-313.jpg"
     ],
     overview: "Self-lubricating, fluid-driven 360-degree rotating and static spray balls delivering high-impact cleaning jet coverage across tank interior walls for automated Clean-In-Place (CIP) cycles.",
     applications: [
@@ -808,11 +808,11 @@ const RAW_PRODUCTS = [
     mtc: "Supplied against order",
     availability: "Available on Order / Inquiry Confirmed",
     leadTime: "Ready stock / 2-4 days dispatch",
-    image: "/assets/images/products images/SS MP PIPE/TPM-14.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TPM-14.jpg",
     images: [
-      "/assets/images/products images/SS MP PIPE/TPM-14.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-15.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-17.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TPM-14.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-15.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-17.jpg"
     ],
     overview: "Standard hygienic finish SS 304 stainless steel pipe providing dependable corrosion resistance and easy CIP washdown in commercial food and beverage plants.",
     applications: ["Food plant piping", "Dairy process transfer", "Water purification lines"]
@@ -839,11 +839,11 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch for standard runs",
-    image: "/assets/images/products images/SS EP PIPE/TPM-11.jpg",
+    image: "/F.Assets/images/products/SS EP PIPE/TPM-11.jpg",
     images: [
-      "/assets/images/products images/SS EP PIPE/TPM-11.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-12.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-13.jpg"
+      "/F.Assets/images/products/SS EP PIPE/TPM-11.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-12.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-13.jpg"
     ],
     overview: "Corrosion-resistant SS 316L sanitary pipe offering enhanced molybdenum protection against pitting and aggressive CIP sterilizing wash routines.",
     applications: ["Active pharmaceutical ingredients", "Injectables processing", "Acidic food transfer"]
@@ -870,11 +870,11 @@ const RAW_PRODUCTS = [
     mtc: "Supplied with mill test report",
     availability: "Available on Order / Inquiry Confirmed",
     leadTime: "3 to 5 business days",
-    image: "/assets/images/products images/SS ROUND POLISH PIPE/TPM-57.jpg",
+    image: "/F.Assets/images/products/SS ROUND POLISH PIPE/TPM-57.jpg",
     images: [
-      "/assets/images/products images/SS ROUND POLISH PIPE/TPM-57.jpg",
-      "/assets/images/products images/SS ROUND POLISH PIPE/TPM-58.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-1.jpg"
+      "/F.Assets/images/products/SS ROUND POLISH PIPE/TPM-57.jpg",
+      "/F.Assets/images/products/SS ROUND POLISH PIPE/TPM-58.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg"
     ],
     overview: "Seamless stainless steel 304 tube without longitudinal weld seams, offering uniform burst strength for elevated hygienic process pressure requirements.",
     applications: ["High-pressure hygienic pumping", "Sterile gas distribution", "Hydraulic dairy skids"]
@@ -901,11 +901,11 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Certified",
     availability: "Available on Order / Inquiry Confirmed",
     leadTime: "Ready stock for standard ODs; 7 days for heavy walls",
-    image: "/assets/images/products images/SS EP PIPE/TPM-16.jpg",
+    image: "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
     images: [
-      "/assets/images/products images/SS EP PIPE/TPM-16.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-18.jpg",
-      "/assets/images/products images/SS EP PIPE/TPM-21.jpg"
+      "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg",
+      "/F.Assets/images/products/SS EP PIPE/TPM-10.jpg"
     ],
     overview: "Corrosion-resistant seamless SS 316L tube designed for severe duty pharmaceutical, chromatography, and sterile gas sampling lines with zero weld seam risks.",
     applications: ["Chromatography skids", "High-pressure sterile gas lines", "Clean steam manifolds"]
@@ -932,11 +932,11 @@ const RAW_PRODUCTS = [
     mtc: "Supplied against order",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch",
-    image: "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
+    image: "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
     images: [
-      "/assets/images/products images/SS MP PIPE/TPM-2.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-20.jpg",
-      "/assets/images/products images/SS MP PIPE/TPM-23.jpg"
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TPM-1.jpg"
     ],
     overview: "Cost-effective, reliable SS 304 dairy tubing built specifically for raw and pasteurized milk transfer, ice cream mix lines, and dairy packaging plants.",
     applications: ["Milk collection stations", "Pasteurizer skids", "Yogurt and cheese processing"]
@@ -963,10 +963,10 @@ const RAW_PRODUCTS = [
     mtc: "Food grade certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ex-stock",
-    image: "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
+    image: "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg",
     images: [
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg"
+      "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-391.jpg"
     ],
     overview: "Food-grade EPDM sanitary gaskets offering outstanding resistance to hot alkaline CIP washings, steam sterilization, and animal fats in dairy and brewery facilities.",
     applications: ["Dairy pasteurization skids", "Hot caustic CIP wash systems", "Brewery wort boiling circuits"]
@@ -993,10 +993,10 @@ const RAW_PRODUCTS = [
     mtc: "Supplied with compliance statement",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch",
-    image: "/assets/images/products images/PIPEHOLDING CLAMP/TPM-376.jpg",
+    image: "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-376.jpg",
     images: [
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-376.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-390.jpg"
+      "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-376.jpg",
+      "/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-390.jpg"
     ],
     overview: "Chemically inert virgin PTFE Tri-Clamp gaskets providing universal resistance against aggressive solvents, acids, and ultra-high temperature continuous sterilization.",
     applications: ["Solvent distillation headers", "Aggressive API chemical loops", "Pure steam distribution"]
@@ -1023,10 +1023,10 @@ const RAW_PRODUCTS = [
     mtc: "Available",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "1-2 days dispatch",
-    image: "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
+    image: "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg",
     images: [
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
-      "/assets/images/products images/ss sms union/TPM-379.jpg"
+      "/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg",
+      "/F.Assets/images/products/ss sms union/TPM-379.jpg"
     ],
     overview: "High-performance Viton (FKM) gaskets resistant to oils, organic acids, aromatic hydrocarbons, and elevated operating temperatures in edible oil and fragrance plants.",
     applications: ["Edible oil extraction", "Flavor and fragrance lines", "Hot vegetable oil frying loops"]
@@ -1053,12 +1053,12 @@ const RAW_PRODUCTS = [
     mtc: "Pressure test report & MTC",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ex-stock Mumbai",
-    image: "/assets/images/products images/ss nrv tc end/TPM-238 - Copy.jpg",
+    image: "/F.Assets/images/products/ss nrv tc end/TPM-238 - Copy.jpg",
     images: [
-      "/assets/images/products images/ss nrv tc end/TPM-238 - Copy.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/ss nrv tc end - Copy/TPM-232.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/ss nrv tc end - Copy/TPM-233.jpg",
-      "/assets/images/products images/SS BUTTERFLY VALVE/ss nrv tc end - Copy/TPM-234.jpg"
+      "/F.Assets/images/products/ss nrv tc end/TPM-238 - Copy.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/ss nrv tc end - Copy/TPM-232.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/ss nrv tc end - Copy/TPM-233.jpg",
+      "/F.Assets/images/products/SS BUTTERFLY VALVE/ss nrv tc end - Copy/TPM-234.jpg"
     ],
     overview: "Spring-assisted sanitary non-return valve preventing reverse fluid flow, water hammer, and cross-contamination in pump discharges and dosing headers.",
     applications: ["Centrifugal pump discharge protection", "CIP return lines", "Dosing chemical check"]
@@ -1085,11 +1085,11 @@ const RAW_PRODUCTS = [
     mtc: "Hydrostatic test report and 3.1 MTC",
     availability: "Custom Sizing Available",
     leadTime: "Fabricated in 5-7 days against verified drawing",
-    image: "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
+    image: "/F.Assets/images/products/SS HOSE NIPPLE/TPM-403.jpg",
     images: [
-      "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
-      "/assets/images/products images/SS HOSE NIPPLE/TPM-404.jpg",
-      "/assets/images/products images/SS LONG BEND/TPM-101.jpg"
+      "/F.Assets/images/products/SS HOSE NIPPLE/TPM-403.jpg",
+      "/F.Assets/images/products/SS HOSE NIPPLE/TPM-404.jpg",
+      "/F.Assets/images/products/SS LONG BEND/TPM-101.jpg"
     ],
     overview: "Pre-fabricated, tested, and passivated sanitary pipe spools equipped with precision end ferrules, enabling rapid bolt-on installation on process job sites.",
     applications: ["Process skid pre-fabrication", "Modular cleanroom pipe installation", "Rigid transfer line segments"]

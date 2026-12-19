@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { PRODUCTS, CATEGORIES } from '../../data/siteData';
 import { filterAndSearchProducts } from '../../utils/productSearch';
 
@@ -199,7 +199,7 @@ export const SearchModal = ({ isOpen, onClose }) => {
 
             {/* Matched Products */}
             {matchedProducts.map((p) => {
-              const imageSrc = p.image?.startsWith('assets/') ? `/${p.image}` : (p.image || '/assets/images/products images/SS EP PIPE/TPM-10.jpg');
+              const imageSrc = p.image?.startsWith('assets/') ? `/${p.image}` : (p.image || '/F.Assets/images/products/SS EP PIPE/TPM-10.jpg');
               const is316 = p.material?.includes('316');
 
               return (

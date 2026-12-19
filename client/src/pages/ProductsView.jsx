@@ -1,6 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { CATEGORIES, PRODUCTS } from '../data/siteData';
+﻿import React, { useState, useMemo, useEffect } from 'react';
+import { CATEGORIES, INDUSTRIES, PRODUCTS } from '../data/siteData';
 import { CATEGORIES_MANIFEST } from '../data/categoriesManifest';
+import { LOTUS_CATALOG, getIndustriesForProduct, toSiteProduct } from '../data/design2Catalog';
 import { useLanguage } from '../context/LanguageContext';
 import ProductCard from '../components/common/ProductCard';
 import PageHero from '../components/common/PageHero';
@@ -35,6 +36,7 @@ export const ProductsView = ({ onOpenEnquiry }) => {
   };
 
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedIndustry, setSelectedIndustry] = useState('all');
   const [selectedMaterial, setSelectedMaterial] = useState('all');
   const [selectedFinish, setSelectedFinish] = useState('all');
   const [selectedStandard, setSelectedStandard] = useState('all');
@@ -58,16 +60,23 @@ export const ProductsView = ({ onOpenEnquiry }) => {
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (selectedCategory !== 'all') count++;
+    if (selectedIndustry !== 'all') count++;
     if (selectedMaterial !== 'all') count++;
     if (selectedFinish !== 'all') count++;
     if (selectedStandard !== 'all') count++;
     if (searchTerm.trim()) count++;
     return count;
-  }, [selectedCategory, selectedMaterial, selectedFinish, selectedStandard, searchTerm]);
+  }, [selectedCategory, selectedIndustry, selectedMaterial, selectedFinish, selectedStandard, searchTerm]);
+
+  const allCatalogProducts = useMemo(() => {
+    const existingIds = new Set(PRODUCTS.map((p) => p.id));
+    const d2Extra = LOTUS_CATALOG.filter((item) => !existingIds.has(item.id)).map(toSiteProduct);
+    return [...PRODUCTS, ...d2Extra];
+  }, []);
 
   // Robust multi-attribute search and filtering engine
   const filteredProducts = useMemo(() => {
-    return filterAndSearchProducts(PRODUCTS, {
+    const base = filterAndSearchProducts(allCatalogProducts, {
       searchTerm,
       selectedCategory,
       selectedMaterial,
@@ -75,10 +84,16 @@ export const ProductsView = ({ onOpenEnquiry }) => {
       selectedStandard,
       sortBy
     });
-  }, [selectedCategory, selectedMaterial, selectedFinish, selectedStandard, searchTerm, sortBy]);
+    if (selectedIndustry === 'all') return base;
+    return base.filter((p) => {
+      const inds = Array.isArray(p.industries) ? p.industries : getIndustriesForProduct(p);
+      return inds.some((s) => s.includes(selectedIndustry) || selectedIndustry.includes(s));
+    });
+  }, [allCatalogProducts, selectedCategory, selectedIndustry, selectedMaterial, selectedFinish, selectedStandard, searchTerm, sortBy]);
 
   const handleResetFilters = () => {
     setSelectedCategory('all');
+    setSelectedIndustry('all');
     setSelectedMaterial('all');
     setSelectedFinish('all');
     setSelectedStandard('all');
@@ -92,7 +107,7 @@ export const ProductsView = ({ onOpenEnquiry }) => {
     <>
       {/* Cinematic Catalogue Hero Banner */}
       <PageHero
-        image="/assets/images/hero/hero-products-warehouse-logistics.jpg"
+        image="/F.Assets/images/structure/hero-products-warehouse-logistics.jpg"
         badge="Certified B2B Procurement Catalogue"
         title="Stainless Steel Sanitary Product Catalogue"
         subtitle="Engineered for High-Purity Pharmaceutical & Hygienic Process Lines"
@@ -290,6 +305,27 @@ export const ProductsView = ({ onOpenEnquiry }) => {
                   );
                 })}
               </ul>
+            </div>
+
+            {/* 1.5 Industry Filter */}
+            <div className="filter-group">
+              <label className="filter-group__label">Industry Application</label>
+              <select
+                value={selectedIndustry}
+                onChange={(e) => setSelectedIndustry(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-[#001B5E] font-medium focus:outline-none focus:border-[#D1005E]"
+                aria-label="Filter by Industry"
+              >
+                <option value="all">All Industries</option>
+                {INDUSTRIES.map((ind) => {
+                  const slug = ind.slug || ind.id;
+                  return (
+                    <option key={slug} value={slug}>
+                      {ind.name || ind.title}
+                    </option>
+                  );
+                })}
+              </select>
             </div>
 
             {/* 2. Material Grade Filter */}

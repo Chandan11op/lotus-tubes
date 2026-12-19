@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { CONFIG } from '../data/siteData';
 import { apiService } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
@@ -16,7 +16,7 @@ export const ContactView = ({ onNotify }) => {
     name: 'Chirag Shah',
     department: 'Owner',
     role: 'Owner & Managing Director',
-    photo: '/assets/images/team/Owner.png',
+    photo: '/F.Assets/images/team/Chirag Shah.png',
     email: 'sales@lotustubes.com',
     phone: CONFIG.primaryPhone || '+91 9867304316',
     summary: 'Continuing more than 35 years of authentic family business lineage in Girgaon, Mumbai (Est. 1989), Chirag Shah leads Lotus Tubes with uncompromising commitment to metallurgical precision, customer trust, and verified EN 10204 3.1 certification. Personally oversees strategic mill drawing partnerships, large-scale pharmaceutical supply contracts, and executive client relationships across India and worldwide.',
@@ -35,7 +35,7 @@ export const ContactView = ({ onNotify }) => {
       departmentBadge: 'SALES DESK',
       role: 'Sales & Technical Quotations Lead',
       email: 'anjalipandey@lotustubes.com',
-      photo: '/assets/images/team/anjali-pandey.png',
+      photo: '/F.Assets/images/team/Anjali Pandey.png',
       whatTheyDo: 'Handles client RFQs, provides instant price quotations for SS 304 & SS 316L sanitary tubes, valves, and fittings, and assists customers with technical sizing and ASTM/DIN/BPE standard compliance.',
       directAction: `https://wa.me/${waNumber}?text=${encodeURIComponent('Hello Anjali, I would like to request an official quotation.')}`,
       actionLabel: 'WhatsApp RFQ',
@@ -48,7 +48,7 @@ export const ContactView = ({ onNotify }) => {
       departmentBadge: 'PURCHASE DESK',
       role: 'Purchase & Material Procurement Specialist',
       email: 'sales@lotustubes.com',
-      photo: '/assets/images/team/riya-shah.png',
+      photo: '/F.Assets/images/team/Riya Shah.png',
       whatTheyDo: 'Manages raw material sourcing, mill partner relations, stock replenishment, and vendor verification for premium raw stainless steel alloys and certified forgings.',
       directAction: 'mailto:sales@lotustubes.com?subject=Purchase%20%26%20Raw%20Material%20Inquiry',
       actionLabel: 'Email Desk',
@@ -65,7 +65,7 @@ export const ContactView = ({ onNotify }) => {
       departmentBadge: 'R&D DESK',
       role: 'Research & Development (R&D) Lead',
       email: 'sales@lotustubes.com',
-      photo: '/assets/images/team/neha-desai.png',
+      photo: '/F.Assets/images/team/Neha Desai.png',
       whatTheyDo: 'Focuses on high-purity hygienic design, surface roughness optimization (Ra ≤ 0.25 µm), CIP/SIP cleanability analysis, and bespoke customer CAD/fabrication development.',
       directAction: 'mailto:sales@lotustubes.com?subject=R%26D%20Technical%20Consultation',
       actionLabel: 'R&D Consult',
@@ -78,7 +78,7 @@ export const ContactView = ({ onNotify }) => {
       departmentBadge: 'QC DESK',
       role: 'Quality Control & Metallurgy (QC) Inspector',
       email: 'sales@lotustubes.com',
-      photo: '/assets/images/team/arjun-yadav.png',
+      photo: '/F.Assets/images/team/Arjun Yadav.png',
       whatTheyDo: 'Oversees 100% material inspection, PMI spectroscopic testing, boroscopic weld inspection, pressure testing, and EN 10204 3.1 Mill Test Certificate (MTC) verification.',
       directAction: `https://wa.me/${waNumber}?text=${encodeURIComponent('Hello Arjun, I have a query regarding Mill Test Certificates & QC reports.')}`,
       actionLabel: 'QC Verification',
@@ -166,7 +166,7 @@ export const ContactView = ({ onNotify }) => {
   return (
     <div>
       <PageHero
-        image="/assets/images/hero/hero-contact-calling-team-office.jpg"
+        image="/F.Assets/images/structure/hero-contact-calling-team-office.jpg"
         badge="Mumbai Sales & Sourcing Desk"
         title="Connect with Lotus Tubes Specialists"
         subtitle="Rapid RFQ Turnaround & Technical Sourcing Assistance"

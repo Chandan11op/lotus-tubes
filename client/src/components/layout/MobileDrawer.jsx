@@ -105,9 +105,19 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenEnquiry }) => {
             <a
               href={localizePath('/', currentLang)}
               onClick={onClose}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-50 hover:text-[#E93984] transition-colors"
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-50 hover:text-[#D1005E] transition-colors"
             >
               <span>{t('nav_home', 'Home')}</span>
+              <span className="text-slate-400 font-mono text-xs">›</span>
+            </a>
+
+            {/* 1.5 Industries */}
+            <a
+              href={localizePath('/industries', currentLang)}
+              onClick={onClose}
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-50 hover:text-[#D1005E] transition-colors"
+            >
+              <span>{t('nav_industries', 'Industries')}</span>
               <span className="text-slate-400 font-mono text-xs">›</span>
             </a>
 

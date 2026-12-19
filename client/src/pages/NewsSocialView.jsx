@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import PageHero from '../components/common/PageHero';
 import { CONFIG } from '../data/siteData';
@@ -88,7 +88,7 @@ export const NewsSocialView = ({ onOpenEnquiry }) => {
     <div className="news-social-page bg-white text-slate-900 min-h-screen">
       {/* 1. Hero Header */}
       <PageHero
-        image="/assets/images/products images/cover page/TPM-202.jpg"
+        image="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
         badge="Corporate Communications & Community Updates"
         title={t('news_social_title', 'News and Social Activities')}
         subtitle="Official Press Releases, Trade Exhibitions, Product Announcements & CSR Milestones"

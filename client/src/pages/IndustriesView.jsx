@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { INDUSTRIES, PRODUCTS, CONFIG } from '../data/siteData';
+import { LOTUS_CATALOG, getIndustriesForProduct, toSiteProduct } from '../data/design2Catalog';
 import { useLanguage } from '../context/LanguageContext';
 import PageHero from '../components/common/PageHero';
+import IndustryHeroVideoBackground from '../components/common/IndustryHeroVideoBackground';
 import ProductImage from '../components/common/ProductImage';
 import { updatePageSEO } from '../utils/seo';
 
@@ -51,41 +53,68 @@ export const IndustriesView = ({ slug, onOpenEnquiry }) => {
   const totalIndustries = INDUSTRIES.length;
   const currentIndustry = INDUSTRIES[activeIndex] || INDUSTRIES[0];
 
+  const matchingProducts = useMemo(() => {
+    const slugLower = (currentIndustry?.slug || currentIndustry?.id || '').toLowerCase();
+    const d2Matches = LOTUS_CATALOG.filter((item) =>
+      getIndustriesForProduct(item).some((s) => slugLower.includes(s) || s.includes(slugLower))
+    ).map(toSiteProduct);
+    const seen = new Set(d2Matches.map((p) => p.id));
+    const siteMatches = PRODUCTS.filter((p) => {
+      if (seen.has(p.id)) return false;
+      const inds = (p.industries || []).map((x) => x.toLowerCase());
+      return inds.some((x) => x.includes(slugLower) || slugLower.includes(x));
+    });
+    const combined = [...d2Matches, ...siteMatches];
+    return combined.length > 0 ? combined.slice(0, 12) : PRODUCTS.slice(0, 8);
+  }, [currentIndustry]);
+
   // Primary highlighted sanitary product for active industry sector
   const primaryProduct = matchingProducts[0] || null;
 
   return (
     <div className="industries-page-root bg-[#F7F8FA] text-[#071A52] min-h-screen">
-      {/* 1. CINEMATIC PAGE HERO */}
-      <PageHero
-        image="/assets/images/hero/hero-industries-collage.jpg"
-        badge="Mission-Critical Sanitary Systems"
-        title="Industries We Serve"
-        subtitle="Hygienic Process Piping for Pharmaceutical, Biotech, Dairy & Food Processing"
-        description="Every industry imposes distinct regulatory hygiene standards. From ASME BPE electropolished lines for sterile injectable loops to heavy-duty SMS/DIN dairy unions and CIP spray balls, Lotus Tubes provides tested components with verified metallurgy."
-        stats={[
-          { value: '7 Core Sectors', label: 'Specialized Ranges' },
-          { value: 'Ra ≤ 0.38 µm', label: 'Electropolished Contact' },
-          { value: 'ASME BPE & 3-A', label: 'Sanitary Standards' },
-          { value: 'EN 10204 3.1', label: 'Full Metallurgy Traceability' }
-        ]}
-        actions={[
-          <a
-            key="jump"
-            href="#interactive-showcase"
-            className="btn btn--primary"
-          >
-            Explore Interactive Showcase &darr;
-          </a>,
-          <a
-            key="cat"
-            href={localizePath('/products', currentLang)}
-            className="btn btn--outline"
-          >
-            Browse Full Product Catalogue
-          </a>
-        ]}
-      />
+      {/* 1. CINEMATIC INDUSTRY HERO WITH 4.5s LOOPING PROCESS VIDEO BACKGROUND */}
+      <section className="relative w-full overflow-hidden text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+        <IndustryHeroVideoBackground industry={currentIndustry} products={matchingProducts} />
+
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono uppercase tracking-wider text-[#FF75B5] mb-4">
+            <span className="w-2 h-2 rounded-full bg-[#FF2E8B] animate-pulse" />
+            <span>{currentIndustry.name} • Live 4.5s Process Loop</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 max-w-3xl" style={{ fontFamily: "'Syne', sans-serif" }}>
+            {currentIndustry.name} Sanitary Piping Systems
+          </h1>
+
+          <p className="text-base sm:text-lg text-slate-100 max-w-3xl leading-relaxed mb-3">
+            {currentIndustry.summary}
+          </p>
+          <p className="text-sm text-slate-200/90 max-w-3xl leading-relaxed mb-6">
+            {currentIndustry.overview}
+          </p>
+
+          <div className="flex flex-wrap gap-2 mb-8">
+            {currentIndustry.standards?.map((std, i) => (
+              <span
+                key={i}
+                className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white"
+              >
+                ✓ {std}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <a href="#interactive-showcase" className="btn btn--primary">
+              View Matching Products &darr;
+            </a>
+            <a href={localizePath('/products', currentLang)} className="btn btn--outline bg-white/10 text-white border-white/30 hover:bg-white hover:text-[#001B5E]">
+              Browse Full Product Catalogue
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* 2. ACCESSIBLE INTERACTIVE SHOWCASE SECTION (NO SCROLL HIJACKING) */}
       <section

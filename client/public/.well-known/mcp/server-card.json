@@ -1,5 +1,4 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   "serverInfo": {
     "name": "lotus-tubes-public-mcp",
     "title": "Lotus Tubes Public Product & Company MCP",

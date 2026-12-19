@@ -3,6 +3,22 @@
 @import "tailwindcss/utilities";
 @import "./components/common/loader.css";
 
+/* Strict Image & Media Download Protection */
+img, video, canvas, picture {
+  -webkit-user-drag: none !important;
+  -khtml-user-drag: none !important;
+  -moz-user-drag: none !important;
+  -o-user-drag: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+.d2-wm-wrap img,
+.img-protect-wrap img {
+  pointer-events: none !important;
+}
+
 /* Profile outline icon hover transition (250ms pink transition) */
 .nav-profile-btn {
   display: inline-flex;
