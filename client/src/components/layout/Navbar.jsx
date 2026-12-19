@@ -132,7 +132,7 @@ export const Navbar = ({ onToggleMobile }) => {
         >
           <div className="flex items-center">
             <img
-              src="/assets/final-logo.png"
+              src="/F.Assets/images/brand/final-logo.png"
               alt="Lotus Tubes - Stainless Steel Sanitary Pipes, Fittings & Valves"
               className="h-9 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />

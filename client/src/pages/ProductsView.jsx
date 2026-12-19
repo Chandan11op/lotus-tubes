@@ -107,7 +107,7 @@ export const ProductsView = ({ onOpenEnquiry }) => {
     <>
       {/* Cinematic Catalogue Hero Banner */}
       <PageHero
-        image="/assets/structure-images/hero-products-warehouse-logistics.jpg"
+        image="/F.Assets/images/structure/hero-products-warehouse-logistics.jpg"
         badge="Certified B2B Procurement Catalogue"
         title="Stainless Steel Sanitary Product Catalogue"
         subtitle="Engineered for High-Purity Pharmaceutical & Hygienic Process Lines"

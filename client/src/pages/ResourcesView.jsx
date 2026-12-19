@@ -36,7 +36,7 @@ export const ResourcesView = ({ onNotify }) => {
   return (
     <>
       <PageHero
-        image="/assets/structure-images/hero-resources-factory-raw-materials.jpg"
+        image="/F.Assets/images/structure/hero-resources-factory-raw-materials.jpg"
         badge="Engineering Datasheets & Technical Library"
         title="Engineering Resources & Downloads"
         subtitle="Hygienic Process Specifications, Dimensional Charts & FAQs"

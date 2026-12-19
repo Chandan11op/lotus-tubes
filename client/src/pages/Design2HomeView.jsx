@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
-import { INDUSTRIES } from '../data/siteData';
+import { AI_TEAM_MEMBERS, INDUSTRIES, LEADERSHIP } from '../data/siteData';
+import TeamDigitalFrame from '../components/common/TeamDigitalFrame';
 import {
   DESIGN2_INDUSTRIES,
   LOTUS_CATALOG,
@@ -29,7 +30,7 @@ const COVERFLOW_FEATURED_IDS = [
 
 const Watermark = () => (
   <img
-    src="/assets/transparent.png"
+    src="/F.Assets/images/brand/transparent.png"
     alt=""
     aria-hidden="true"
     className="d2-watermark"
@@ -59,9 +60,17 @@ export const Design2HomeView = ({ onNotify }) => {
     const onMove = (e) => {
       cursor.style.left = `${e.clientX}px`;
       cursor.style.top = `${e.clientY}px`;
+      cursor.classList.add('is-moving');
     };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
+    const onLeave = () => {
+      cursor.classList.remove('is-moving');
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+    };
   }, []);
 
   // Scroll Reveal Observer (Window + Split-Right internal scroll container)
@@ -78,9 +87,16 @@ export const Design2HomeView = ({ onNotify }) => {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.04, rootMargin: '0px 0px -20px 0px' }
     );
-    windowEls.forEach((el) => obs.observe(el));
+    windowEls.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        el.classList.add('visible');
+      } else {
+        obs.observe(el);
+      }
+    });
 
     const splitEls = document.querySelectorAll('.d2-root .split-right .reveal-anim');
     const splitObs = new IntersectionObserver(
@@ -92,7 +108,7 @@ export const Design2HomeView = ({ onNotify }) => {
           }
         });
       },
-      { root: splitRightRef.current, threshold: 0.1 }
+      { root: splitRightRef.current, threshold: 0.05 }
     );
     splitEls.forEach((el) => splitObs.observe(el));
 
@@ -124,22 +140,55 @@ export const Design2HomeView = ({ onNotify }) => {
 
   const [cfIndex, setCfIndex] = useState(0);
   const totalCovers = coverflowProducts.length;
+  const cfIndexRef = useRef(0);
+  const coverflowSectionRef = useRef(null);
   const wheelLockRef = useRef(0);
   const dragStartXRef = useRef(null);
 
-  const handleCoverflowWheel = (e) => {
-    const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(delta) < 10) return;
-    e.preventDefault();
-    const now = Date.now();
-    if (now - wheelLockRef.current < 260) return;
-    wheelLockRef.current = now;
-    if (delta > 0) {
-      setCfIndex((c) => (c + 1) % totalCovers);
-    } else {
-      setCfIndex((c) => (c - 1 + totalCovers) % totalCovers);
-    }
-  };
+  useEffect(() => {
+    cfIndexRef.current = cfIndex;
+  }, [cfIndex]);
+
+  useEffect(() => {
+    const section = coverflowSectionRef.current;
+    if (!section) return;
+
+    const onWheel = (e) => {
+      if (window.innerWidth <= 960) return;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Only intercept when the 3D Hardware Stage occupies the main viewport
+      const isFramed = rect.top <= vh * 0.28 && rect.bottom >= vh * 0.72;
+      if (!isFramed) return;
+
+      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 6) return;
+
+      const cur = cfIndexRef.current;
+      if (delta > 0 && cur < totalCovers - 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        const now = Date.now();
+        if (now - wheelLockRef.current < 220) return;
+        wheelLockRef.current = now;
+        const next = Math.min(totalCovers - 1, cur + 1);
+        cfIndexRef.current = next;
+        setCfIndex(next);
+      } else if (delta < 0 && cur > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        const now = Date.now();
+        if (now - wheelLockRef.current < 220) return;
+        wheelLockRef.current = now;
+        const prev = Math.max(0, cur - 1);
+        cfIndexRef.current = prev;
+        setCfIndex(prev);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [totalCovers]);
 
   const handlePointerDown = (e) => {
     dragStartXRef.current = e.clientX;
@@ -151,114 +200,12 @@ export const Design2HomeView = ({ onNotify }) => {
     dragStartXRef.current = null;
     if (Math.abs(dx) > 40) {
       if (dx < 0) {
-        setCfIndex((c) => (c + 1) % totalCovers);
+        setCfIndex((c) => Math.min(totalCovers - 1, c + 1));
       } else {
-        setCfIndex((c) => (c - 1 + totalCovers) % totalCovers);
+        setCfIndex((c) => Math.max(0, c - 1));
       }
     }
   };
-
-  // Metallurgical Surface Lab — 3.5-Second Looping Muted Lab Testing Glimpse
-  const raCanvasRef = useRef(null);
-  const [raMode, setRaMode] = useState('ep');
-
-  useEffect(() => {
-    const canvas = raCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let rafId = 0;
-    const LOOP_MS = 3500; // 3.5 second seamless loop
-    const startTime = performance.now();
-
-    const drawLabLoop = (now) => {
-      const elapsed = (now - startTime) % LOOP_MS;
-      const progress = elapsed / LOOP_MS; // 0..1
-      const w = canvas.width;
-      const h = canvas.height;
-
-      // Dark lab oscilloscope background
-      ctx.fillStyle = '#041542';
-      ctx.fillRect(0, 0, w, h);
-
-      // Calibration grid
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 1;
-      for (let y = 36; y < h; y += 36) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-      for (let x = 56; x < w; x += 56) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-      }
-
-      // Stainless steel tube cross-section specimen bar at bottom
-      const specY = h - 54;
-      const grad = ctx.createLinearGradient(0, specY, 0, h - 18);
-      grad.addColorStop(0, '#94A3B8');
-      grad.addColorStop(0.5, '#E2E8F0');
-      grad.addColorStop(1, '#64748B');
-      ctx.fillStyle = grad;
-      ctx.fillRect(24, specY, w - 48, 26);
-
-      // Scanning laser / stylus probe sweeping left -> right in 3.5s
-      const scanX = 32 + progress * (w - 64);
-      ctx.strokeStyle = raMode === 'ep' ? '#FF2E8B' : '#38BDF8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(scanX, 24);
-      ctx.lineTo(scanX, specY);
-      ctx.stroke();
-
-      // Probe head
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(scanX - 10, 14, 20, 12);
-      ctx.fillStyle = raMode === 'ep' ? '#FF2E8B' : '#38BDF8';
-      ctx.beginPath();
-      ctx.arc(scanX, specY, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Live Ra micro-topography waveform traced up to scanX
-      const amp = raMode === 'ep' ? 11 : 34;
-      const freq = raMode === 'ep' ? 0.032 : 0.062;
-      const baseLine = h / 2 - 14;
-      ctx.strokeStyle = raMode === 'ep' ? '#FF2E8B' : '#60A5FA';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let x = 24; x <= scanX; x += 3) {
-        const y =
-          baseLine +
-          Math.sin(x * freq + progress * Math.PI * 2) * amp +
-          Math.cos(x * freq * 1.9 - progress * Math.PI * 2) * (amp * 0.38);
-        if (x === 24) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // HUD telemetry overlay
-      ctx.fillStyle = 'rgba(0, 27, 94, 0.85)';
-      ctx.fillRect(16, 12, 235, 30);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 11px "IBM Plex Mono", monospace';
-      const liveRa = raMode === 'ep' ? (0.31 + Math.sin(progress * Math.PI * 4) * 0.04).toFixed(2) : (0.71 + Math.sin(progress * Math.PI * 4) * 0.06).toFixed(2);
-      ctx.fillText(`LAB SCAN • Ra ${liveRa} µm • 3.5s LOOP`, 26, 31);
-
-      // Loop progress bar at bottom
-      ctx.fillStyle = 'rgba(255,255,255,0.15)';
-      ctx.fillRect(24, h - 10, w - 48, 3);
-      ctx.fillStyle = raMode === 'ep' ? '#FF2E8B' : '#38BDF8';
-      ctx.fillRect(24, h - 10, (w - 48) * progress, 3);
-
-      rafId = requestAnimationFrame(drawLabLoop);
-    };
-
-    rafId = requestAnimationFrame(drawLabLoop);
-    return () => cancelAnimationFrame(rafId);
-  }, [raMode]);
 
   // Verified Inventory State (Category + Industry Filter + Search + Limit 11 + View More Card)
   const [curCat, setCurCat] = useState('all');
@@ -280,7 +227,70 @@ export const Design2HomeView = ({ onNotify }) => {
     });
   }, [curCat, curIndustry, curQ]);
 
-  const homeInventorySlice = useMemo(() => filteredCatalog.slice(0, 11), [filteredCatalog]);
+  // Scroll-stepped Sequential Team Reveal (Owner -> Agent 1 -> 2 -> 3 -> 4)
+  const totalTeamMembers = 1 + AI_TEAM_MEMBERS.length; // 5
+  const [revealedTeamCount, setRevealedTeamCount] = useState(1);
+  const revealedTeamRef = useRef(1);
+  const teamSectionRef = useRef(null);
+  const teamWheelLockRef = useRef(0);
+
+  useEffect(() => {
+    revealedTeamRef.current = revealedTeamCount;
+  }, [revealedTeamCount]);
+
+  useEffect(() => {
+    const section = teamSectionRef.current;
+    if (!section) return;
+
+    const onWheel = (e) => {
+      if (window.innerWidth <= 960) {
+        if (revealedTeamRef.current < totalTeamMembers) {
+          revealedTeamRef.current = totalTeamMembers;
+          setRevealedTeamCount(totalTeamMembers);
+        }
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (rect.bottom < vh * 0.5 && revealedTeamRef.current < totalTeamMembers) {
+        revealedTeamRef.current = totalTeamMembers;
+        setRevealedTeamCount(totalTeamMembers);
+        return;
+      }
+      const isFramed = rect.top <= vh * 0.28 && rect.bottom >= vh * 0.72;
+      if (!isFramed) return;
+
+      const delta = e.deltaY;
+      if (Math.abs(delta) < 6) return;
+
+      const cur = revealedTeamRef.current;
+      if (delta > 0 && cur < totalTeamMembers) {
+        e.preventDefault();
+        e.stopPropagation();
+        const now = Date.now();
+        if (now - teamWheelLockRef.current < 210) return;
+        teamWheelLockRef.current = now;
+        const next = Math.min(totalTeamMembers, cur + 1);
+        revealedTeamRef.current = next;
+        setRevealedTeamCount(next);
+      } else if (delta < 0 && cur > 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        const now = Date.now();
+        if (now - teamWheelLockRef.current < 210) return;
+        teamWheelLockRef.current = now;
+        const prev = Math.max(1, cur - 1);
+        revealedTeamRef.current = prev;
+        setRevealedTeamCount(prev);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [totalTeamMembers]);
+
+  // Verified Inventory: 7 products + 8th View More card
+  const homeInventorySlice = useMemo(() => filteredCatalog.slice(0, 7), [filteredCatalog]);
 
   // RFQ Form State
   const [rfqName, setRfqName] = useState('');
@@ -349,15 +359,14 @@ export const Design2HomeView = ({ onNotify }) => {
         {/* SPLIT-SCROLL HERO STAGE (Corporate HQ Pinned Left + 3-Card Internal Scroll Right) */}
         <section className="split-hero" id="split-hero" onWheel={handleSplitHeroWheel}>
           <div className="split-left">
-            <div className="hq-showcase-box d2-wm-wrap">
+            <div className="hq-showcase-box img-protect-wrap">
               <img
-                src="/assets/lotus-industrial-hq.jpg"
+                src="/F.Assets/images/brand/lotus-industrial-hq.jpg"
                 alt="Lotus Tubes Corporate Headquarters, Manufacturing Plant & Global Import-Export Hub"
                 className="hq-showcase-img"
               />
-              <Watermark />
               <div className="hq-overlay-badge">
-                <img src="/assets/final-logo.png" alt="Lotus Tubes" />
+                <img src="/F.Assets/images/brand/final-logo.png" alt="Lotus Tubes" />
                 <div className="hq-overlay-meta">
                   <strong>Global Manufacturing &amp; Export Hub</strong>
                   <span>SS 316L &amp; SS 304 • GIRGAON, MUMBAI</span>
@@ -368,9 +377,8 @@ export const Design2HomeView = ({ onNotify }) => {
 
           <div className="split-right" ref={splitRightRef}>
             <div className="scroll-story-card white-panel reveal-anim" data-anim="skew-up">
-              <div className="d2-wm-wrap">
-                <img src="/assets/base/pharma-cleanroom-skid.jpg" alt="Pharma Cleanroom Skid" />
-                <Watermark />
+              <div className="img-protect-wrap">
+                <img src="/F.Assets/images/base/pharma-cleanroom-skid.jpg" alt="Pharma Cleanroom Skid" />
               </div>
               <div className="panel-body">
                 <span className="tag-pill">01 · PHARMA &amp; WFI</span>
@@ -380,9 +388,8 @@ export const Design2HomeView = ({ onNotify }) => {
             </div>
 
             <div className="scroll-story-card white-panel reveal-anim" data-anim="skew-up">
-              <div className="d2-wm-wrap">
-                <img src="/assets/industries/dairy.jpg" alt="Dairy and Food Processing" />
-                <Watermark />
+              <div className="img-protect-wrap">
+                <img src="/F.Assets/images/industries/dairy.jpg" alt="Dairy and Food Processing" />
               </div>
               <div className="panel-body">
                 <span className="tag-pill">02 · DAIRY &amp; BEVERAGE</span>
@@ -392,9 +399,8 @@ export const Design2HomeView = ({ onNotify }) => {
             </div>
 
             <div className="scroll-story-card white-panel reveal-anim" data-anim="skew-up">
-              <div className="d2-wm-wrap">
-                <img src="/assets/base/biotech-tank-hall.jpg" alt="Brewery and Biotech Tank Hall" />
-                <Watermark />
+              <div className="img-protect-wrap">
+                <img src="/F.Assets/images/base/biotech-tank-hall.jpg" alt="Brewery and Biotech Tank Hall" />
               </div>
               <div className="panel-body">
                 <span className="tag-pill">03 · BREWERIES &amp; WATER PURIFIER</span>
@@ -405,23 +411,23 @@ export const Design2HomeView = ({ onNotify }) => {
           </div>
         </section>
 
-        {/* 3D COVERFLOW STAGE (5 Flagship Cards, Designs-New Transition, Scroll/Drag Control) */}
+        {/* 3D COVERFLOW STAGE (5 Flagship Cards, Clamped Scroll Lock + Working Controls) */}
         <section
+          ref={coverflowSectionRef}
           className="parallax-stage coverflow-section"
           id="coverflow"
-          style={{ '--parallax-bg': "url('/assets/base/orbital-machining.jpg')" }}
+          style={{ '--parallax-bg': "url('/F.Assets/images/base/orbital-machining.jpg')" }}
         >
           <div className="stage-scrim" />
           <div className="container stage-content">
             <div className="stage-head reveal-anim" data-anim="fade-up">
               <span className="mono-kicker">INTERACTIVE 3D HARDWARE STAGE</span>
               <h2>Flagship Sanitary Assemblies</h2>
-              <p>Scroll or drag across the 3D stage to cycle through our flagship SS 316L &amp; SS 304 hardware.</p>
+              <p>Scroll through all 5 flagship assemblies from first to last before continuing down the page.</p>
             </div>
 
             <div
               className="coverflow-viewport"
-              onWheel={handleCoverflowWheel}
               onPointerDown={handlePointerDown}
               onPointerUp={handlePointerUp}
               onMouseEnter={() => setCursorText('SCROLL / DRAG')}
@@ -429,9 +435,7 @@ export const Design2HomeView = ({ onNotify }) => {
             >
               <div className="coverflow-track">
                 {coverflowProducts.map((item, i) => {
-                  let offset = i - cfIndex;
-                  if (offset > totalCovers / 2) offset -= totalCovers;
-                  if (offset < -totalCovers / 2) offset += totalCovers;
+                  const offset = i - cfIndex;
                   const abs = Math.abs(offset);
                   const tx = offset * 240;
                   const tz = -abs * 170;
@@ -451,7 +455,7 @@ export const Design2HomeView = ({ onNotify }) => {
                       <div className="cf-img-box d2-wm-wrap">
                         <span className="cf-grade">SS 316L / 304</span>
                         <img
-                          src={item.images?.length ? resolveDesign2Img(item.images[0]) : '/assets/final-logo.png'}
+                          src={item.images?.length ? resolveDesign2Img(item.images[0]) : '/F.Assets/images/brand/final-logo.png'}
                           alt={item.title}
                           loading="lazy"
                         />
@@ -463,13 +467,21 @@ export const Design2HomeView = ({ onNotify }) => {
                       <h3 className="cf-title">{item.title}</h3>
                       <p className="cf-spec">{item.desc}</p>
                       <div className="cf-actions">
-                        <a href={`/product/${item.id}`} className="cf-inspect-link">
+                        <a
+                          href={`/product/${item.id}`}
+                          onClick={(e) => {
+                            if (!isActive) e.preventDefault();
+                            else e.stopPropagation();
+                          }}
+                          className="cf-inspect-link"
+                        >
                           3D Inspect &amp; Specs →
                         </a>
                         <a
                           href={`https://wa.me/919867304316?text=${encodeURIComponent(`Hello Lotus Tubes, I need pricing for ${item.title} (${item.std}).`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           className="cf-wa-mini"
                         >
                           💬 RFQ
@@ -480,76 +492,127 @@ export const Design2HomeView = ({ onNotify }) => {
                 })}
               </div>
 
-              <div className="cf-dots" aria-label="Coverflow Pagination">
-                {coverflowProducts.map((item, i) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`cf-dot ${i === cfIndex ? 'active' : ''}`}
-                    onClick={() => setCfIndex(i)}
-                    aria-label={`View ${item.title}`}
-                  />
-                ))}
+              <div className="cf-controls-row" aria-label="Coverflow Controls">
+                <button
+                  type="button"
+                  className="cf-arrow-btn"
+                  disabled={cfIndex === 0}
+                  onClick={() => setCfIndex((c) => Math.max(0, c - 1))}
+                  aria-label="Previous Flagship Product"
+                >
+                  ←
+                </button>
+                <div className="cf-dots">
+                  {coverflowProducts.map((item, i) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`cf-dot ${i === cfIndex ? 'active' : ''}`}
+                      onClick={() => setCfIndex(i)}
+                      aria-label={`View ${item.title}`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="cf-arrow-btn"
+                  disabled={cfIndex === totalCovers - 1}
+                  onClick={() => setCfIndex((c) => Math.min(totalCovers - 1, c + 1))}
+                  aria-label="Next Flagship Product"
+                >
+                  →
+                </button>
               </div>
             </div>
           </div>
         </section>
 
-        {/* METALLURGICAL SURFACE LAB (3.5s Muted Looping Lab Testing Simulation) */}
-        <section className="profiler-section" id="profiler">
-          <div className="container profiler-grid">
-            <div className="white-panel profiler-info reveal-anim" data-anim="slide-left">
-              <span className="mono-kicker dark">METALLURGICAL SURFACE LAB</span>
-              <h2>Electro-Polished (EP) vs. Mirror-Polished (MP)</h2>
-              <p>Watch our automated 3.5-second optical &amp; stylus profilometry test loop comparing surface roughness ceilings.</p>
-              <div className="finish-switch">
-                <button
-                  type="button"
-                  className={`finish-btn ${raMode === 'ep' ? 'active' : ''}`}
-                  onClick={() => setRaMode('ep')}
-                >
-                  EP Finish (Ra ≤ 0.38 µm)
-                </button>
-                <button
-                  type="button"
-                  className={`finish-btn ${raMode === 'mp' ? 'active' : ''}`}
-                  onClick={() => setRaMode('mp')}
-                >
-                  MP Finish (Ra ≤ 0.80 µm)
-                </button>
+        {/* ABOUT US MEMORY + EXECUTIVE LEADERSHIP & OPERATIONAL TEAM */}
+        <section className="about-team-section" id="about-leadership">
+          <div className="container">
+            {/* About Us Short Heritage Memory Card with Corporate Facility Image */}
+            <div className="white-panel about-memory-card reveal-anim" data-anim="fade-up">
+              <div>
+                <span className="mono-kicker dark">ABOUT LOTUS TUBES • EST. 1989</span>
+                <h2>Three Decades of Hygienic Stainless Steel Precision</h2>
+                <p>
+                  Founded in 1989 as a division of Lotus Impex in Girgaon, Mumbai, Lotus Tubes has grown into a trusted sourcing partner for SS 304 and SS 316L sanitary pipes, Tri-Clamp fittings, and hygienic valves. Every dispatch is backed by EN 10204 3.1 mill test traceability and dedicated engineering support across India and global markets.
+                </p>
+                <div className="about-memory-stats" style={{ marginTop: '1.2rem' }}>
+                  <div className="about-stat-box">
+                    <strong>1989</strong>
+                    <span>Established Heritage</span>
+                  </div>
+                  <div className="about-stat-box">
+                    <strong>SS 316L</strong>
+                    <span>EN 10204 3.1 MTC</span>
+                  </div>
+                  <div className="about-stat-box">
+                    <strong>39+</strong>
+                    <span>Sanitary Product Families</span>
+                  </div>
+                  <div className="about-stat-box">
+                    <strong>12+</strong>
+                    <span>Export Destinations</span>
+                  </div>
+                </div>
+                <div style={{ marginTop: '1.25rem' }}>
+                  <a href="/about" className="cta-magenta">
+                    Read Our Full Story →
+                  </a>
+                </div>
               </div>
-              <div className="profiler-metrics">
-                {raMode === 'ep' ? (
-                  <>
-                    <div>
-                      <strong>0.38 µm Max</strong>
-                      <span>Internal Ra Roughness (EP)</span>
-                    </div>
-                    <div>
-                      <strong>100% Passivated</strong>
-                      <span>Chrome-Rich Oxide Layer</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div>
-                      <strong>0.80 µm Max</strong>
-                      <span>Mechanical Mirror Polish (MP)</span>
-                    </div>
-                    <div>
-                      <strong>180–320 Grit</strong>
-                      <span>Hygienic Food &amp; Dairy Grade</span>
-                    </div>
-                  </>
-                )}
+              <div className="about-memory-media img-protect-wrap">
+                <img
+                  src="/F.Assets/images/company/lotus-tubes-corporate-office.jpg"
+                  alt="Lotus Tubes Corporate Office & Mumbai Distribution Hub"
+                  loading="lazy"
+                />
+                <div className="about-memory-caption">
+                  <span>Mumbai Central Inventory Center</span>
+                  <strong>Precision Temperature-Controlled Sanitary Stockhub</strong>
+                </div>
               </div>
             </div>
 
-            <div className="white-panel profiler-canvas-box reveal-anim" data-anim="slide-right">
-              <canvas ref={raCanvasRef} id="raCanvas" width="560" height="260" />
-              <div className="canvas-caption">
-                <span>Live Lab Testing Glimpse (Muted • 3.5s Continuous Loop)</span>
-                <span>1000× Magnification</span>
+            {/* Executive Leadership & Operational Team (Scroll-Stepped + Cursor Effect) */}
+            <div
+              ref={teamSectionRef}
+              onMouseEnter={() => setCursorText('SCROLL')}
+              onMouseLeave={() => setCursorText('')}
+            >
+              <div className="stage-head dark reveal-anim" data-anim="fade-up" style={{ marginBottom: '2rem' }}>
+                <span className="mono-kicker dark">HUMAN-CENTRIC ENGINEERING DESK • {revealedTeamCount} / {totalTeamMembers}</span>
+                <h2>Executive Leadership &amp; Operational Team</h2>
+                <p>Scroll to reveal our leadership and technical coordinators sequentially, and hover any frame for details.</p>
+              </div>
+
+              <div className="leadership-grid">
+                {/* Managing Director Digital Photo Frame (Pops up 1st: index 0) */}
+                <TeamDigitalFrame
+                  photo={LEADERSHIP.photo}
+                  name={LEADERSHIP.name}
+                  role={LEADERSHIP.title}
+                  summary={LEADERSHIP.summary}
+                  focalPoint="center 12%"
+                  isPrimary
+                  isVisible={revealedTeamCount >= 1}
+                />
+
+                {/* Operational Team Digital Photo Frames (Pop up sequentially: Agent 1 -> 2 -> 3 -> 4) */}
+                <div className="team-cards-grid">
+                  {AI_TEAM_MEMBERS.map((member, idx) => (
+                    <TeamDigitalFrame
+                      key={member.id}
+                      photo={member.photo}
+                      name={member.name}
+                      role={member.department}
+                      summary={member.summary}
+                      focalPoint={member.focalPoint || 'center top'}
+                      isVisible={revealedTeamCount >= idx + 2}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -610,8 +673,9 @@ export const Design2HomeView = ({ onNotify }) => {
                 return (
                   <article key={p.id} className="white-panel p-card">
                     <a href={`/product/${p.id}`} className="p-card-img d2-wm-wrap">
+                      <span className="p-card-badge">{p.cat}</span>
                       <img
-                        src={p.images?.length ? resolveDesign2Img(p.images[0]) : '/assets/final-logo.png'}
+                        src={p.images?.length ? resolveDesign2Img(p.images[0]) : '/F.Assets/images/brand/final-logo.png'}
                         alt={p.title}
                         loading="lazy"
                       />
@@ -632,7 +696,8 @@ export const Design2HomeView = ({ onNotify }) => {
                       </div>
                       <div className="p-card-btns">
                         <a href={`/product/${p.id}`} className="p-btn navy">
-                          View Product →
+                          <span>View Specification</span>
+                          <span className="p-arrow">→</span>
                         </a>
                       </div>
                     </div>
@@ -640,7 +705,7 @@ export const Design2HomeView = ({ onNotify }) => {
                 );
               })}
 
-              {/* Last Card: View More -> Redirects to /products */}
+              {/* 8th Card: View More -> Redirects to /products */}
               <a href="/products" className="white-panel p-card p-card-view-more">
                 <span className="mono-kicker">ALL {LOTUS_CATALOG.length}+ FAMILIES</span>
                 <h3>View More Products →</h3>
@@ -655,7 +720,7 @@ export const Design2HomeView = ({ onNotify }) => {
         <section
           className="parallax-stage gallery-section"
           id="gallery"
-          style={{ '--parallax-bg': "url('/assets/base/surface-finish-progression.jpg')" }}
+          style={{ '--parallax-bg': "url('/F.Assets/images/base/surface-finish-progression.jpg')" }}
         >
           <div className="stage-scrim" />
           <div className="container stage-content">
@@ -674,9 +739,8 @@ export const Design2HomeView = ({ onNotify }) => {
                     href={`/industries/${slug}`}
                     className="white-panel m-card"
                   >
-                    <div className="d2-wm-wrap">
+                    <div className="img-protect-wrap">
                       <img src={ind.image} alt={ind.name} loading="lazy" />
-                      <Watermark />
                     </div>
                     <figcaption>
                       <span>{ind.name}</span>
@@ -693,7 +757,7 @@ export const Design2HomeView = ({ onNotify }) => {
         <section className="rfq-section" id="rfq">
           <div className="container rfq-layout">
             <div className="white-panel rfq-brand-card reveal-anim" data-anim="slide-left">
-              <img src="/assets/final-logo.png" alt="Lotus Tubes" className="rfq-logo" />
+              <img src="/F.Assets/images/brand/final-logo.png" alt="Lotus Tubes" className="rfq-logo" />
               <h3>Lotus Tubes — Mumbai</h3>
               <p>Girgaon, Mumbai 400004, India</p>
               <p>
@@ -772,7 +836,7 @@ export const Design2HomeView = ({ onNotify }) => {
       <footer className="prism-footer">
         <div className="container footer-flex">
           <div className="white-logo-plaque small">
-            <img src="/assets/final-logo.png" alt="Lotus Tubes" />
+            <img src="/F.Assets/images/brand/final-logo.png" alt="Lotus Tubes" />
           </div>
           <p>© 2026 Lotus Tubes (Lotus Impex). Sanitary Stainless Steel Engineering.</p>
         </div>

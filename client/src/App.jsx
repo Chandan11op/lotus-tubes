@@ -102,6 +102,33 @@ export const App = () => {
     initTypographyFromStorage();
     initAnalytics();
 
+    // Strict Global Image & Media Download Ban
+    const blockContextMenu = (e) => {
+      if (
+        e.target &&
+        (e.target.closest('img, video, canvas, picture, .d2-wm-wrap, .img-protect-wrap, .cf-img-box, .p-card-img, .about-stack-img, .md-photo-wrap, .team-avatar') ||
+          e.target.tagName === 'IMG')
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    };
+    const blockDragStart = (e) => {
+      if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO' || e.target.tagName === 'CANVAS')) {
+        e.preventDefault();
+        return false;
+      }
+    };
+    const blockSaveKeys = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        return false;
+      }
+    };
+    document.addEventListener('contextmenu', blockContextMenu, true);
+    document.addEventListener('dragstart', blockDragStart, true);
+    document.addEventListener('keydown', blockSaveKeys, true);
+
     if (typeof window !== 'undefined' && window.location) {
       const hostname = window.location.hostname;
       if (hostname.includes('vercel.app')) {
@@ -109,6 +136,12 @@ export const App = () => {
         window.location.replace(target);
       }
     }
+
+    return () => {
+      document.removeEventListener('contextmenu', blockContextMenu, true);
+      document.removeEventListener('dragstart', blockDragStart, true);
+      document.removeEventListener('keydown', blockSaveKeys, true);
+    };
   }, []);
 
   useEffect(() => {

@@ -675,7 +675,7 @@ export const CRMView = ({ subroute = 'dashboard', onNotify, onOpenQuickEnquiry }
         {/* Left Visual Brand Panel */}
         <div className="crm-auth-hero-panel">
           <img
-            src="/assets/lotus-industrial-hq.jpg"
+            src="/F.Assets/images/brand/lotus-industrial-hq.jpg"
             alt="Lotus Tubes Industrial Facility"
             className="crm-auth-hero-bg"
           />

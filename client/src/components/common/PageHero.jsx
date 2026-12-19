@@ -33,7 +33,7 @@ export const PageHero = ({
   }, []);
 
   // Strictly Single Image Mode: All hero sections and category sections use single images (no sliders)
-  const singleImage = image || (slides.length > 0 ? (slides[0].image || slides[0]) : '/assets/lotus-industrial-hq.jpg');
+  const singleImage = image || (slides.length > 0 ? (slides[0].image || slides[0]) : '/F.Assets/images/brand/lotus-industrial-hq.jpg');
   const slide = {
     image: singleImage,
     title: (slides.length > 0 && slides[0].title) || title,

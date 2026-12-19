@@ -169,7 +169,7 @@ export const ChatWithUs = () => {
           aria-label="Open chat with Arjun - Customer Support Assistant"
         >
           <img
-            src="/assets/team-images/Arjun Yadav.png"
+            src="/F.Assets/images/team/Arjun Yadav.png"
             alt="Arjun - Customer Support Assistant"
             className="lt-chat-trigger-avatar"
             width="44"
@@ -193,7 +193,7 @@ export const ChatWithUs = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div className="lt-chat-auth-avatar-wrap">
                   <img
-                    src="/assets/team-images/Arjun Yadav.png"
+                    src="/F.Assets/images/team/Arjun Yadav.png"
                     alt="Arjun"
                     className="lt-chat-auth-avatar"
                     width="44"
@@ -259,7 +259,7 @@ export const ChatWithUs = () => {
           <div className="lt-chat-header">
             <div className="lt-chat-header-info">
               <img
-                src="/assets/team-images/Arjun Yadav.png"
+                src="/F.Assets/images/team/Arjun Yadav.png"
                 alt="Arjun - Customer Support Assistant"
                 className="lt-chat-header-avatar"
                 width="44"

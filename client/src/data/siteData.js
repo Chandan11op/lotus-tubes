@@ -21,7 +21,7 @@
 
   /* Helper to generate reliable real product image as fallback */
   function createProductSVG(title, category, colorHex) {
-    return '/assets/images/products images/cover page/TPM-195.jpg';
+    return '/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg';
   }
 
   /* --------------------------------------------------------------------------
@@ -34,7 +34,7 @@
       name: 'Sanitary Pipes & Tubes',
       desc: 'SS 304 and SS 316L high-purity sanitary tubing with Electro Polished (EP) and Mechanical Polished (MP) finishes conforming to ASTM A270 & A269.',
       icon: '📏',
-      image: '/assets/images/products images/SS EP PIPE/TPM-10.jpg',
+      image: '/F.Assets/images/products/SS EP PIPE/TPM-10.jpg',
       subcategories: ['EP Sanitary Pipe', 'MP Sanitary Pipe', 'Seamless Tube', 'Welded Tube']
     },
     {
@@ -43,7 +43,7 @@
       name: 'Sanitary Pipe Fittings',
       desc: 'Hygienic 90° and 45° bends, equal tees, reducing tees, concentric & eccentric reducers engineered with smooth internal radiuses for fluid cleanliness.',
       icon: '🔀',
-      image: '/assets/images/products images/SS SHORT ELBOW/TPM-118.jpg',
+      image: '/F.Assets/images/products/SS SHORT ELBOW/TPM-118.jpg',
       subcategories: ['Sanitary Bends', 'Equal Tees', 'Reducing Tees', 'Concentric Reducers', 'Eccentric Reducers']
     },
     {
@@ -52,7 +52,7 @@
       name: 'Tri-Clamp Fittings & Components',
       desc: 'Sanitary Tri-Clamp ferrules, heavy-duty single/double pin clamps, SMS unions, DIN unions, and blind end caps for rapid hygienic disassembly.',
       icon: '🔗',
-      image: '/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-394.jpg',
+      image: '/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-394.jpg',
       subcategories: ['TC Ferrules', 'TC Clamps', 'SMS Unions', 'DIN Unions', 'TC End Caps']
     },
     {
@@ -61,7 +61,7 @@
       name: 'Sanitary Gaskets',
       desc: 'FDA & USP Class VI compliant sealing gaskets in Silicone, EPDM, PTFE, Viton (FKM), and NBR for leak-free hygienic pipe joints.',
       icon: '⭕',
-      image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg',
+      image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg',
       subcategories: ['Silicone Gaskets', 'EPDM Gaskets', 'PTFE Gaskets', 'Viton Gaskets', 'Manhole Gaskets']
     },
     {
@@ -70,7 +70,7 @@
       name: 'Manual Sanitary Valves',
       desc: 'Hygienic sanitary butterfly valves, multi-position pull/gripper handles, 3-piece ball valves with TC ends, non-return valves, and diaphragm valves.',
       icon: '🚰',
-      image: '/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg',
+      image: '/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg',
       subcategories: ['Butterfly Valves', 'Diaphragm Valves', '3-Piece Ball Valves', 'Sampling Valves', 'Check Valves']
     },
     {
@@ -79,7 +79,7 @@
       name: 'Pneumatic & Automated Valves',
       desc: 'Pneumatically actuated sanitary ball valves, automated diaphragm valves with control heads, safety switches, and process automation accessories.',
       icon: '⚡',
-      image: '/assets/images/products images/SS 3PCS BALL VALVE TC END/pneumatic-sanitary-ball-valve-tc.jpg',
+      image: '/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png',
       subcategories: ['Pneumatic Diaphragm', 'Pneumatic Ball Valve', 'Control Tops', 'Actuator Accessories']
     },
     {
@@ -88,7 +88,7 @@
       name: 'Tank Cleaning Accessories',
       desc: 'Fixed and 360° rotary spray balls, sanitary manhole covers (round/oval/pressure), CIP tank vent filter housings, and vessel sight glasses.',
       icon: '🚿',
-      image: '/assets/images/products images/SS SPRAY BALL VALVE/TPM-310.jpg',
+      image: '/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-310.jpg',
       subcategories: ['Rotary Spray Balls', 'Static Spray Balls', 'Pressure Manholes', 'Tank Sight Glass']
     },
     {
@@ -97,7 +97,7 @@
       name: 'Custom Hygienic Assemblies',
       desc: 'Drawing-based sanitary pipe spools, fabricated manifolds, instrument tees, and specialized stainless steel transfer panels.',
       icon: '⚙️',
-      image: '/assets/images/products images/cover page/TPM-195.jpg',
+      image: '/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg',
       subcategories: ['Sanitary Spools', 'Custom Manifolds', 'Instrument Connections', 'Transition Fittings']
     }
   ];
@@ -109,7 +109,7 @@
     {
       id: 'pharmaceutical',
       slug: 'pharmaceutical',
-      image: '/assets/industries/pharmaceutical.jpg',
+      image: '/F.Assets/images/industries/pharmaceutical.jpg',
       name: 'Pharmaceutical Processing',
       icon: '💊',
       summary: 'Ultra-pure SS 316L electro-polished tubing and diaphragm valves for sterile APIs, injectables, and vaccine manufacturing.',
@@ -120,7 +120,7 @@
     {
       id: 'biotechnology',
       slug: 'biotechnology',
-      image: '/assets/industries/biotechnology.jpg',
+      image: '/F.Assets/images/industries/biotechnology.jpg',
       name: 'Biotechnology & Sterile Process',
       icon: '🧬',
       summary: 'High-purity hygienic transfer lines for cell culture, fermentation, monoclonal antibodies, and sterile buffer preparation.',
@@ -131,7 +131,7 @@
     {
       id: 'dairy',
       slug: 'dairy',
-      image: '/assets/industries/dairy.jpg',
+      image: '/F.Assets/images/industries/dairy.jpg',
       name: 'Dairy Processing',
       icon: '🥛',
       summary: 'SS 304 and SS 316L pipes, SMS/DIN unions, butterfly valves, and 90° bends engineered for milk, butter, cheese, and yogurt processing.',
@@ -142,7 +142,7 @@
     {
       id: 'food-processing',
       slug: 'food-processing',
-      image: '/assets/industries/food-processing.jpg',
+      image: '/F.Assets/images/industries/food-processing.jpg',
       name: 'Food Processing',
       icon: '🍲',
       summary: 'Sanitary flow lines, ingredient mixing manifolds, and washdown systems for food manufacturing plants.',
@@ -153,7 +153,7 @@
     {
       id: 'food-beverage',
       slug: 'food-beverage',
-      image: '/assets/industries/food-beverage.jpg',
+      image: '/F.Assets/images/industries/food-beverage.jpg',
       name: 'Food & Beverage',
       icon: '🥫',
       summary: 'Hygienic piping solutions for sauces, syrups, confectioneries, edible oils, and packaged beverages.',
@@ -164,7 +164,7 @@
     {
       id: 'breweries',
       slug: 'breweries',
-      image: '/assets/industries/breweries.jpg',
+      image: '/F.Assets/images/industries/breweries.jpg',
       name: 'Breweries & Distilleries',
       icon: '🍺',
       summary: 'Complete hygienic piping, Tri-Clamp connections, spray balls, and valves for brewhouses, fermentation cellars, and bottling skids.',
@@ -175,7 +175,7 @@
     {
       id: 'water-treatment',
       slug: 'water-treatment',
-      image: '/assets/industries/water-treatment.jpg',
+      image: '/F.Assets/images/industries/water-treatment.jpg',
       name: 'Water Treatment',
       icon: '💧',
       summary: 'Orbital weldable tubes and fittings for Reverse Osmosis (RO), Water for Injection (WFI), and High-Purity Water loops.',
@@ -186,7 +186,7 @@
     {
       id: 'chemical',
       slug: 'chemical',
-      image: '/assets/industries/chemical.jpg',
+      image: '/F.Assets/images/industries/chemical.jpg',
       name: 'Chemical Processing',
       icon: '⚗️',
       summary: 'Corrosion-resistant SS 316L fittings and valves for cosmetics, fine chemicals, fragrances, and personal care products.',
@@ -1092,7 +1092,7 @@ export const LEADERSHIP = {
     designation: 'Managing Director',
     location: 'Mumbai, Maharashtra, India',
     summary: 'Guiding our family enterprise established in 1989 with a steadfast commitment to customer trust, metallurgical precision, and verified stainless steel sourcing. Chirag Shah advances the multi-generational family legacy, personally overseeing high-purity supply contracts, EN 10204 3.1 mill test traceability, and dedicated quotation service.',
-    photo: '/assets/team-images/Chirag Shah.png'
+    photo: '/F.Assets/images/team/Chirag Shah.png'
   };
 
 export const AI_TEAM_MEMBERS = [
@@ -1102,7 +1102,7 @@ export const AI_TEAM_MEMBERS = [
     name: 'Anjali Pandey',
     email: 'anjalipandey@lotustubes.com',
     initial: 'AP',
-    photo: '/assets/team-images/Anjali Pandey.png',
+    photo: '/F.Assets/images/team/Anjali Pandey.png',
     focalPoint: 'center 7%',
     role: 'Lead Quotation & Sales Coordinator',
     channels: ['Official Quotations', 'WhatsApp Desk', 'ASME/ASTM Sizing'],
@@ -1117,7 +1117,7 @@ export const AI_TEAM_MEMBERS = [
     name: 'Riya Shah',
     email: 'riyashah@lotustubes.com',
     initial: 'RS',
-    photo: '/assets/team-images/Riya Shah.png',
+    photo: '/F.Assets/images/team/Riya Shah.png',
     focalPoint: 'center 6%',
     role: 'Commercial Accounts & Billing Specialist',
     channels: ['Tax Invoices', '18% GST Compliance', 'WhatsApp Accounts'],
@@ -1132,7 +1132,7 @@ export const AI_TEAM_MEMBERS = [
     name: 'Neha Desai',
     email: 'nehadesai@lotustubes.com',
     initial: 'ND',
-    photo: '/assets/team-images/Neha Desai.png',
+    photo: '/F.Assets/images/team/Neha Desai.png',
     focalPoint: 'center 7%',
     role: 'Client Relations & Technical Resolution Lead',
     channels: ['Enquiry Desk', 'Technical Support', 'Direct Resolution'],
@@ -1147,7 +1147,7 @@ export const AI_TEAM_MEMBERS = [
     name: 'Arjun Yadav',
     email: 'arjunyadav@lotustubes.com',
     initial: 'AY',
-    photo: '/assets/team-images/Arjun Yadav.png',
+    photo: '/F.Assets/images/team/Arjun Yadav.png',
     focalPoint: 'center 6%',
     role: 'Customer Operations & Support Manager',
     channels: ['Direct Concierge', 'Order Tracking', 'Operations Desk'],

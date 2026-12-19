@@ -133,7 +133,7 @@ export const CRMSidebar = ({
       agentId: 'anjali-pandey',
       label: 'Anjali Pandey',
       sub: 'Quotations & Sizing',
-      photo: '/assets/team-images/Anjali Pandey.png',
+      photo: '/F.Assets/images/team/Anjali Pandey.png',
       badge: { count: 'Agent 1', color: 'blue' }
     },
     {
@@ -141,7 +141,7 @@ export const CRMSidebar = ({
       agentId: 'riya-shah',
       label: 'Riya Shah',
       sub: 'Commercial Billing & GST',
-      photo: '/assets/team-images/Riya Shah.png',
+      photo: '/F.Assets/images/team/Riya Shah.png',
       badge: { count: 'Agent 2', color: 'amber' }
     },
     {
@@ -149,7 +149,7 @@ export const CRMSidebar = ({
       agentId: 'neha-desai',
       label: 'Neha Desai',
       sub: 'Inquiry Resolution Desk',
-      photo: '/assets/team-images/Neha Desai.png',
+      photo: '/F.Assets/images/team/Neha Desai.png',
       badge: { count: 'Agent 3', color: 'purple' }
     },
     {
@@ -157,7 +157,7 @@ export const CRMSidebar = ({
       agentId: 'arjun-yadav',
       label: 'Arjun Yadav',
       sub: 'Operations & Live Concierge',
-      photo: '/assets/team-images/Arjun Yadav.png',
+      photo: '/F.Assets/images/team/Arjun Yadav.png',
       badge: { count: 'Agent 4', color: 'emerald' }
     }
   ];
