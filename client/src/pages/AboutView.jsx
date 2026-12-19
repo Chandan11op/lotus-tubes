@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import PageHero from '../components/common/PageHero';
 import { CONFIG } from '../data/siteData';
 import { useLanguage } from '../context/LanguageContext';
@@ -11,7 +11,7 @@ export const AboutView = ({ onOpenEnquiry }) => {
     <div className="about-page-view">
       {/* 1. Cinematic Architectural Hero */}
       <PageHero
-        image="/assets/images/hero/hero-about-commercial-factory.jpg"
+        image="/assets/lotus-industrial-hq.jpg"
         badge="Lotus Impex Division • Mumbai Central Stockhub"
         title="Engineered for Sterile Purity. Built for Industrial Trust."
         subtitle="Premier Stockist, Fabricator & Global Exporter of Stainless Steel Sanitary Piping Systems"
@@ -94,7 +94,7 @@ export const AboutView = ({ onOpenEnquiry }) => {
           <div className="lg:col-span-5">
             <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-900">
               <img
-                src="/assets/images/company/lotus-tubes-corporate-office.jpg"
+                src="/assets/company/lotus-tubes-corporate-office.jpg"
                 alt="Lotus Tubes Corporate Office and Mumbai Distribution Center"
                 className="w-full h-80 sm:h-96 object-cover object-center"
                 loading="lazy"

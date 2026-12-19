@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { FAQS } from '../data/siteData';
 import { useLanguage } from '../context/LanguageContext';
 import PageHero from '../components/common/PageHero';
@@ -36,7 +36,7 @@ export const ResourcesView = ({ onNotify }) => {
   return (
     <>
       <PageHero
-        image="/assets/images/hero/hero-resources-factory-raw-materials.jpg"
+        image="/assets/structure-images/hero-resources-factory-raw-materials.jpg"
         badge="Engineering Datasheets & Technical Library"
         title="Engineering Resources & Downloads"
         subtitle="Hygienic Process Specifications, Dimensional Charts & FAQs"

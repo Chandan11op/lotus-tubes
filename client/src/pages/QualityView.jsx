@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { apiService } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import PageHero from '../components/common/PageHero';
@@ -47,7 +47,7 @@ export const QualityView = () => {
     <div className="quality-page-view">
       {/* 1. Cinematic Quality & Metrology Hero */}
       <PageHero
-        image="/assets/images/hero/hero-quality-documentation-desk.jpg"
+        image="/assets/structure-images/hero-quality-documentation-desk.jpg"
         badge="Zero-Defect Metrology & Metallurgy Desk"
         title="Quality Assurance, Material Certification & Testing"
         subtitle="Full Heat-Number Traceability, EN 10204 3.1 Mill Certificates & Surface Profilometry"

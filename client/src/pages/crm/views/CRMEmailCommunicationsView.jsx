@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+﻿import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { apiService } from '../../../services/api';
 import { CRMSkeletonTable, CRMLoaderSpinner } from '../components/CRMLoader';
 import { CRMIcon } from '../components/CRMIcon';
@@ -8,7 +8,7 @@ const AGENT_META = {
     name: 'Anjali Pandey',
     role: 'Quotations & Sizing',
     botNumber: 1,
-    photo: '/assets/images/team/anjali-pandey.png',
+    photo: '/assets/team-images/Anjali Pandey.png',
     color: '#0284C7',
     badgeClass: 'crm-badge-blue'
   },
@@ -16,7 +16,7 @@ const AGENT_META = {
     name: 'Anjali Pandey',
     role: 'Quotations & Sizing',
     botNumber: 1,
-    photo: '/assets/images/team/anjali-pandey.png',
+    photo: '/assets/team-images/Anjali Pandey.png',
     color: '#0284C7',
     badgeClass: 'crm-badge-blue'
   },
@@ -24,7 +24,7 @@ const AGENT_META = {
     name: 'Riya Shah',
     role: 'Billing & Tax Invoices',
     botNumber: 2,
-    photo: '/assets/images/team/agent-2.jpeg',
+    photo: '/assets/team-images/Riya Shah.png',
     color: '#D97706',
     badgeClass: 'crm-badge-amber'
   },
@@ -32,7 +32,7 @@ const AGENT_META = {
     name: 'Neha Desai',
     role: 'Inquiry Resolution Desk',
     botNumber: 3,
-    photo: '/assets/images/team/agent-3.jpeg',
+    photo: '/assets/team-images/Neha Desai.png',
     color: '#9333EA',
     badgeClass: 'crm-badge-purple'
   },
@@ -40,7 +40,7 @@ const AGENT_META = {
     name: 'Arjun Yadav',
     role: 'Live Operations Concierge',
     botNumber: 4,
-    photo: '/assets/images/team/agent-4.jpeg',
+    photo: '/assets/team-images/Arjun Yadav.png',
     color: '#059669',
     badgeClass: 'crm-badge-emerald'
   },

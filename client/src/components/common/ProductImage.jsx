@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { INLINE_SVG_FAILSAFE } from '../../utils/mediaFallback.js';
 
 /**
@@ -80,6 +80,14 @@ export default function ProductImage({
         className={`w-full h-full block transition-opacity duration-300 ${
           loaded ? 'opacity-100' : 'opacity-0'
         } ${imgClassName}`}
+      />
+
+      {/* Centered Transparent Lotus Tubes Watermark */}
+      <img
+        src="/assets/transparent.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[48%] max-w-[160px] h-auto object-contain opacity-[0.16] z-[5]"
       />
 
       {/* Fallback indicator omitted to preserve clean catalog imagery */}
