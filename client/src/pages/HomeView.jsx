@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { CONFIG, INDUSTRIES } from '../data/siteData';
 import { apiService } from '../services/api';
@@ -156,104 +156,108 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
     {
       name: 'SS 316L Electro-Polished Pipes',
       cat: 'Sanitary Tubes',
-      image: '/assets/images/products images/SS EP PIPE/TPM-10.jpg',
+      image: '/F.Assets/images/products/SS EP PIPE/TPM-10.jpg',
       spec: 'ASTM A270 / BPE SF4 • Ra ≤ 0.38 µm',
       link: '/product/ss-316l-ep-pipe'
     },
     {
       name: 'Sanitary Butterfly Valves',
       cat: 'Sanitary Valves',
-      image: '/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg',
+      image: '/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg',
       spec: 'SS 316L • 4-Position Pull Handle',
       link: '/product/ss-sanitary-butterfly-valve'
     },
     {
       name: 'ASME BPE Clamped Ferrules',
       cat: 'Sanitary Fittings',
-      image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-374.jpg',
+      image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-374.jpg',
       spec: 'Bio-Pharma High-Purity Tri-Clamp',
       link: '/product/ss-tri-clamp-ferrule'
     },
     {
       name: '3-Piece Sanitary Ball Valves',
       cat: 'Sanitary Valves',
-      image: '/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg',
+      image: '/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png',
       spec: 'Full Port Cavity-Filled PTFE Seat',
       link: '/product/ss-3-piece-ball-valve-tc-end'
     },
     {
       name: 'Aseptic Diaphragm Valves',
       cat: 'Sanitary Valves',
-      image: '/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg',
+      image: '/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg',
       spec: 'Zero Dead-Leg Aseptic Forging',
       link: '/product/ss-316l-diaphragm-valve'
     },
     {
       name: '90° Sanitary Welded Elbows',
       cat: 'Sanitary Fittings',
-      image: '/assets/images/products images/SS BUTWELDED ELBOW/TPM-136.jpg',
+      image: '/F.Assets/images/products/SS BUTWELDED ELBOW/TPM-136.jpg',
       spec: 'DIN 11850 / 3A • Polished Ra < 0.4 µm',
       link: '/product/ss-sanitary-90-bend'
     },
     {
       name: 'SMS Hygienic Unions',
       cat: 'Sanitary Fittings',
-      image: '/assets/images/products images/ss sms union/TPM-378.jpg',
+      image: '/F.Assets/images/products/ss sms union/TPM-378.jpg',
       spec: 'Complete 4-Piece SMS 1145 Union',
       link: '/product/ss-sms-union'
     },
     {
       name: 'In-Line Sight Glass TC End',
       cat: 'Tank Accessories',
-      image: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-322.jpg',
+      image: '/F.Assets/images/products/SS SLIGHT GLASS TC END/TPM-322.jpg',
       spec: '360° Borosilicate Inspection Glass',
       link: '/product/ss-sight-glass-tc-end'
     },
     {
       name: 'Rotary CIP Tank Spray Balls',
       cat: 'Tank Cleaning',
-      image: '/assets/images/products images/SS SPRAY BALL VALVE/TPM-310.jpg',
+      image: '/F.Assets/images/products/SS SPRAY BALL VALVE/TPM-310.jpg',
       spec: '360° Rotating Stainless Wash Head',
       link: '/product/ss-rotary-spray-ball'
     },
     {
       name: 'Food Grade EPDM Gaskets',
       cat: 'Sanitary Gasket',
+<<<<<<< HEAD
       image: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
+=======
+      image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg',
+>>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
       spec: 'FDA 21 CFR 177.2600 & USP Class VI',
       link: '/product/epdm-tri-clamp-gasket'
     },
     {
       name: 'Tank Bottom Flush Valves',
       cat: 'Sanitary Valves',
-      image: '/assets/images/products images/SS FLUSH BOTTOM VALVE/TPM-246.jpg',
+      image: '/F.Assets/images/products/SS FLUSH BOTTOM VALVE/TPM-246.jpg',
       spec: 'Zero Dead-Leg Flush Bottom Discharge',
       link: '/product/ss-sanitary-tank-bottom-valve'
     },
     {
       name: 'TC Wing Pipe Holding Clamps',
       cat: 'Data Cooling',
-      image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-375.jpg',
+      image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-375.jpg',
       spec: 'High Torque Server Cooling Fastener',
       link: '/product/ss-tri-clamp-clamp'
     },
     {
       name: 'Sanitary Centrifugal Pumps',
       cat: 'Sanitary Pumps',
-      image: '/assets/images/products images/SS PNUEMATIC BUTTERFLY VALVE/sanitary-centrifugal-pump.jpg',
+      image: '/F.Assets/images/products/SS PNUEMATIC BUTTERFLY VALVE/c1b0348e-e78c-4fff-92c9-c1f2f5c37db0.png',
       spec: 'Food & Dairy Grade Stainless Impeller',
       link: '/product/pneumatic-sanitary-butterfly-valve'
     }
   ];
 
-  // 2. REAL PRODUCTS FOR "OUR PRODUCTS" (100% Verified Real Photos from /assets/images/products images/)
+  // 2. REAL PRODUCTS FOR "OUR PRODUCTS" (100% Verified Real Photos from /F.Assets/images/products/)
   const realProducts = [
     {
       name: 'Sanitary Butterfly Valve',
       category: 'Sanitary Valves',
       grade: 'SS 304 / SS 316L',
       standard: '3A / DIN / SMS',
-      image: '/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg',
+      image: '/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg',
       spec: 'Manual 4-Position Pull Handle, Tri-Clamp End, Silicone/EPDM FDA Seat',
       link: '/product/ss-sanitary-butterfly-valve'
     },
@@ -262,7 +266,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Sanitary Valves',
       grade: 'SS 316L',
       standard: 'Full Bore ISO 5211',
-      image: '/assets/images/products images/SS BALL VALVE 2PCS/TPM-275.jpg',
+      image: '/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg',
       spec: 'Cavity-Filled Encapsulated PTFE Seats, Non-Retention Tri-Clamp Body',
       link: '/product/ss-3-piece-ball-valve-tc-end'
     },
@@ -271,7 +275,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Sanitary Valves',
       grade: 'SS 316L Forged',
       standard: 'ASME BPE Bio-Pharma',
-      image: '/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg',
+      image: '/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg',
       spec: 'Zero Dead-Leg Aseptic Casting, EPDM + Modified PTFE Compound Diaphragm',
       link: '/product/ss-316l-diaphragm-valve'
     },
@@ -280,7 +284,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Sanitary Fittings',
       grade: 'SS 304 / SS 316L',
       standard: 'DIN 11850 / 3A',
-      image: '/assets/images/products images/SS BUTWELDED ELBOW/TPM-136.jpg',
+      image: '/F.Assets/images/products/SS BUTWELDED ELBOW/TPM-136.jpg',
       spec: 'Precision Butt-Weld Elbow, Internal Mechanical Polish Ra < 0.4 µm',
       link: '/product/ss-sanitary-90-bend'
     },
@@ -289,7 +293,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Sanitary Tubes',
       grade: 'SS 316L (1.4404)',
       standard: 'ASTM A270 / BPE SF4',
-      image: '/assets/images/products images/SS EP PIPE/TPM-10.jpg',
+      image: '/F.Assets/images/products/SS EP PIPE/TPM-10.jpg',
       spec: 'Ultra-Clean Electropolished Inner Surface Ra ≤ 0.38 µm (15 µin)',
       link: '/product/ss-316l-ep-pipe'
     },
@@ -298,7 +302,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Tank Accessories',
       grade: 'SS 316L & Borosilicate',
       standard: 'High Pressure 10 Bar',
-      image: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-322.jpg',
+      image: '/F.Assets/images/products/SS SLIGHT GLASS TC END/TPM-322.jpg',
       spec: '360° Visual Flow Inspection Cylinder, Stainless Protective Cage',
       link: '/product/ss-sight-glass-tc-end'
     },
@@ -307,7 +311,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Sanitary Fittings',
       grade: 'SS 304 / SS 316L',
       standard: 'SMS 1145 Swedish Std',
-      image: '/assets/images/products images/ss sms union/TPM-378.jpg',
+      image: '/F.Assets/images/products/ss sms union/TPM-378.jpg',
       spec: 'Complete 4-Piece Hygienic Union (Nut, Welding Male, Liner, EPDM Seal)',
       link: '/product/ss-sms-union'
     },
@@ -316,7 +320,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Tri-Clamp Fittings',
       grade: 'SS 304 / SS 316L',
       standard: 'BS 4825 Part 3 / 3A',
-      image: '/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-394.jpg',
+      image: '/F.Assets/images/products/SS MP PIPE/TC CLAMP/TPM-394.jpg',
       spec: 'CNC Machined Orbital Weld Ferrule, Ra ≤ 0.38 µm Gasket Face',
       link: '/product/ss-tri-clamp-ferrule'
     },
@@ -325,7 +329,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       category: 'Sanitary Valves',
       grade: 'SS 316L Investment Cast',
       standard: '3A / ISO / BPE',
-      image: '/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg',
+      image: '/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png',
       spec: 'In-Line Serviceable Swing-Out Body, Direct Actuator ISO Mount Pad',
       link: '/product/ss-3-piece-ball-valve-tc-end'
     }
@@ -489,6 +493,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
               </div>
             </div>
 
+<<<<<<< HEAD
             {/* 2nd Div (Right): 3 Stacked Top Industries Cards (Scrolls smoothly alongside sticky 1st Div) */}
             <div className="lg:col-span-7 flex flex-col gap-5">
               {topThreeIndustries.map((ind, idx) => (
@@ -519,6 +524,21 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
                   </div>
                 </a>
               ))}
+=======
+            {/* Right Hero Visual — Real Studio Photograph */}
+            <div className="lg:col-span-6 flex items-center justify-center relative">
+              <div className="relative w-full max-w-[540px] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-white/5 backdrop-blur-sm group">
+                <img
+                  src="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
+                  alt="Lotus Tubes Stainless Steel Sanitary Pipes, Valves, and Fittings Studio Showcase"
+                  className="w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500"
+                  width="540"
+                  height="450"
+                  loading="eager"
+                />
+                <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/15 pointer-events-none" />
+              </div>
+>>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
             </div>
           </div>
         </div>
@@ -859,8 +879,13 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-slate-100 max-w-[460px]">
                 <img
+<<<<<<< HEAD
                   src="/assets/images/company/lotus-about-facility.jpg"
                   alt="Lotus Tubes Mumbai Sanitary Stainless Steel Warehouse & PMI Quality Lab"
+=======
+                  src="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
+                  alt="Lotus Tubes High Purity Sanitary Valves & Pipes Warehousing"
+>>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
                   className="w-full h-auto object-cover rounded-2xl"
                   width="460"
                   height="345"

@@ -20,6 +20,7 @@ import { initTypographyFromStorage, isTypographyCustomizerEnabled } from './util
 import TypographyCustomizer from './components/common/TypographyCustomizer';
 
 // Page Views
+import Design2HomeView from './pages/Design2HomeView';
 import HomeView from './pages/HomeView';
 import ProductsView from './pages/ProductsView';
 import CategoryView from './pages/CategoryView';
@@ -37,6 +38,7 @@ import CRMView from './pages/crm/CRMView';
 import CustomerAccountView from './pages/CustomerAccountView';
 import NotFoundView from './pages/NotFoundView';
 import { PRODUCTS } from './data/siteData';
+import { LOTUS_CATALOG, toSiteProduct } from './data/design2Catalog';
 import { updatePageSEO } from './utils/seo';
 
 const KNOWN_ROUTES = [
@@ -100,6 +102,33 @@ export const App = () => {
     initTypographyFromStorage();
     initAnalytics();
 
+    // Strict Global Image & Media Download Ban
+    const blockContextMenu = (e) => {
+      if (
+        e.target &&
+        (e.target.closest('img, video, canvas, picture, .d2-wm-wrap, .img-protect-wrap, .cf-img-box, .p-card-img, .about-stack-img, .md-photo-wrap, .team-avatar') ||
+          e.target.tagName === 'IMG')
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    };
+    const blockDragStart = (e) => {
+      if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO' || e.target.tagName === 'CANVAS')) {
+        e.preventDefault();
+        return false;
+      }
+    };
+    const blockSaveKeys = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        return false;
+      }
+    };
+    document.addEventListener('contextmenu', blockContextMenu, true);
+    document.addEventListener('dragstart', blockDragStart, true);
+    document.addEventListener('keydown', blockSaveKeys, true);
+
     if (typeof window !== 'undefined' && window.location) {
       const hostname = window.location.hostname;
       if (hostname.includes('vercel.app')) {
@@ -107,6 +136,12 @@ export const App = () => {
         window.location.replace(target);
       }
     }
+
+    return () => {
+      document.removeEventListener('contextmenu', blockContextMenu, true);
+      document.removeEventListener('dragstart', blockDragStart, true);
+      document.removeEventListener('keydown', blockSaveKeys, true);
+    };
   }, []);
 
   useEffect(() => {
@@ -187,7 +222,8 @@ export const App = () => {
         url: `/product/${p.slug || p.id}`
       }));
     } else if (route === 'product' && param) {
-      const found = PRODUCTS.find((p) => p.slug === param || p.id === param);
+      const d2Item = LOTUS_CATALOG.find((item) => item.id === param);
+      const found = (d2Item ? toSiteProduct(d2Item) : null) || PRODUCTS.find((p) => p.slug === param || p.id === param);
       if (found) {
         title = `${found.name} (${found.material}) - ${t('nav_products', 'Sanitary Specifications')} | Lotus Tubes`;
         description = found.overview || `${found.name} in ${found.material} with hygienic finish for pharmaceutical and food process applications.`;
@@ -366,16 +402,14 @@ export const App = () => {
               onOpenEnquiry={handleOpenEnquiry}
             />
 
-            {/* Breadcrumbs Bar */}
-            <Breadcrumbs route={route} param={param} />
+            {/* Breadcrumbs Bar (Hidden on Home) */}
+            {route !== 'home' && <Breadcrumbs route={route} param={param} />}
 
             {/* Main Content Area */}
             <main id="main-content" className="main-content" role="main">
               <ErrorBoundary>
                 {route === 'home' && (
-                  <HomeView
-                    onOpenEnquiry={handleOpenEnquiry}
-                    onOpenVideo={() => setIsVideoOpen(true)}
+                  <Design2HomeView
                     onNotify={addToast}
                   />
                 )}
@@ -416,8 +450,8 @@ export const App = () => {
             {/* Dual Split Pre-Footer Action Banner */}
             <PreFooterBanner onOpenEnquiry={handleOpenEnquiry} />
 
-            {/* Global Public Footer */}
-            <Footer onOpenTypography={() => setIsTypographyOpen(true)} />
+            {/* Global Public Footer (Design2HomeView renders its own Prism Footer) */}
+            {route !== 'home' && <Footer onOpenTypography={() => setIsTypographyOpen(true)} />}
           </div>
         )}
 

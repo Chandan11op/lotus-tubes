@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
 import { CRMLoaderSpinner, CRMPageLoading } from './components/CRMLoader';
@@ -675,7 +675,7 @@ export const CRMView = ({ subroute = 'dashboard', onNotify, onOpenQuickEnquiry }
         {/* Left Visual Brand Panel */}
         <div className="crm-auth-hero-panel">
           <img
-            src="/assets/images/hero/hero-about-commercial-factory.jpg"
+            src="/F.Assets/images/brand/lotus-industrial-hq.jpg"
             alt="Lotus Tubes Industrial Facility"
             className="crm-auth-hero-bg"
           />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { INLINE_SVG_FAILSAFE } from '../../utils/mediaFallback.js';
 
 /**
@@ -49,9 +49,10 @@ export default function ProductImage({
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden bg-slate-100 ${className}`}
+      className={`relative w-full h-full overflow-hidden bg-slate-100 img-protect-wrap ${className}`}
       style={containerStyle}
       onClick={onClick}
+      onContextMenu={(e) => e.preventDefault()}
     >
       {/* Loading Skeleton */}
       {!loaded && errorCount === 0 && (
@@ -84,6 +85,14 @@ export default function ProductImage({
         className={`w-full h-full block transition-opacity duration-300 select-none ${
           loaded ? 'opacity-100' : 'opacity-0'
         } ${imgClassName}`}
+      />
+
+      {/* Centered Transparent Lotus Tubes Watermark */}
+      <img
+        src="/F.Assets/images/brand/transparent.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[48%] max-w-[160px] h-auto object-contain opacity-[0.16] z-[5]"
       />
 
       {/* Fallback indicator omitted to preserve clean catalog imagery */}

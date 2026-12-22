@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { FAQS } from '../data/siteData';
 import { useLanguage } from '../context/LanguageContext';
 import PageHero from '../components/common/PageHero';
@@ -36,8 +36,12 @@ export const ResourcesView = ({ onNotify }) => {
   return (
     <>
       <PageHero
+<<<<<<< HEAD
         video="/assets/videos/heroes/page-resources.mp4"
         image="/assets/images/hero/hero-resources-factory-raw-materials.jpg"
+=======
+        image="/F.Assets/images/structure/hero-resources-factory-raw-materials.jpg"
+>>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         badge="Engineering Datasheets & Technical Library"
         title="Engineering Resources & Downloads"
         subtitle="Hygienic Process Specifications, Dimensional Charts & FAQs"

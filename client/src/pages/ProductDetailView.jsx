@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { PRODUCTS, CONFIG } from '../data/siteData';
+import { LOTUS_CATALOG, toSiteProduct } from '../data/design2Catalog';
 import { useLanguage } from '../context/LanguageContext';
 import { getCategoryFallbackImage, UNIVERSAL_FALLBACK_IMAGE, INLINE_SVG_FAILSAFE } from '../utils/mediaFallback';
 import { getTransparentProductImage } from '../utils/removeBackground';
@@ -25,7 +26,9 @@ import { getProductCatalogueInfo } from '../data/productCatalogueMap';
  */
 export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
   const { t, currentLang, localizePath } = useLanguage();
-  const prod = PRODUCTS.find((p) => p.slug === slug || p.id === slug) ||
+  const d2Match = LOTUS_CATALOG.find((item) => item.id === slug);
+  const prod = (d2Match ? toSiteProduct(d2Match) : null) ||
+               PRODUCTS.find((p) => p.slug === slug || p.id === slug) ||
                PRODUCTS.find((p) => (slug && p.slug.includes(slug)) || (slug && slug.includes(p.slug))) ||
                PRODUCTS[0];
   const related = PRODUCTS.filter((p) => p.categorySlug === prod.categorySlug && p.id !== prod.id).slice(0, 4);
@@ -150,7 +153,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Pharma & Biotech',
       icon: '💊',
       badge: 'High-Purity Sterile',
-      image: '/assets/images/industries/pharmaceutical.jpg',
+      image: '/F.Assets/images/industries/pharmaceutical.jpg',
       usage: 'Sterile WFI loops, injectable fill-finish lines, bioreactor manifolds, chromatography skids.',
       specs: 'ASME BPE SF4 • Ra ≤ 0.38 µm EP • SS 316L • 100% Boroscopic Weld Traceability'
     },
@@ -160,7 +163,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Dairy Processing',
       icon: '🥛',
       badge: 'Aseptic & CIP/SIP',
-      image: '/assets/images/industries/dairy.jpg',
+      image: '/F.Assets/images/industries/dairy.jpg',
       usage: 'Raw milk reception manifolds, HTST pasteurization skids, sterile curd/yogurt tanks, and automatic CIP/SIP cleanability.',
       specs: '3-A Sanitary Standards • FDA CFR 177.2600 EPDM/Silicone • SMS 1145 Unions'
     },
@@ -170,7 +173,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Food & Beverage',
       icon: '🥤',
       badge: 'Food Grade Contact',
-      image: '/assets/images/industries/food-beverage.jpg',
+      image: '/F.Assets/images/industries/food-beverage.jpg',
       usage: 'Carbonated beverage blending pipelines, hot-fill juice preparation, aseptic syrup dosing, and sterile process lines.',
       specs: 'DIN 11850 Series • EHEDG Hygienic Geometry • Mirror Satin Polish'
     },
@@ -180,7 +183,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Breweries & Distilleries',
       icon: '🍺',
       badge: 'Sanitary Fermentation',
-      image: '/assets/images/industries/breweries.jpg',
+      image: '/F.Assets/images/industries/breweries.jpg',
       usage: 'Brewhouse hot wort transfer, fermentation and conditioning cellars, yeast propagation loops, and bright beer filtration.',
       specs: 'Non-Retention TC Clamping • Sight Glass Monitoring • Pressure Relief & Tank Bottom Flush'
     },
@@ -190,7 +193,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Specialty Chemical',
       icon: '🧪',
       badge: 'Corrosion Resistant',
-      image: '/assets/images/industries/chemical.jpg',
+      image: '/F.Assets/images/industries/chemical.jpg',
       usage: 'Aggressive organic chemical batching, acid/alkali transfer, high-purity solvent distribution, and cleanroom reagent piping.',
       specs: 'SS 316L (UNS S31603) • Cavity-Filled PTFE Sealing • EN 10204 3.1 Traceable Metallurgy'
     },
@@ -200,7 +203,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Data Centre Cooling',
       icon: '❄️',
       badge: 'Mission Critical',
-      image: '/assets/images/industries/biotechnology.jpg',
+      image: '/F.Assets/images/industries/biotechnology.jpg',
       usage: 'Direct-to-chip server liquid cooling headers, high-density AI immersion cooling loops, and high-flow manifold distribution lines.',
       specs: '100% Leak-Free TC Pipe Clamps • Low Pressure Drop • Non-Magnetic SS 304/316L'
     },
@@ -210,7 +213,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Water Treatment & WFI',
       icon: '💧',
       badge: 'Zero Dead-Leg',
-      image: '/assets/images/industries/water-treatment.jpg',
+      image: '/F.Assets/images/industries/water-treatment.jpg',
       usage: 'Multi-effect distillation stills, pure steam generation loops, reverse osmosis (RO) systems, and electro-deionization (EDI) skids.',
       specs: 'Zero Dead-Leg Full Drainability • Orbitally Welded SS 316L • ASTM A270 SF1/SF4'
     },
@@ -220,7 +223,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
       shortName: 'Cosmetics & Personal Care',
       icon: '🧴',
       badge: 'Viscous Fluid Transfer',
-      image: '/assets/images/industries/food-processing.jpg',
+      image: '/F.Assets/images/industries/food-beverage.jpg',
       usage: 'Viscous lotion & cream compounding tanks, perfume and alcohol blending lines, and sterile packaging delivery skids.',
       specs: 'High-Viscosity Flow Clearance • Smooth Ra ≤ 0.4 µm • Quick-Disassembly Tri-Clamps'
     }
@@ -327,6 +330,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
             >
               {/* Subtle Lotus Tubes Transparent Watermark */}
               <div
+<<<<<<< HEAD
                 className="absolute inset-0 pointer-events-none opacity-25 bg-center bg-no-repeat"
                 style={{
                   backgroundImage: 'url(/transparent.png)',
@@ -338,7 +342,11 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
               {/* Clean Product Stage (No Header/Footer Template) */}
               <div
                 className="absolute inset-6 flex items-center justify-center pointer-events-auto z-10"
+=======
+                className="absolute inset-x-[8%] top-[23%] bottom-[19%] flex items-center justify-center pointer-events-auto img-protect-wrap"
+>>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
                 onClick={() => setIsLightboxOpen(true)}
+                onContextMenu={(e) => e.preventDefault()}
                 title="Click to expand high-resolution photograph"
               >
                 <img
@@ -353,6 +361,13 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
                     userSelect: 'none'
                   }}
                   onError={() => handleImageError(`main-${activePhotoIndex}`)}
+                />
+                {/* Centered Transparent Lotus Tubes Watermark */}
+                <img
+                  src="/F.Assets/images/brand/transparent.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[42%] max-w-[200px] h-auto object-contain opacity-[0.18] z-[5]"
                 />
               </div>
 

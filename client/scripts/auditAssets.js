@@ -22,7 +22,7 @@ const clientDir = path.resolve(__dirname, '..');
 const publicDir = path.join(clientDir, 'public');
 const srcFiles = walk(path.join(clientDir, 'src'));
 
-const imgRegex = /["'](\/(?:assets|images|banner)[^"']*\.(?:png|jpe?g|svg|webp|gif))["']/g;
+const imgRegex = /["'](\/(?:F\.Assets|assets|images|banner)[^"']*\.(?:png|jpe?g|svg|webp|gif))["']/g;
 const missing = new Set();
 const found = new Set();
 const missingAlt = [];

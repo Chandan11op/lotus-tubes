@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 
 const STORAGE_KEY = 'lotus_news_posts';
 
@@ -14,7 +14,7 @@ export const CRMNewsSocialView = ({ isSuperAdmin = false }) => {
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
-  const [imageUrl, setImageUrl] = useState('/assets/images/products images/cover page/TPM-202.jpg');
+  const [imageUrl, setImageUrl] = useState('/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg');
   const [successMsg, setSuccessMsg] = useState('');
 
   // Load posts
@@ -49,7 +49,7 @@ export const CRMNewsSocialView = ({ isSuperAdmin = false }) => {
     setDate(new Date().toISOString().split('T')[0]);
     setSummary('');
     setContent('');
-    setImageUrl('/assets/images/products images/cover page/TPM-202.jpg');
+    setImageUrl('/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg');
     setShowModal(true);
   };
 
@@ -346,7 +346,7 @@ export const CRMNewsSocialView = ({ isSuperAdmin = false }) => {
                   type="text"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="/assets/images/products images/cover page/TPM-202.jpg"
+                  placeholder="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
                 />
               </div>

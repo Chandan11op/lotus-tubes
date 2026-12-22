@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import { CATEGORIES, PRODUCTS } from '../data/siteData';
 import { CATEGORIES_MANIFEST } from '../data/categoriesManifest';
 import { useLanguage } from '../context/LanguageContext';
@@ -100,8 +100,12 @@ export const CategoryView = ({ slug, onOpenEnquiry }) => {
     <div className="category-archive-view">
       {/* 1. Cinematic Category Hero with Dedicated Category Background Video */}
       <PageHero
+<<<<<<< HEAD
         video={heroVideoPath}
         image={activeCategory.image || categoryProducts[0]?.image || '/assets/images/products images/cover page/TPM-195.jpg'}
+=======
+        image={allCatProducts[0]?.image || cat.image || '/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg'}
+>>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         badge="Hygienic Process Engineering Category"
         title={activeCategory.name}
         subtitle="ASTM A270 & ASME BPE Certified Sanitary Components"
