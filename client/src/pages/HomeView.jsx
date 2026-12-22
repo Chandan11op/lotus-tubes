@@ -1,7 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { CONFIG } from '../data/siteData';
+import { CONFIG, INDUSTRIES } from '../data/siteData';
 import { apiService } from '../services/api';
+
+const HERO_BG_SLIDES = [
+  {
+    image: '/assets/images/hero/home-slide-1.jpg',
+    alt: 'Lotus Tubes SS 316L Electropolished Sanitary Tubes Cleanroom'
+  },
+  {
+    image: '/assets/images/hero/home-slide-2.jpg',
+    alt: 'Precision CNC-Machined SS 316L Sanitary Butterfly and Diaphragm Valves'
+  },
+  {
+    image: '/assets/images/hero/home-slide-3.jpg',
+    alt: 'Biotechnology and Pharmaceutical Sterile Process Piping Skid'
+  },
+  {
+    image: '/assets/images/hero/home-slide-4.jpg',
+    alt: 'Automated Dairy and Beverage Stainless Steel Processing Plant'
+  },
+  {
+    image: '/assets/images/hero/home-slide-5.jpg',
+    alt: 'Orbital TIG Welding and Mirror Electropolishing of Sanitary Fittings'
+  }
+];
 
 export const HomeView = ({ onOpenEnquiry, onNotify }) => {
   const { t, currentLang, localizePath } = useLanguage();
@@ -196,7 +219,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
     {
       name: 'Food Grade EPDM Gaskets',
       cat: 'Sanitary Gasket',
-      image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg',
+      image: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
       spec: 'FDA 21 CFR 177.2600 & USP Class VI',
       link: '/product/epdm-tri-clamp-gasket'
     },
@@ -212,7 +235,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       cat: 'Data Cooling',
       image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-375.jpg',
       spec: 'High Torque Server Cooling Fastener',
-      link: '/product/ss-concentric-reducer'
+      link: '/product/ss-tri-clamp-clamp'
     },
     {
       name: 'Sanitary Centrifugal Pumps',
@@ -308,307 +331,353 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
     }
   ];
 
+  // Hero 5-image slideshow (2-second interval) + scroll-linked transition
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroScrollY, setHeroScrollY] = useState(0);
+  const [activeFlagshipIdx, setActiveFlagshipIdx] = useState(2);
+
+  const flagshipAssemblies = [
+    {
+      slug: 'ss-3-piece-ball-valve-tc-end',
+      badge: 'SS 316L / 304',
+      catStd: 'VALVES • 3A / ISO 5211 PLATFORM',
+      name: 'SS 3-Piece Ball Valve (TC End)',
+      desc: 'Three-piece clamped sanitary ball valve with ISO mounting pad, PTFE cavity-filled seats.',
+      image: '/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg'
+    },
+    {
+      slug: 'ss-sanitary-butterfly-valve',
+      badge: 'SS 316L / 304',
+      catStd: 'VALVES • 3A / DIN / SMS',
+      name: 'SS Clamped & Pull-Handle Butterfly Valve',
+      desc: 'High-cycle sanitary butterfly valve with 4-position pull or trigger handles and FDA seat.',
+      image: '/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg'
+    },
+    {
+      slug: 'ss-316l-ep-pipe',
+      badge: 'SS 316L / 304',
+      catStd: 'TUBES • ASTM A270 / ASME BPE',
+      name: 'SS Electropolished (EP) Pipe',
+      desc: 'High-purity SS 304 & SS 316L sanitary electropolished tubing for pharmaceutical WFI loops.',
+      image: '/assets/images/products images/SS EP PIPE/TPM-10.jpg'
+    },
+    {
+      slug: 'ss-316l-diaphragm-valve',
+      badge: 'SS 316L / 304',
+      catStd: 'VALVES • 3A / SMS / BPE',
+      name: 'SS 316L Diaphragm Valve',
+      desc: 'Forged SS 316L diaphragm valve with zero retention angle for sterile aseptic lines.',
+      image: '/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg'
+    },
+    {
+      slug: 'ss-sight-glass-tc-end',
+      badge: 'SS 316L / 304',
+      catStd: 'CLAMPS • 3A / BOROSILICATE',
+      name: 'SS Sight Glass (TC End)',
+      desc: '360-degree inline tubular sight glasses with Tri-Clamp ends for visual process flow.',
+      image: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-322.jpg'
+    }
+  ];
+
+  useEffect(() => {
+    const slideTimer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % HERO_BG_SLIDES.length);
+    }, 2000);
+    return () => clearInterval(slideTimer);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setHeroScrollY(Math.min(window.scrollY || 0, 420));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const topThreeIndustries = INDUSTRIES.slice(0, 3);
+  const mumbaiMapsUrl =
+    'https://www.google.com/maps/search/?api=1&query=Shop+No+9+Jain+Bhavan+CHSL+Dr+Bhajekar+Ln+opp+to+11th+Lane+Charni+Road+East+Khetwadi+Girgaon+Mumbai+Maharashtra+400004';
+
   return (
     <div className="w-full bg-white text-slate-900 font-sans selection:bg-[#E93984] selection:text-white">
       {/* ========================================================
-          1. HERO SECTION
+          1. HERO SECTION (5-IMAGE 2s SLIDESHOW WITH 30% BLUR + 2-DIV STICKY/SCROLL SHOWCASE)
           ======================================================== */}
-      <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#061A5A] via-[#081D5B] to-[#0D225E] text-white py-12 lg:py-20 border-b border-white/10" id="hero">
-        {/* Subtle Matrix Texture */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20 bg-repeat bg-center"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-            backgroundSize: '24px 24px'
-          }}
-          aria-hidden="true"
-        />
+      <section className="relative w-full py-8 lg:py-12 border-b border-slate-200/70 bg-slate-100 overflow-x-clip" id="hero">
+        {/* 5-Image Background Slideshow (2s interval, 30% blur, fade + slide transitions) */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          {HERO_BG_SLIDES.map((slide, idx) => {
+            const isActive = idx === heroSlideIdx;
+            const isPrev = idx === (heroSlideIdx - 1 + HERO_BG_SLIDES.length) % HERO_BG_SLIDES.length;
+            return (
+              <div
+                key={slide.image}
+                className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
+                  isActive
+                    ? 'opacity-100 translate-x-0 scale-105'
+                    : isPrev
+                    ? 'opacity-0 -translate-x-8 scale-105'
+                    : 'opacity-0 translate-x-8 scale-105'
+                }`}
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  className="w-full h-full object-cover object-center"
+                  style={{ filter: 'blur(6px)' }}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+            );
+          })}
+          {/* Soft Frosted Light-Blue Backdrop Overlay so both white cards pop cleanly */}
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-100/75 via-blue-50/70 to-slate-200/75 backdrop-blur-[2px]" />
+        </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Hero Content */}
-            <div className="lg:col-span-6 flex flex-col gap-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-slate-200 w-fit mx-auto lg:mx-0">
-                <span className="w-2 h-2 rounded-full bg-[#E93984]" />
-                <span>{t('hero_badge', 'Mumbai Central Sourcing Hub • Global Export (12 Countries)')}</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* 1st Div (Left): Sticky + Scroll-Animated Lotus Tubes Building Card */}
+            <div
+              className="lg:col-span-5 lg:sticky lg:top-24 bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden p-3 sm:p-4 flex flex-col gap-3 transition-transform duration-300 ease-out will-change-transform"
+              style={{
+                transform: `translate3d(0, ${Math.min(heroScrollY * 0.04, 16)}px, 0) scale(${1 - Math.min(heroScrollY * 0.00012, 0.02)})`
+              }}
+            >
+              {/* Top-Left Borderless Logo (Minimal Whitespace) */}
+              <div className="flex items-center justify-between px-1">
+                <img
+                  src="/banner-image-opt.png"
+                  alt="Lotus Tubes"
+                  className="h-9 sm:h-10 w-auto object-contain"
+                />
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#E93984]">
+                  Mumbai, India
+                </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-[1.12]">
-                {t('hero_h1_line1', 'STAINLESS STEEL')}<br />
-                {t('hero_h1_line2', 'SANITARY VALVES')}<br />
-                {t('hero_h1_line3', 'SOLUTIONS')}
-              </h1>
+              {/* Realistic Indian Commercial Building Photo with Lotus Tubes Branding */}
+              <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 shadow-inner">
+                <img
+                  src="/assets/images/company/lotus-mumbai-building.jpg"
+                  alt="Lotus Tubes Headquarters — Jain Bhavan CHSL, Dr Bhajekar Ln, Girgaon, Mumbai 400004"
+                  className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
+                  loading="eager"
+                />
+              </div>
 
-              <p className="text-sm sm:text-base text-slate-200/90 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
-                {t('hero_lead', 'Lotus Tubes is a trusted supplier of premium-quality Stainless Steel Sanitary Pipes, Pipe Fittings, and Valves in SS 304 and SS 316L. Supporting sterile pharmaceutical, dairy, food & beverage, and high-purity process lines.')}
-              </p>
-
-              {/* Dual Hero Buttons */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                <a
-                  href="#our-products"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-sm font-bold tracking-wide shadow-lg hover:shadow-pink-500/25 transition-all cursor-pointer"
-                >
-                  <span>{t('btn_explore_our_products', 'Explore our products')}</span>
-                  <span className="text-xs">↗</span>
-                </a>
-
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#05143F]/90 hover:bg-[#071A52] border border-white/30 hover:border-white text-white text-sm font-bold tracking-wide transition-all cursor-pointer"
-                >
-                  <span>{t('btn_contact_sales_team', 'Contact Sales Team')}</span>
-                  <span className="text-xs">↗</span>
-                </a>
+              {/* Bottom Bar: Larger Logo + Clickable Girgaon, Mumbai Location Redirect */}
+              <div className="pt-1 px-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <img
+                  src="/banner-image-opt.png"
+                  alt="Lotus Tubes Official Logo"
+                  className="h-11 sm:h-12 w-auto object-contain shrink-0"
+                />
+                <div className="text-left sm:text-right">
+                  <div className="text-xs sm:text-sm font-extrabold text-[#0C225E]">
+                    Global Manufacturing &amp; Export Hub
+                  </div>
+                  <a
+                    href={mumbaiMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-start sm:justify-end gap-1 text-[10px] font-semibold text-[#E93984] hover:underline mt-0.5 leading-snug"
+                    title="Open Girgaon, Mumbai Office on Google Maps"
+                  >
+                    <span>📍 Shop No. 9, Jain Bhavan CHSL, Dr Bhajekar Ln, Girgaon, Mumbai 400004 ↗</span>
+                  </a>
+                </div>
               </div>
             </div>
 
-            {/* Right Hero Visual — Real Studio Photograph */}
-            <div className="lg:col-span-6 flex items-center justify-center relative">
-              <div className="relative w-full max-w-[540px] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-white/5 backdrop-blur-sm group">
-                <img
-                  src="/assets/images/products images/cover page/TPM-202.jpg"
-                  alt="Lotus Tubes Stainless Steel Sanitary Pipes, Valves, and Fittings Studio Showcase"
-                  className="w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500"
-                  width="540"
-                  height="450"
-                  loading="eager"
-                />
-                <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/15 pointer-events-none" />
-              </div>
+            {/* 2nd Div (Right): 3 Stacked Top Industries Cards (Scrolls smoothly alongside sticky 1st Div) */}
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              {topThreeIndustries.map((ind, idx) => (
+                <a
+                  key={ind.id}
+                  href={localizePath(`/industry/${ind.slug}`, currentLang)}
+                  className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl border border-slate-200/80 hover:border-[#E93984]/50 p-3 sm:p-4 transition-all duration-300 flex flex-col gap-3.5"
+                >
+                  <div className="w-full aspect-[16/8.5] rounded-2xl overflow-hidden bg-slate-100 relative">
+                    <img
+                      src={ind.image}
+                      alt={ind.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                    />
+                  </div>
+
+                  <div className="px-2 pb-1">
+                    <span className="inline-block px-3 py-1 rounded-full bg-pink-50 text-[#E93984] text-[10px] font-mono font-bold uppercase tracking-wider mb-2">
+                      0{idx + 1} • {ind.name}
+                    </span>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#0C225E] group-hover:text-[#E93984] transition-colors leading-snug">
+                      {ind.name} Sanitary Solutions
+                    </h2>
+                    <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+                      {ind.summary}
+                    </p>
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* ========================================================
-          2. STANDALONE CONTINUOUS RIGHT-TO-LEFT MARQUEE TICKER
-             (COMPLETELY DISCONNECTED & SEPARATE FROM HERO SECTION,
-              DISPLAYED IN THE SAME FORMAT AS "OUR PRODUCTS" CARDS)
+          2. INTERACTIVE 3D HARDWARE STAGE — FLAGSHIP SANITARY ASSEMBLIES
           ======================================================== */}
       <section
-        className="w-full my-8 sm:my-12 py-8 bg-slate-100/95 border-y border-slate-200/90 relative z-20 shadow-inner"
-        aria-label="Best Selling Products Continuous Live Ticker"
+        className="relative w-full py-16 lg:py-24 bg-[#071A52] text-white overflow-hidden border-y border-white/10"
+        id="flagship-assemblies"
+        aria-label="Flagship Sanitary Assemblies Interactive 3D Hardware Stage"
       >
-        {/* Scoped CSS Keyframe Animation Guaranteeing Smooth Right-to-Left Loop */}
-        <style>{`
-          @keyframes lotusMarqueeRTL {
-            0% {
-              transform: translate3d(0%, 0, 0);
-            }
-            100% {
-              transform: translate3d(-50%, 0, 0);
-            }
-          }
-          .lotus-ticker-track {
-            display: flex !important;
-            width: max-content !important;
-            animation: lotusMarqueeRTL 38s linear infinite !important;
-            will-change: transform;
-          }
-          .lotus-ticker-track:hover {
-            animation-play-state: paused !important;
-          }
-          .lotus-ticker-group {
-            display: flex !important;
-            align-items: stretch !important;
-            gap: 20px !important;
-            padding-right: 20px !important;
-            flex-shrink: 0 !important;
-          }
-        `}</style>
+        {/* Atmospheric Industrial Backdrop */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-25 bg-cover bg-center"
+          style={{ backgroundImage: 'url(/assets/images/hero/home-slide-2.jpg)' }}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061A5A]/90 via-[#081D5B]/85 to-[#05143F]/95 pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-2.5 w-2.5 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E93984] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E93984]"></span>
-              </span>
-              <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0C225E]">
-                {t('ticker_title', 'BEST SELLING SANITARY PRODUCTS')}
-              </span>
-              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#E93984]/10 text-[#E93984]">
-                {t('ticker_badge', 'CONTINUOUS LIVE INVENTORY')}
-              </span>
-            </div>
-
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <span>Moving continuously right to left &bull; Hover to pause</span>
-              <span className="text-slate-300">|</span>
-              <a href={localizePath('/products', currentLang)} className="text-[#E93984] hover:underline font-bold">
-                {t('ticker_view_all', 'View All Products')} &rarr;
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Continuous Right-to-Left Moving Track with Edge Fade Masks */}
-        <div className="relative w-full overflow-hidden select-none">
-          {/* Left Gradient Edge Mask */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-slate-100 to-transparent z-10" />
-
-          {/* Dual Cloned Group Track Moving Continuously Right to Left */}
-          <div className="lotus-ticker-track flex items-stretch py-2">
-            {/* Group 1 */}
-            <div className="lotus-ticker-group">
-              {bestSellers.map((item, idx) => (
-                <div
-                  key={`g1-${idx}`}
-                  onClick={(e) => {
-                    if (e.target.closest('a[href^="https://wa.me"]')) return;
-                    const dest = localizePath(item.link, currentLang);
-                    if (window.history && window.history.pushState) {
-                      window.history.pushState({}, '', dest);
-                      window.dispatchEvent(new PopStateEvent('popstate'));
-                    } else {
-                      window.location.href = dest;
-                    }
-                  }}
-                  className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#E93984]/50 transition-all duration-300 flex flex-col justify-between overflow-hidden w-[280px] shrink-0 cursor-pointer"
-                >
-                  {/* Photo Presentation Container — Same Format as Our Products */}
-                  <div className="w-full aspect-[4/3] bg-slate-50/80 p-4 flex items-center justify-center relative overflow-hidden border-b border-slate-100 group-hover:bg-pink-50/20 transition-colors">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                      width="280"
-                      height="210"
-                    />
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0C225E] text-white text-[10px] font-bold tracking-wide shadow-sm">
-                        {item.cat || 'SS 316L'}
-                      </span>
-                    </div>
-                    <div className="absolute top-3 right-3 flex flex-wrap gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-pink-100 text-[#E93984] text-[10px] font-bold tracking-wide shadow-sm">
-                        ★ Best Seller
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="p-4 flex-1 flex flex-col justify-between text-left">
-                    <div>
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
-                        {item.cat} • Ready Stock
-                      </div>
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#E93984] transition-colors leading-snug line-clamp-1">
-                        {item.name}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-slate-500 leading-relaxed line-clamp-2">
-                        {item.spec}
-                      </p>
-                    </div>
-
-                    {/* Action Link */}
-                    <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
-                      <a
-                        href={localizePath(item.link, currentLang)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-[11px] font-bold tracking-wide shadow-sm hover:shadow-md transition-all cursor-pointer"
-                      >
-                        <span>{t('btn_view_specs', 'View Specifications')}</span>
-                        <span className="text-[10px]">↗</span>
-                      </a>
-
-                      <a
-                        href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello Lotus Tubes, I need pricing for ${item.name}.`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
-                        title="Instant WhatsApp RFQ"
-                      >
-                        <span>💬 WhatsApp</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Group 2 (Identical Clone for 100% Seamless Infinite Loop) */}
-            <div className="lotus-ticker-group" aria-hidden="true">
-              {bestSellers.map((item, idx) => (
-                <div
-                  key={`g2-${idx}`}
-                  onClick={(e) => {
-                    if (e.target.closest('a[href^="https://wa.me"]')) return;
-                    const dest = localizePath(item.link, currentLang);
-                    if (window.history && window.history.pushState) {
-                      window.history.pushState({}, '', dest);
-                      window.dispatchEvent(new PopStateEvent('popstate'));
-                    } else {
-                      window.location.href = dest;
-                    }
-                  }}
-                  className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#E93984]/50 transition-all duration-300 flex flex-col justify-between overflow-hidden w-[280px] shrink-0 cursor-pointer"
-                >
-                  {/* Photo Presentation Container — Same Format as Our Products */}
-                  <div className="w-full aspect-[4/3] bg-slate-50/80 p-4 flex items-center justify-center relative overflow-hidden border-b border-slate-100 group-hover:bg-pink-50/20 transition-colors">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                      width="280"
-                      height="210"
-                    />
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0C225E] text-white text-[10px] font-bold tracking-wide shadow-sm">
-                        {item.cat || 'SS 316L'}
-                      </span>
-                    </div>
-                    <div className="absolute top-3 right-3 flex flex-wrap gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-pink-100 text-[#E93984] text-[10px] font-bold tracking-wide shadow-sm">
-                        ★ Best Seller
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="p-4 flex-1 flex flex-col justify-between text-left">
-                    <div>
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
-                        {item.cat} • Ready Stock
-                      </div>
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#E93984] transition-colors leading-snug line-clamp-1">
-                        {item.name}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-slate-500 leading-relaxed line-clamp-2">
-                        {item.spec}
-                      </p>
-                    </div>
-
-                    {/* Action Link */}
-                    <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
-                      <a
-                        href={localizePath(item.link, currentLang)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-[11px] font-bold tracking-wide shadow-sm hover:shadow-md transition-all cursor-pointer"
-                      >
-                        <span>{t('btn_view_specs', 'View Specifications')}</span>
-                        <span className="text-[10px]">↗</span>
-                      </a>
-
-                      <a
-                        href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello Lotus Tubes, I need pricing for ${item.name}.`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
-                        title="Instant WhatsApp RFQ"
-                      >
-                        <span>💬 WhatsApp</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Header */}
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#FC63A7] block mb-2">
+              INTERACTIVE 3D HARDWARE STAGE
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+              Flagship Sanitary Assemblies
+            </h2>
+            <p className="mt-2.5 text-xs sm:text-sm text-slate-300">
+              Scroll or click through all 5 flagship assemblies from first to last before continuing down the page.
+            </p>
           </div>
 
-          {/* Right Gradient Edge Mask */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-slate-100 to-transparent z-10" />
+          {/* 3D Perspective Fanned Stage */}
+          <div className="relative h-[430px] sm:h-[460px] flex items-center justify-center [perspective:1400px] select-none">
+            {flagshipAssemblies.map((item, idx) => {
+              const offset = idx - activeFlagshipIdx;
+              const absOffset = Math.abs(offset);
+              const isCenter = offset === 0;
+              const translateX = offset * 210;
+              const translateZ = -absOffset * 110;
+              const rotateY = offset * -14;
+              const scale = isCenter ? 1.04 : Math.max(0.76, 1 - absOffset * 0.1);
+              const opacity = absOffset > 2 ? 0 : isCenter ? 1 : Math.max(0.55, 1 - absOffset * 0.2);
+
+              return (
+                <div
+                  key={item.slug}
+                  onClick={() => {
+                    if (!isCenter) {
+                      setActiveFlagshipIdx(idx);
+                    } else {
+                      const dest = localizePath(`/product/${item.slug}`, currentLang);
+                      if (window.history && window.history.pushState) {
+                        window.history.pushState({}, '', dest);
+                        window.dispatchEvent(new PopStateEvent('popstate'));
+                      } else {
+                        window.location.href = dest;
+                      }
+                    }
+                  }}
+                  style={{
+                    transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                    zIndex: 30 - absOffset * 5,
+                    opacity
+                  }}
+                  className={`absolute w-[270px] sm:w-[310px] rounded-3xl bg-white text-slate-900 p-4 sm:p-5 transition-all duration-500 ease-out cursor-pointer flex flex-col justify-between ${
+                    isCenter
+                      ? 'border-2 border-[#FC63A7] shadow-[0_0_45px_rgba(233,57,132,0.45)]'
+                      : 'border border-slate-200/80 shadow-2xl hover:opacity-95'
+                  }`}
+                >
+                  <div>
+                    <div className="mb-3">
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#081D5B] text-white text-[10px] font-bold tracking-wider">
+                        {item.badge}
+                      </span>
+                    </div>
+
+                    <div className="w-full aspect-[4/3] rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center justify-center overflow-hidden mb-3.5">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="max-h-full max-w-full object-contain"
+                        loading="lazy"
+                      />
+                    </div>
+
+                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#E93984] mb-1">
+                      {item.catStd}
+                    </div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0C225E] leading-snug line-clamp-2">
+                      {item.name}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-slate-500 leading-relaxed line-clamp-2">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <a
+                      href={localizePath(`/product/${item.slug}`, currentLang)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs font-bold text-[#0C225E] hover:text-[#E93984] transition-colors inline-flex items-center gap-1"
+                    >
+                      <span>3D Inspect &amp; Specs</span>
+                      <span>→</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenEnquiry && onOpenEnquiry(item.slug, item.name);
+                      }}
+                      className="px-3 py-1 rounded-full bg-pink-50 hover:bg-[#E93984] text-[#E93984] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                    >
+                      💬 RFQ
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Stage Navigation Dots & Prev/Next Controls */}
+          <div className="mt-6 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setActiveFlagshipIdx((prev) => (prev - 1 + flagshipAssemblies.length) % flagshipAssemblies.length)}
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#E93984] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Previous flagship assembly"
+            >
+              ‹
+            </button>
+            <div className="flex items-center gap-2">
+              {flagshipAssemblies.map((item, idx) => (
+                <button
+                  key={item.slug}
+                  type="button"
+                  onClick={() => setActiveFlagshipIdx(idx)}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    idx === activeFlagshipIdx ? 'w-7 bg-[#FC63A7]' : 'w-2 bg-white/35 hover:bg-white/60'
+                  }`}
+                  aria-label={`Select ${item.name}`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveFlagshipIdx((prev) => (prev + 1) % flagshipAssemblies.length)}
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#E93984] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Next flagship assembly"
+            >
+              ›
+            </button>
+          </div>
         </div>
       </section>
 
@@ -629,7 +698,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
             </p>
           </div>
 
-          {/* 9 Clean Product Cards Grid with Real Photographs */}
+          {/* 9 3D Flip Product Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {realProducts.map((prod, idx) => (
               <div
@@ -644,58 +713,77 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
                     window.location.href = dest;
                   }
                 }}
-                className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#E93984]/50 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
+                className="group cursor-pointer h-[360px] sm:h-[380px] [perspective:1200px]"
               >
-                {/* Photo Presentation Container — Uncropped & Clean */}
-                <div className="w-full aspect-[4/3] bg-slate-50/80 p-4 flex items-center justify-center relative overflow-hidden border-b border-slate-100 group-hover:bg-pink-50/20 transition-colors">
-                  <img
-                    src={prod.image}
-                    alt={prod.name}
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                    width="320"
-                    height="240"
-                  />
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#0C225E] text-white text-[10px] font-bold tracking-wide shadow-sm">
-                      {prod.grade}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
-                      {prod.category} • {prod.standard}
+                <div className="relative w-full h-full transition-transform duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+                  {/* FRONT FACE: Clean Product Image & Name */}
+                  <div className="absolute inset-0 [backface-visibility:hidden] bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between">
+                    <div className="flex-1 w-full bg-slate-50/80 p-5 flex items-center justify-center relative overflow-hidden">
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="max-h-56 max-w-full object-contain"
+                        loading="lazy"
+                        width="320"
+                        height="240"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#0C225E] text-white text-[10px] font-bold tracking-wide shadow-sm">
+                        Verified Stock
+                      </span>
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#E93984] transition-colors leading-snug">
-                      {prod.name}
-                    </h3>
-                    <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                      {prod.spec}
-                    </p>
+
+                    <div className="px-5 py-4 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-1">
+                        {prod.name}
+                      </h3>
+                      <span className="text-xs font-bold text-[#E93984] shrink-0">Hover to Flip ↻</span>
+                    </div>
                   </div>
 
-                  {/* Action Link */}
-                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                    <a
-                      href={localizePath(prod.link, currentLang)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs font-bold tracking-wide shadow-sm hover:shadow-md transition-all cursor-pointer"
-                    >
-                      <span>{t('btn_view_specs', 'View Specifications')}</span>
-                      <span className="text-[10px]">↗</span>
-                    </a>
+                  {/* BACK FACE: Grades, Standards, Specs & View Specifications Button */}
+                  <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl bg-gradient-to-br from-[#061A5A] via-[#0C225E] to-[#162C6E] text-white p-6 shadow-2xl border border-white/15 flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#E93984] text-white text-[10px] font-bold uppercase tracking-wider">
+                          {prod.grade}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-sky-200 text-[10px] font-mono font-semibold">
+                          {prod.standard}
+                        </span>
+                      </div>
 
-                    <a
-                      href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello Lotus Tubes, I need pricing for ${prod.name} (${prod.grade}).`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
-                      title="Instant WhatsApp RFQ"
-                    >
-                      <span>💬 WhatsApp</span>
-                    </a>
+                      <h3 className="text-lg font-extrabold text-white leading-snug">
+                        {prod.name}
+                      </h3>
+
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-sky-300">
+                        {prod.category}
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        {prod.spec}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/15 flex items-center justify-between gap-2">
+                      <a
+                        href={localizePath(prod.link, currentLang)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] hover:from-[#D81B60] hover:to-[#E93984] text-white text-xs font-bold tracking-wide shadow-lg transition-all cursor-pointer"
+                      >
+                        <span>{t('btn_view_specs', 'View Specifications')}</span>
+                        <span className="text-[10px]">↗</span>
+                      </a>
+
+                      <a
+                        href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello Lotus Tubes, I need pricing for ${prod.name} (${prod.grade}).`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200 transition-colors"
+                        title="Instant WhatsApp RFQ"
+                      >
+                        <span>💬 WhatsApp</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -767,15 +855,15 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
               </div>
             </div>
 
-            {/* Right Visual — Studio Cover Image */}
+            {/* Right Visual — New Generated Lotus Tubes Facility & PMI Lab Image */}
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-slate-100 max-w-[460px]">
                 <img
-                  src="/assets/images/products images/cover page/TPM-200.jpg"
-                  alt="Lotus Tubes High Purity Sanitary Valves & Pipes Warehousing"
+                  src="/assets/images/company/lotus-about-facility.jpg"
+                  alt="Lotus Tubes Mumbai Sanitary Stainless Steel Warehouse & PMI Quality Lab"
                   className="w-full h-auto object-cover rounded-2xl"
                   width="460"
-                  height="400"
+                  height="345"
                   loading="lazy"
                 />
                 <div className="p-4 bg-[#081D5B] text-white">
@@ -784,6 +872,67 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          4B. INDUSTRIES WE SERVE SECTION (ALL 8 INDUSTRIES WITH VERIFIED IMAGES)
+          ======================================================== */}
+      <section className="w-full py-14 lg:py-20 bg-slate-50/70 border-b border-slate-200/60" id="industries-we-serve">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+            <div>
+              <div className="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#E93984] text-xs font-bold uppercase tracking-wider mb-2">
+                {t('sec_industries_eyebrow', 'Industries We Serve')}
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0C225E] tracking-tight">
+                {t('sec_industries_title', 'Trusted Across 8 Core Process Industries')}
+              </h2>
+            </div>
+            <a
+              href={localizePath('/industries', currentLang)}
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0C225E] hover:bg-[#142A68] text-white text-xs font-bold transition-colors shadow-sm w-fit"
+            >
+              <span>{t('btn_view_all_industries', 'Explore All Industries')}</span>
+              <span>→</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {INDUSTRIES.map((ind) => (
+              <a
+                key={ind.id}
+                href={localizePath(`/industry/${ind.slug}`, currentLang)}
+                className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#E93984]/50 transition-all duration-300 flex flex-col"
+              >
+                <div className="w-full aspect-[16/10] overflow-hidden relative bg-slate-100">
+                  <img
+                    src={ind.image}
+                    alt={ind.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <span className="absolute top-2.5 left-2.5 w-8 h-8 rounded-xl bg-white/90 backdrop-blur-sm flex items-center justify-center text-base shadow-sm">
+                    {ind.icon}
+                  </span>
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#0C225E] group-hover:text-[#E93984] transition-colors leading-snug">
+                      {ind.name}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-slate-500 leading-relaxed line-clamp-2">
+                      {ind.summary}
+                    </p>
+                  </div>
+                  <div className="pt-3 mt-3 border-t border-slate-100 text-[11px] font-bold text-[#E93984] flex items-center justify-between">
+                    <span>View Industry Specs</span>
+                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  </div>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -914,27 +1063,26 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       </section>
 
       {/* ========================================================
-          6. CONTACT US SECTION (CONTACT / RFQ FORM)
-             (Team details are exclusively on the Contact Us page)
+          6. CONTACT US / SUBMIT ENQUIRY RFQ SECTION (COMPACT SIZING)
           ======================================================== */}
-      <section className="w-full py-16 lg:py-24 bg-white" id="contact">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#E93984] text-xs font-bold uppercase tracking-wider mb-2">
+      <section className="w-full py-10 lg:py-14 bg-white" id="contact">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <div className="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#E93984] text-[11px] font-bold uppercase tracking-wider mb-1.5">
               Instant Quotation &amp; Technical Support
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0C225E] tracking-tight">
-              {t('contact_form_title', 'Contact Us & Request Quotation')}
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0C225E] tracking-tight">
+              {t('contact_form_title', 'Submit Enquiry / Request Quotation (RFQ)')}
             </h2>
-            <p className="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="mt-1.5 text-slate-600 text-xs sm:text-sm leading-relaxed">
               Submit your required sizes, material grades (SS 304 / SS 316L), and bill of quantities for rapid price turnaround.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
             {/* Left: Office Coordinates & Direct Channels */}
-            <div className="lg:col-span-5 flex flex-col gap-4">
-              <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex flex-col gap-4">
+            <div className="lg:col-span-5 flex flex-col gap-3">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex flex-col gap-3">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#E93984] font-mono">
                     Mumbai Central Dispatch Hub
@@ -994,12 +1142,12 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
               </div>
             </div>
 
-            {/* Right: Interactive Contact & Query Auto-Reply Form (Matched to Contact Us) */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-[#0C225E] mb-1">
+            {/* Right: Interactive Compact Enquiry / RFQ Form */}
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <h3 className="text-base font-bold text-[#0C225E] mb-0.5">
                 Send Us a Message
               </h3>
-              <p className="text-xs text-slate-500 mb-6">
+              <p className="text-[11px] text-slate-500 mb-4">
                 Fill in your query below. You will immediately receive confirmation via Email &amp; WhatsApp while our team reviews your requirements.
               </p>
 
@@ -1138,7 +1286,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
                     </label>
                     <textarea
                       id="home-contact-message"
-                      rows="4"
+                      rows="3"
                       value={formData.message}
                       onChange={handleFormChange}
                       placeholder="Specify product names, sizes (e.g. 1.5 inch TC bends), grades (SS 304 / SS 316L), quantities, and delivery destination..."

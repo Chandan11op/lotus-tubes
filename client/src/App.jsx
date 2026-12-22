@@ -414,7 +414,7 @@ export const App = () => {
             </main>
 
             {/* Dual Split Pre-Footer Action Banner */}
-            {route !== 'home' && <PreFooterBanner onOpenEnquiry={handleOpenEnquiry} />}
+            <PreFooterBanner onOpenEnquiry={handleOpenEnquiry} />
 
             {/* Global Public Footer */}
             <Footer onOpenTypography={() => setIsTypographyOpen(true)} />

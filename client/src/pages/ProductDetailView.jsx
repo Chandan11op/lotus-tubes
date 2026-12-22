@@ -261,7 +261,19 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
   const catalogueInfo = getProductCatalogueInfo(prod.slug || prod.id, API_BASE_URL);
 
   return (
-    <div className="product-detail-view-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="product-detail-view-container relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      {/* Page-Wide Subtle Lotus Tubes Transparent Watermark (Behind All Specification Content) */}
+      <div
+        className="fixed inset-0 pointer-events-none select-none z-0 opacity-[0.06]"
+        style={{
+          backgroundImage: 'url(/transparent.png)',
+          backgroundPosition: 'center center',
+          backgroundRepeat: 'no-repeat',
+          backgroundSize: 'min(68vw, 680px) auto'
+        }}
+        aria-hidden="true"
+      />
+      <div className="relative z-10">
       {/* Upper Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         
@@ -291,7 +303,10 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
                     <img
                       src={resolveImage(imgSrc, `thumb-${idx}`)}
                       alt={`${prod.name} thumbnail ${idx + 1}`}
-                      className="w-full h-full object-contain"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="w-full h-full object-contain select-none"
+                      style={{ WebkitUserDrag: 'none', userSelect: 'none' }}
                       onError={() => handleImageError(`thumb-${idx}`)}
                     />
                   </button>
@@ -308,26 +323,34 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
               onMouseEnter={handleStageMouseEnter}
               onMouseLeave={handleStageMouseLeave}
               onMouseMove={handleStageMouseMove}
-              className="relative w-full aspect-[4/3] border border-slate-200/90 rounded-3xl overflow-hidden shadow-lg group bg-cover bg-center cursor-crosshair select-none"
-              style={{
-                backgroundImage: 'url(/product-image-cover.png)',
-                backgroundSize: '100% 100%',
-                backgroundPosition: 'center',
-                backgroundRepeat: 'no-repeat'
-              }}
+              className="relative w-full aspect-[4/3] bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-lg group cursor-crosshair select-none"
             >
-              {/* Strictly Safe Product Stage: Perfectly Confined Between Header Logo and Footer Details */}
+              {/* Subtle Lotus Tubes Transparent Watermark */}
               <div
-                className="absolute inset-x-[8%] top-[23%] bottom-[19%] flex items-center justify-center pointer-events-auto"
+                className="absolute inset-0 pointer-events-none opacity-25 bg-center bg-no-repeat"
+                style={{
+                  backgroundImage: 'url(/transparent.png)',
+                  backgroundSize: '58% auto'
+                }}
+                aria-hidden="true"
+              />
+
+              {/* Clean Product Stage (No Header/Footer Template) */}
+              <div
+                className="absolute inset-6 flex items-center justify-center pointer-events-auto z-10"
                 onClick={() => setIsLightboxOpen(true)}
                 title="Click to expand high-resolution photograph"
               >
                 <img
                   src={transparentImageSrc || currentImageSrc}
                   alt={prod.name}
-                  className="w-full h-full max-h-full max-w-full object-contain transition-transform duration-200 drop-shadow-2xl"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="w-full h-full max-h-full max-w-full object-contain transition-transform duration-200 drop-shadow-xl select-none"
                   style={{
-                    mixBlendMode: 'multiply'
+                    mixBlendMode: 'multiply',
+                    WebkitUserDrag: 'none',
+                    userSelect: 'none'
                   }}
                   onError={() => handleImageError(`main-${activePhotoIndex}`)}
                 />
@@ -913,24 +936,30 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
             </>
           )}
 
-          {/* Lightbox Image Stage with Lotus Tubes Cover Background */}
+          {/* Lightbox Image Stage with Clean White Backdrop & Subtle Lotus Tubes Watermark */}
           <div
-            className="relative max-w-4xl aspect-[4/3] w-full max-h-[85vh] flex items-center justify-center rounded-3xl shadow-2xl border border-white/20 bg-cover bg-center overflow-hidden"
-            style={{
-              backgroundImage: 'url(/product-image-cover.png)',
-              backgroundSize: '100% 100%',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat'
-            }}
+            className="relative max-w-4xl aspect-[4/3] w-full max-h-[85vh] flex items-center justify-center rounded-3xl shadow-2xl border border-white/20 bg-white overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="absolute inset-x-[8%] top-[23%] bottom-[19%] flex items-center justify-center">
+            <div
+              className="absolute inset-0 pointer-events-none opacity-25 bg-center bg-no-repeat"
+              style={{
+                backgroundImage: 'url(/transparent.png)',
+                backgroundSize: '55% auto'
+              }}
+              aria-hidden="true"
+            />
+            <div className="absolute inset-8 flex items-center justify-center z-10">
               <img
                 src={transparentImageSrc || currentImageSrc}
                 alt={`${prod.name} high resolution static photograph`}
-                className="w-full h-full max-h-full max-w-full object-contain drop-shadow-2xl"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                className="w-full h-full max-h-full max-w-full object-contain drop-shadow-xl select-none"
                 style={{
-                  mixBlendMode: 'multiply'
+                  mixBlendMode: 'multiply',
+                  WebkitUserDrag: 'none',
+                  userSelect: 'none'
                 }}
               />
             </div>
@@ -940,6 +969,7 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

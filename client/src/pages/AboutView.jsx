@@ -11,6 +11,7 @@ export const AboutView = ({ onOpenEnquiry }) => {
     <div className="about-page-view">
       {/* 1. Cinematic Architectural Hero */}
       <PageHero
+        video="/assets/videos/heroes/page-about.mp4"
         image="/assets/images/hero/hero-about-commercial-factory.jpg"
         badge="Lotus Impex Division • Mumbai Central Stockhub"
         title="Engineered for Sterile Purity. Built for Industrial Trust."

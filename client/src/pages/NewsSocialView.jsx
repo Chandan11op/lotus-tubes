@@ -88,6 +88,7 @@ export const NewsSocialView = ({ onOpenEnquiry }) => {
     <div className="news-social-page bg-white text-slate-900 min-h-screen">
       {/* 1. Hero Header */}
       <PageHero
+        video="/assets/videos/heroes/page-news.mp4"
         image="/assets/images/products images/cover page/TPM-202.jpg"
         badge="Corporate Communications & Community Updates"
         title={t('news_social_title', 'News and Social Activities')}

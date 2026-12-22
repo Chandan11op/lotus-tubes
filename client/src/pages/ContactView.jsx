@@ -166,6 +166,7 @@ export const ContactView = ({ onNotify }) => {
   return (
     <div>
       <PageHero
+        video="/assets/videos/heroes/page-contact.mp4"
         image="/assets/images/hero/hero-contact-calling-team-office.jpg"
         badge="Mumbai Sales & Sourcing Desk"
         title="Connect with Lotus Tubes Specialists"

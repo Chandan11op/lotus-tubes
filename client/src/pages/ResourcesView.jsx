@@ -36,6 +36,7 @@ export const ResourcesView = ({ onNotify }) => {
   return (
     <>
       <PageHero
+        video="/assets/videos/heroes/page-resources.mp4"
         image="/assets/images/hero/hero-resources-factory-raw-materials.jpg"
         badge="Engineering Datasheets & Technical Library"
         title="Engineering Resources & Downloads"

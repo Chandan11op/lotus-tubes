@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES_MANIFEST } from '../../data/categoriesManifest';
-import { PRODUCTS } from '../../data/siteData';
+import { PRODUCTS, INDUSTRIES } from '../../data/siteData';
 
 export const Navbar = ({ onToggleMobile }) => {
   const { t, currentLang, localizePath } = useLanguage();
@@ -14,9 +14,17 @@ export const Navbar = ({ onToggleMobile }) => {
   const [hoveredCategoryId, setHoveredCategoryId] = useState(null);
   const productsTimeoutRef = useRef(null);
 
+  // Industries Mega Dropdown State
+  const [isIndustriesOpen, setIsIndustriesOpen] = useState(false);
+  const [hoveredIndustryId, setHoveredIndustryId] = useState(INDUSTRIES[0]?.id || 'pharmaceutical');
+  const industriesTimeoutRef = useRef(null);
+
   // Direct Inline Search Bar State
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [filterGrade, setFilterGrade] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
   const searchContainerRef = useRef(null);
 
   useEffect(() => {
@@ -27,11 +35,12 @@ export const Navbar = ({ onToggleMobile }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close search dropdown on click outside
+  // Close search/filter dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
         setIsSearchFocused(false);
+        setIsFilterOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -41,33 +50,46 @@ export const Navbar = ({ onToggleMobile }) => {
   // Filter products for inline live search
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
+    if (!q && filterGrade === 'all' && filterCategory === 'all') return [];
     return PRODUCTS.filter((p) => {
       const name = (p.name || '').toLowerCase();
       const cat = (p.category || '').toLowerCase();
       const std = (p.standard || '').toLowerCase();
       const mat = (p.material || '').toLowerCase();
       const desc = (p.shortDescription || '').toLowerCase();
-      return name.includes(q) || cat.includes(q) || std.includes(q) || mat.includes(q) || desc.includes(q);
-    }).slice(0, 5);
-  }, [searchQuery]);
+      const matchesQ = !q || name.includes(q) || cat.includes(q) || std.includes(q) || mat.includes(q) || desc.includes(q);
+      const matchesGrade = filterGrade === 'all' || mat.includes(filterGrade.toLowerCase());
+      const matchesCat = filterCategory === 'all' || p.categorySlug === filterCategory || cat.includes(filterCategory.toLowerCase());
+      return matchesQ && matchesGrade && matchesCat;
+    }).slice(0, 6);
+  }, [searchQuery, filterGrade, filterCategory]);
+
+  const navigateToUrl = (url) => {
+    if (window.history && window.history.pushState) {
+      window.history.pushState({}, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    } else {
+      window.location.href = url;
+    }
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = searchQuery.trim();
-    if (!q) return;
+    const params = new URLSearchParams();
+    if (q) params.set('search', q);
+    if (filterGrade !== 'all') params.set('grade', filterGrade);
+    if (filterCategory !== 'all') params.set('category', filterCategory);
     setIsSearchFocused(false);
-    const targetUrl = localizePath(`/products?search=${encodeURIComponent(q)}`, currentLang);
-    if (window.history && window.history.pushState) {
-      window.history.pushState({}, '', targetUrl);
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    } else {
-      window.location.href = targetUrl;
-    }
+    setIsFilterOpen(false);
+    const qs = params.toString();
+    const targetUrl = localizePath(qs ? `/products?${qs}` : '/products', currentLang);
+    navigateToUrl(targetUrl);
   };
 
   const handleProductHoverOpen = () => {
     if (productsTimeoutRef.current) clearTimeout(productsTimeoutRef.current);
+    setIsIndustriesOpen(false);
     setIsProductsOpen(true);
   };
 
@@ -77,6 +99,35 @@ export const Navbar = ({ onToggleMobile }) => {
       setHoveredCategoryId(null);
     }, 150);
   };
+
+  const handleIndustryHoverOpen = () => {
+    if (industriesTimeoutRef.current) clearTimeout(industriesTimeoutRef.current);
+    setIsProductsOpen(false);
+    setIsIndustriesOpen(true);
+  };
+
+  const handleIndustryHoverClose = () => {
+    industriesTimeoutRef.current = setTimeout(() => {
+      setIsIndustriesOpen(false);
+    }, 150);
+  };
+
+  const activeIndustry = INDUSTRIES.find((ind) => ind.id === hoveredIndustryId) || INDUSTRIES[0];
+  const activeIndustryProducts = useMemo(() => {
+    if (!activeIndustry) return [];
+    const ids = activeIndustry.products || [];
+    const byId = ids
+      .map((id) => PRODUCTS.find((p) => p.id === id || p.slug === id))
+      .filter(Boolean);
+    const byTag = PRODUCTS.filter(
+      (p) =>
+        !byId.some((b) => b.id === p.id) &&
+        ((p.industries || []).some((i) => i.toLowerCase().includes(activeIndustry.id)) ||
+          (p.category || '').toLowerCase().includes('valve') ||
+          (p.category || '').toLowerCase().includes('pipe'))
+    );
+    return [...byId, ...byTag].slice(0, 8);
+  }, [activeIndustry]);
 
   const activeCategory = hoveredCategoryId
     ? CATEGORIES_MANIFEST.find((cat) => cat.id === hoveredCategoryId)
@@ -92,7 +143,7 @@ export const Navbar = ({ onToggleMobile }) => {
       id="site-header"
     >
       <div className="max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
-        {/* 1. Brand Logo (Left) */}
+        {/* 1. Brand Logo (Top Left — Increased Size) */}
         <a
           href={localizePath('/', currentLang)}
           className="flex items-center gap-3 shrink-0 group focus:outline-none"
@@ -103,30 +154,229 @@ export const Navbar = ({ onToggleMobile }) => {
               src="/banner-image-opt.png"
               srcSet="/banner-image-opt.png 1x, /banner-image.png 2x"
               alt="Lotus Tubes - Stainless Steel Sanitary Pipes, Fittings & Valves"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-              width="210"
-              height="50"
+              className="h-12 sm:h-14 lg:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+              width="250"
+              height="64"
             />
           </div>
           <span className="sr-only">Lotus Tubes</span>
         </a>
 
-        {/* 2. Desktop Navigation (Center): [Home, Products, About Us, News and Social Activities, Contact Us] */}
+        {/* Scoped Center-Pop-Out & Glide-To-Position Keyframes for Navbar */}
+        <style>{`
+          @keyframes lotusNavPopGlide {
+            0% {
+              opacity: 0;
+              transform: translateX(var(--nav-from-x, 0px)) scale(0.65);
+            }
+            35% {
+              opacity: 1;
+              transform: translateX(var(--nav-from-x, 0px)) scale(1.06);
+            }
+            100% {
+              opacity: 1;
+              transform: none;
+            }
+          }
+          .lotus-nav-item {
+            opacity: 0;
+            animation: lotusNavPopGlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .lotus-nav-item {
+              opacity: 1;
+              animation: none;
+              transform: none;
+            }
+          }
+        `}</style>
+
+        {/* 2. Desktop Navigation (Center): Home, Industries, Products, About Us, News & Social, Contact Us */}
         <nav
-          className="hidden xl:flex items-center justify-center flex-1 mx-4 gap-1 text-sm font-semibold tracking-normal text-slate-700"
+          className="hidden xl:flex items-center justify-center flex-1 mx-2 gap-0.5 text-[13px] font-semibold tracking-normal text-slate-700"
           aria-label="Primary Navigation"
         >
-          {/* Home */}
+          {/* 1st: Home pops in center -> moves to left next to logo */}
           <a
             href={localizePath('/', currentLang)}
-            className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors"
+            style={{ '--nav-from-x': '230px', animationDelay: '0.05s' }}
+            className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
           >
             {t('nav_home', 'Home')}
           </a>
 
-          {/* Products (Interactive Cascading Flyout Menu: Categories on Left, Products on Right) */}
+          {/* 3rd: Industries pops in center -> moves next to Home (with Cascading Mega Dropdown) */}
           <div
-            className="relative"
+            style={{ '--nav-from-x': '155px', animationDelay: '0.55s' }}
+            className="lotus-nav-item relative z-50"
+            onMouseEnter={handleIndustryHoverOpen}
+            onMouseLeave={handleIndustryHoverClose}
+          >
+            <a
+              href={localizePath('/industries', currentLang)}
+              className={`px-3 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                isIndustriesOpen
+                  ? 'text-[#E93984] bg-pink-50/70 font-bold'
+                  : 'text-slate-800 hover:text-[#E93984] hover:bg-slate-50'
+              }`}
+              aria-haspopup="true"
+              aria-expanded={isIndustriesOpen}
+            >
+              <span>{t('nav_industries', 'Industries')}</span>
+              <svg
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  isIndustriesOpen ? 'rotate-180 text-[#E93984]' : 'text-slate-400'
+                }`}
+                viewBox="0 0 10 6"
+                fill="none"
+              >
+                <path
+                  d="M1 1L5 5L9 1"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
+
+            {isIndustriesOpen && (
+              <div
+                className="absolute top-full left-0 pt-2 w-[680px] max-w-[95vw] z-50 animate-fadeIn"
+                role="region"
+                aria-label="8 Process Industries"
+              >
+                <div className="bg-white border border-slate-200/90 rounded-2xl shadow-2xl overflow-hidden font-sans border-t-2 border-t-[#E93984]">
+                  <div className="px-4 py-2.5 bg-[#081D5B] text-white flex items-center justify-between text-xs">
+                    <span className="font-bold tracking-wider uppercase text-[11px] text-slate-200 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#E93984]" />
+                      8 PROCESS INDUSTRIES
+                    </span>
+                    <a
+                      href={localizePath('/industries', currentLang)}
+                      onClick={() => setIsIndustriesOpen(false)}
+                      className="text-white hover:text-[#FC63A7] font-semibold text-[11px] flex items-center gap-1 transition-colors"
+                    >
+                      <span>All Industries</span>
+                      <span>→</span>
+                    </a>
+                  </div>
+
+                  <div className="flex min-h-[340px] max-h-[440px]">
+                    {/* Left: 8 Process Industries */}
+                    <div className="w-[270px] border-r border-slate-200/80 bg-slate-50/90 p-2 space-y-0.5 overflow-y-auto shrink-0">
+                      {INDUSTRIES.map((ind, idx) => {
+                        const isSelected = ind.id === activeIndustry?.id;
+                        return (
+                          <button
+                            key={ind.id}
+                            type="button"
+                            onMouseEnter={() => setHoveredIndustryId(ind.id)}
+                            onClick={() => {
+                              setIsIndustriesOpen(false);
+                              navigateToUrl(localizePath(`/industry/${ind.slug}`, currentLang));
+                            }}
+                            className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-center justify-between cursor-pointer group ${
+                              isSelected
+                                ? 'bg-white text-[#E93984] font-bold shadow-sm border border-pink-200/80'
+                                : 'text-slate-700 hover:bg-white/80 hover:text-slate-900 font-medium'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <span
+                                className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-mono shrink-0 ${
+                                  isSelected
+                                    ? 'bg-[#E93984] text-white font-bold'
+                                    : 'bg-slate-200 text-slate-600 group-hover:bg-slate-300'
+                                }`}
+                              >
+                                {idx + 1}
+                              </span>
+                              <span className="truncate">{ind.name}</span>
+                            </span>
+                            <span className={`text-[11px] font-mono ${isSelected ? 'text-[#E93984] font-bold' : 'text-slate-400'}`}>
+                              ›
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Right: Matching Components for Selected Industry */}
+                    {activeIndustry && (
+                      <div className="flex-1 p-4 bg-white flex flex-col justify-between overflow-y-auto">
+                        <div>
+                          <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                            <div>
+                              <span className="text-[10px] uppercase font-mono font-bold text-[#E93984]">
+                                {activeIndustryProducts.length} MATCHING COMPONENTS
+                              </span>
+                              <h3 className="text-sm font-extrabold text-[#0C225E] leading-tight">
+                                {activeIndustry.name}
+                              </h3>
+                            </div>
+                            <a
+                              href={localizePath(`/industry/${activeIndustry.slug}`, currentLang)}
+                              onClick={() => setIsIndustriesOpen(false)}
+                              className="text-[11px] font-semibold text-[#0C225E] hover:text-[#E93984] transition-colors"
+                            >
+                              Industry Page →
+                            </a>
+                          </div>
+
+                          <div className="space-y-1.5 max-h-[290px] overflow-y-auto pr-1">
+                            {activeIndustryProducts.map((prod) => (
+                              <a
+                                key={prod.id}
+                                href={localizePath(`/product/${prod.slug}`, currentLang)}
+                                onClick={() => setIsIndustriesOpen(false)}
+                                className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-50 border border-transparent hover:border-slate-200 transition-all group cursor-pointer"
+                              >
+                                <div className="w-10 h-10 rounded-md bg-slate-50 border border-slate-200 p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+                                  <img
+                                    src={prod.image}
+                                    alt={prod.name}
+                                    className="w-full h-full object-contain"
+                                    loading="lazy"
+                                    width="40"
+                                    height="40"
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <h4 className="text-xs font-semibold text-slate-800 group-hover:text-[#E93984] truncate transition-colors leading-tight">
+                                    {prod.name}
+                                  </h4>
+                                  <p className="text-[10px] text-slate-400 truncate mt-0.5 font-normal">
+                                    {prod.standard || prod.material}
+                                  </p>
+                                </div>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                          <span>SS 304 &amp; SS 316L • EN 10204 3.1</span>
+                          <a
+                            href={localizePath(`/industry/${activeIndustry.slug}`, currentLang)}
+                            onClick={() => setIsIndustriesOpen(false)}
+                            className="text-[#E93984] font-bold hover:underline"
+                          >
+                            View Industry Details →
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 5th: Products pops in center -> moves next to Industries */}
+          <div
+            style={{ '--nav-from-x': '75px', animationDelay: '1.05s' }}
+            className="lotus-nav-item relative z-50"
             onMouseEnter={handleProductHoverOpen}
             onMouseLeave={handleProductHoverClose}
           >
@@ -211,17 +461,12 @@ export const Navbar = ({ onToggleMobile }) => {
                             onMouseEnter={() => setHoveredCategoryId(cat.id)}
                             onClick={() => {
                               const targetLink = localizePath(
-                                cat.primaryProductLink || cat.products?.[0]?.link || cat.viewAllLink || '/products',
+                                `/category/${cat.id}`,
                                 currentLang
                               );
                               setIsProductsOpen(false);
                               setHoveredCategoryId(null);
-                              if (window.history && window.history.pushState) {
-                                window.history.pushState({}, '', targetLink);
-                                window.dispatchEvent(new PopStateEvent('popstate'));
-                              } else {
-                                window.location.href = targetLink;
-                              }
+                              navigateToUrl(targetLink);
                             }}
                             className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-center justify-between cursor-pointer group ${
                               isSelected
@@ -341,49 +586,64 @@ export const Navbar = ({ onToggleMobile }) => {
             )}
           </div>
 
-          {/* About Us */}
+          {/* 6th: About Us pops in center -> stays in center */}
           <a
             href={localizePath('/about', currentLang)}
-            className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors"
+            style={{ '--nav-from-x': '0px', animationDelay: '1.30s' }}
+            className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
           >
             {t('nav_about', 'About Us')}
           </a>
 
-          {/* News and Social Activities */}
+          {/* 4th: News & Social pops in center -> moves next to Contact Us */}
           <a
             href={localizePath('/news', currentLang)}
-            className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
+            style={{ '--nav-from-x': '-135px', animationDelay: '0.80s' }}
+            className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
           >
-            {t('nav_news_social', 'News and Social Activities')}
+            {t('nav_news_social', 'News & Social')}
           </a>
 
-          {/* Contact Us */}
+          {/* 2nd: Contact Us pops in center -> moves to opposite right side */}
           <a
             href={localizePath('/contact', currentLang)}
-            className="px-3.5 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors"
+            style={{ '--nav-from-x': '-230px', animationDelay: '0.30s' }}
+            className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
           >
             {t('nav_contact', 'Contact Us')}
           </a>
         </nav>
 
-        {/* 3. Action Controls (Right): Direct Input Search Bar + Profile Icon + Mobile Toggle */}
-        <div className="flex items-center gap-3">
-          {/* Direct Search Bar in Navbar (NO ⌘K, NO Search Icon, Real Typing Input) */}
-          <div className="relative w-44 sm:w-60 md:w-72" ref={searchContainerRef}>
+        {/* 3. Action Controls (Right): Search Bar with Persistent Search Icon + Direct Filter Button + Profile Icon */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="relative w-48 sm:w-64 md:w-72" ref={searchContainerRef}>
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+              {/* Persistent Search Icon (Always visible even when input is focused/clicked) */}
+              <span
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 flex items-center justify-center z-10"
+                aria-hidden="true"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setIsSearchFocused(true);
+                  setIsFilterOpen(false);
                 }}
                 onFocus={() => {
                   if (searchQuery.trim()) setIsSearchFocused(true);
                 }}
                 placeholder={t('search_placeholder_short', 'Search products, sizes...')}
-                className="w-full h-9 px-4 rounded-full bg-slate-100 hover:bg-slate-200/80 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 border border-slate-200 focus:border-[#E93984] focus:ring-2 focus:ring-[#E93984]/20 outline-none transition-all shadow-inner"
+                className="w-full h-9 pl-9 pr-16 rounded-full bg-slate-100 hover:bg-slate-200/80 focus:bg-white text-xs text-slate-800 placeholder:text-slate-400 border border-slate-200 focus:border-[#E93984] focus:ring-2 focus:ring-[#E93984]/20 outline-none transition-all shadow-inner"
               />
+
               {searchQuery && (
                 <button
                   type="button"
@@ -391,13 +651,98 @@ export const Navbar = ({ onToggleMobile }) => {
                     setSearchQuery('');
                     setIsSearchFocused(false);
                   }}
-                  className="absolute right-3 text-slate-400 hover:text-slate-600 text-xs cursor-pointer p-0.5"
+                  className="absolute right-9 text-slate-400 hover:text-slate-600 text-xs cursor-pointer p-0.5"
                   title="Clear search"
                 >
                   ✕
                 </button>
               )}
+
+              {/* Direct Filter Button inside Search Bar (Right Corner towards Profile Icon) */}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsFilterOpen((prev) => !prev);
+                  setIsSearchFocused(false);
+                }}
+                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  isFilterOpen || filterGrade !== 'all' || filterCategory !== 'all'
+                    ? 'bg-[#E93984] text-white shadow-sm'
+                    : 'bg-white text-slate-600 hover:text-[#E93984] border border-slate-200/80'
+                }`}
+                title="Filter products by grade or category"
+                aria-label="Filter products"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+              </button>
             </form>
+
+            {/* Quick Filter Popover */}
+            {isFilterOpen && (
+              <div className="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 z-50 space-y-3 animate-fadeIn">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span className="text-xs font-extrabold text-[#0C225E] uppercase tracking-wider">
+                    Quick Product Filter
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFilterGrade('all');
+                      setFilterCategory('all');
+                    }}
+                    className="text-[11px] font-semibold text-[#E93984] hover:underline cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Material Grade</label>
+                  <div className="flex gap-1.5">
+                    {['all', 'SS 304', 'SS 316L'].map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setFilterGrade(g)}
+                        className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                          filterGrade === g
+                            ? 'bg-[#0C225E] text-white border-[#0C225E]'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {g === 'all' ? 'All Grades' : g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Category</label>
+                  <select
+                    value={filterCategory}
+                    onChange={(e) => setFilterCategory(e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:border-[#E93984] outline-none"
+                  >
+                    <option value="all">All 11 Categories</option>
+                    {CATEGORIES_MANIFEST.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSearchSubmit}
+                  className="w-full py-2 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] text-white text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95 transition-opacity cursor-pointer"
+                >
+                  Apply Filter &amp; Browse →
+                </button>
+              </div>
+            )}
 
             {/* Live Search Results Dropdown Anchored Directly Under Navbar Search Bar */}
             {isSearchFocused && searchQuery.trim() && (

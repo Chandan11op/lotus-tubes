@@ -11,7 +11,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Valves',
     countBadge: '10 Products',
     description: 'High-purity hygienic valves for flow regulation, aseptic shutoff, and CIP/SIP sterilization.',
-    viewAllLink: '/product/ss-sanitary-butterfly-valve',
+    viewAllLink: '/category/sanitary-valves',
     primaryProductLink: '/product/ss-sanitary-butterfly-valve',
     heroImage: '/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg',
     products: [
@@ -82,7 +82,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Fittings',
     countBadge: '7 Products',
     description: 'Precision dimensioned hygienic fittings complying with 3A, DIN, SMS, and ASME BPE standards.',
-    viewAllLink: '/product/ss-sanitary-90-bend',
+    viewAllLink: '/category/sanitary-fittings',
     primaryProductLink: '/product/ss-sanitary-90-bend',
     heroImage: '/assets/images/products images/SS SHORT ELBOW/TPM-118.jpg',
     products: [
@@ -135,7 +135,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Hose Fittings',
     countBadge: '5 Products',
     description: 'Hygienic hose barb adaptors, crimp collars, and flexible transfer assemblies.',
-    viewAllLink: '/product/ss-tri-clamp-ferrule',
+    viewAllLink: '/category/sanitary-hose-fittings',
     primaryProductLink: '/product/ss-tri-clamp-ferrule',
     heroImage: '/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg',
     products: [
@@ -176,7 +176,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Tank Accessories',
     countBadge: '5 Products',
     description: 'Aseptic vessel hardware including sight glasses, spray balls, strainers, and pressure manways.',
-    viewAllLink: '/product/ss-sanitary-spray-ball',
+    viewAllLink: '/category/sanitary-tank-accessories',
     primaryProductLink: '/product/ss-sanitary-spray-ball',
     heroImage: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-322.jpg',
     products: [
@@ -217,7 +217,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Tubes',
     countBadge: '7 Products',
     description: 'Precision sanitary tubing manufactured to ASTM A270, DIN 11866, ASME BPE, and ISO standards.',
-    viewAllLink: '/product/ss-316l-ep-pipe',
+    viewAllLink: '/category/sanitary-tubes',
     primaryProductLink: '/product/ss-316l-ep-pipe',
     heroImage: '/assets/images/products images/SS EP PIPE/TPM-10.jpg',
     products: [
@@ -270,7 +270,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Pumps',
     countBadge: '4 Products',
     description: 'Hygienic centrifugal and positive displacement fluid transfer pumps for food, beverage, and dairy.',
-    viewAllLink: '/product/pneumatic-sanitary-ball-valve',
+    viewAllLink: '/category/sanitary-pumps',
     primaryProductLink: '/product/pneumatic-sanitary-ball-valve',
     heroImage: '/assets/images/products images/SS PNUEMATIC BUTTERFLY VALVE/sanitary-centrifugal-pump.jpg',
     products: [
@@ -305,20 +305,20 @@ export const CATEGORIES_MANIFEST = [
     title: 'Sanitary Gasket',
     countBadge: '2 Products',
     description: 'FDA 21 CFR 177.2600 and USP Class VI certified high-temperature elastomer seals.',
-    viewAllLink: '/product/silicone-tri-clamp-gasket',
+    viewAllLink: '/category/sanitary-gasket',
     primaryProductLink: '/product/silicone-tri-clamp-gasket',
-    heroImage: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg',
+    heroImage: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
     products: [
       {
         name: 'TC Clamp Gasket - EPDM / SILICON / PTFE / TEFLON',
         spec: 'Color Coded Flanged & Unflanged Tri-Clamp Gaskets (1/2" to 12")',
-        image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg',
+        image: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
         link: '/product/epdm-tri-clamp-gasket'
       },
       {
         name: 'Flange Gasket & Envelope Seals',
         spec: 'PTFE Envelope Gaskets for SMS, DIN & ANSI Flanged Pipe Lines',
-        image: '/assets/images/products images/PIPEHOLDING CLAMP/TPM-376.jpg',
+        image: '/assets/images/products-studio/ptfe-tri-clamp-gasket.png',
         link: '/product/ptfe-tri-clamp-gasket'
       }
     ]
@@ -328,14 +328,14 @@ export const CATEGORIES_MANIFEST = [
     title: 'Customized Product',
     countBadge: '1 Product',
     description: 'Tailored sanitary fabrications engineered to client drawings and bespoke vessel requirements.',
-    viewAllLink: '/product/ss-sanitary-pipe-spool',
+    viewAllLink: '/category/customized-product',
     primaryProductLink: '/product/ss-sanitary-pipe-spool',
-    heroImage: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-324.jpg',
+    heroImage: '/assets/images/products-studio/ss-sanitary-pipe-spool.png',
     products: [
       {
-        name: 'Large & Customized Size Sight Glass',
-        spec: 'Custom Borosilicate & Toughened Sight Ports up to 16" Diameter',
-        image: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-324.jpg',
+        name: 'SS Sanitary Pipe Spools & Custom Fabrications',
+        spec: 'Drawing-Based Orbital TIG Welded Assemblies & Custom Sight Ports',
+        image: '/assets/images/products-studio/ss-sanitary-pipe-spool.png',
         link: '/product/ss-sanitary-pipe-spool'
       }
     ]
@@ -345,7 +345,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Data Cooling Centre',
     countBadge: '7 Products',
     description: 'Ultra-reliable stainless sanitary components engineered for server immersion & liquid cooling loops.',
-    viewAllLink: '/product/ss-sanitary-equal-tee',
+    viewAllLink: '/category/data-cooling-centre',
     primaryProductLink: '/product/ss-sanitary-equal-tee',
     heroImage: '/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg',
     products: [
@@ -398,7 +398,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'Semi Conductor',
     countBadge: '1 Product',
     description: 'Ultra-high purity (UHP) fluid handling components for cleanroom and microelectronics fabrication.',
-    viewAllLink: '/product/ss-316l-seamless-sanitary-tube',
+    viewAllLink: '/category/semiconductor',
     primaryProductLink: '/product/ss-316l-seamless-sanitary-tube',
     heroImage: '/assets/images/products images/SS CONCENTRIC REDUCER/TPM-123.jpg',
     products: [
@@ -415,7 +415,7 @@ export const CATEGORIES_MANIFEST = [
     title: 'BA/EP Tubes & Fittings',
     countBadge: '4 Products',
     description: 'Bright Annealed (BA) & Electro Polished (EP) ultra-clean sanitary tubing and fittings.',
-    viewAllLink: '/product/ss-316l-ep-pipe',
+    viewAllLink: '/category/ba-ep-tubes-fittings',
     primaryProductLink: '/product/ss-316l-ep-pipe',
     heroImage: '/assets/images/products images/SS EP PIPE/TPM-10.jpg',
     products: [

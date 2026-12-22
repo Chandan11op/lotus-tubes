@@ -314,10 +314,9 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch for standard reductions",
-    image: "/assets/images/products images/SS BUTWELDED TEE/TPM-132.jpg",
+    image: "/assets/images/products-studio/ss-sanitary-reducing-tee.png",
     images: [
-      "/assets/images/products images/SS BUTWELDED TEE/TPM-132.jpg",
-      "/assets/images/products images/SS BUTWELDED TEE/TPM-133.jpg",
+      "/assets/images/products-studio/ss-sanitary-reducing-tee.png",
       "/assets/images/products images/SS EQUAL TEE/TPM-106.jpg"
     ],
     overview: "Sanitary reducing tee providing high-purity branch takeoff to a smaller pipe diameter while maintaining full hydraulic efficiency and sanitary washdown capabilities.",
@@ -389,11 +388,9 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ready stock Mumbai",
-    image: "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-125.jpg",
+    image: "/assets/images/products-studio/ss-sanitary-eccentric-reducer.png",
     images: [
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-125.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-126.jpg",
-      "/assets/images/products images/SS CONCENTRIC REDUCER/TPM-127.jpg"
+      "/assets/images/products-studio/ss-sanitary-eccentric-reducer.png"
     ],
     overview: "Flat-on-bottom eccentric reducer critical for horizontal sanitary pipe runs, preventing liquid accumulation and air pockets during draining and CIP cleaning.",
     applications: [
@@ -503,11 +500,9 @@ const RAW_PRODUCTS = [
     mtc: "FDA Compliance Certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch from Mumbai",
-    image: "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
+    image: "/assets/images/products-studio/silicone-tri-clamp-gasket.png",
     images: [
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-390.jpg",
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg"
+      "/assets/images/products-studio/silicone-tri-clamp-gasket.png"
     ],
     overview: "Platinum-cured medical grade silicone TC gaskets ensuring zero extractables, superior low-temperature flexibility, and tight hygienic joint sealing without intrusion into the pipe bore.",
     applications: [
@@ -731,12 +726,9 @@ const RAW_PRODUCTS = [
     mtc: "EN 10204 3.1 Supplied",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch",
-    image: "/assets/images/products images/mini hex ball valve/TPM-318.jpg",
+    image: "/assets/images/products-studio/ss-sanitary-sampling-valve.png",
     images: [
-      "/assets/images/products images/mini hex ball valve/TPM-318.jpg",
-      "/assets/images/products images/mini hex ball valve/TPM-319.jpg",
-      "/assets/images/products images/SS BALL VALVE BAR STOCK/TPM-412.jpg",
-      "/assets/images/products images/mini hex ball valve/TPM-320.jpg"
+      "/assets/images/products-studio/ss-sanitary-sampling-valve.png"
     ],
     overview: "Specially engineered for aseptic extraction of representative liquid samples from sterile bioreactors, fermenters, or piping lines without exposing the interior system to external contamination.",
     applications: [
@@ -963,10 +955,9 @@ const RAW_PRODUCTS = [
     mtc: "Food grade certificate",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Ex-stock",
-    image: "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
+    image: "/assets/images/products-studio/epdm-tri-clamp-gasket.png",
     images: [
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-391.jpg"
+      "/assets/images/products-studio/epdm-tri-clamp-gasket.png"
     ],
     overview: "Food-grade EPDM sanitary gaskets offering outstanding resistance to hot alkaline CIP washings, steam sterilization, and animal fats in dairy and brewery facilities.",
     applications: ["Dairy pasteurization skids", "Hot caustic CIP wash systems", "Brewery wort boiling circuits"]
@@ -993,10 +984,9 @@ const RAW_PRODUCTS = [
     mtc: "Supplied with compliance statement",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "Immediate dispatch",
-    image: "/assets/images/products images/PIPEHOLDING CLAMP/TPM-376.jpg",
+    image: "/assets/images/products-studio/ptfe-tri-clamp-gasket.png",
     images: [
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-376.jpg",
-      "/assets/images/products images/SS MP PIPE/TC CLAMP/TPM-390.jpg"
+      "/assets/images/products-studio/ptfe-tri-clamp-gasket.png"
     ],
     overview: "Chemically inert virgin PTFE Tri-Clamp gaskets providing universal resistance against aggressive solvents, acids, and ultra-high temperature continuous sterilization.",
     applications: ["Solvent distillation headers", "Aggressive API chemical loops", "Pure steam distribution"]
@@ -1023,10 +1013,9 @@ const RAW_PRODUCTS = [
     mtc: "Available",
     availability: "Ready Stock (Dispatch in 24-48h)",
     leadTime: "1-2 days dispatch",
-    image: "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
+    image: "/assets/images/products-studio/viton-tri-clamp-gasket.png",
     images: [
-      "/assets/images/products images/PIPEHOLDING CLAMP/TPM-377.jpg",
-      "/assets/images/products images/ss sms union/TPM-379.jpg"
+      "/assets/images/products-studio/viton-tri-clamp-gasket.png"
     ],
     overview: "High-performance Viton (FKM) gaskets resistant to oils, organic acids, aromatic hydrocarbons, and elevated operating temperatures in edible oil and fragrance plants.",
     applications: ["Edible oil extraction", "Flavor and fragrance lines", "Hot vegetable oil frying loops"]
@@ -1085,10 +1074,9 @@ const RAW_PRODUCTS = [
     mtc: "Hydrostatic test report and 3.1 MTC",
     availability: "Custom Sizing Available",
     leadTime: "Fabricated in 5-7 days against verified drawing",
-    image: "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
+    image: "/assets/images/products-studio/ss-sanitary-pipe-spool.png",
     images: [
-      "/assets/images/products images/SS HOSE NIPPLE/TPM-403.jpg",
-      "/assets/images/products images/SS HOSE NIPPLE/TPM-404.jpg",
+      "/assets/images/products-studio/ss-sanitary-pipe-spool.png",
       "/assets/images/products images/SS LONG BEND/TPM-101.jpg"
     ],
     overview: "Pre-fabricated, tested, and passivated sanitary pipe spools equipped with precision end ferrules, enabling rapid bolt-on installation on process job sites.",

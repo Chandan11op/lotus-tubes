@@ -51,17 +51,26 @@ export const IndustriesView = ({ slug, onOpenEnquiry }) => {
   const totalIndustries = INDUSTRIES.length;
   const currentIndustry = INDUSTRIES[activeIndex] || INDUSTRIES[0];
 
+  const matchingProducts = useMemo(() => {
+    const ids = currentIndustry.products || [];
+    const matched = ids
+      .map((id) => PRODUCTS.find((p) => p.id === id || p.slug === id))
+      .filter(Boolean);
+    return matched.length > 0 ? matched : PRODUCTS.slice(0, 4);
+  }, [currentIndustry]);
+
   // Primary highlighted sanitary product for active industry sector
   const primaryProduct = matchingProducts[0] || null;
 
   return (
     <div className="industries-page-root bg-[#F7F8FA] text-[#071A52] min-h-screen">
-      {/* 1. CINEMATIC PAGE HERO */}
+      {/* 1. CINEMATIC PAGE HERO (DYNAMIC VIDEO PER SELECTED INDUSTRY) */}
       <PageHero
-        image="/assets/images/hero/hero-industries-collage.jpg"
+        video={`/assets/videos/heroes/ind-${currentIndustry.slug}.mp4`}
+        image={currentIndustry.image || '/assets/images/hero/hero-industries-collage.jpg'}
         badge="Mission-Critical Sanitary Systems"
-        title="Industries We Serve"
-        subtitle="Hygienic Process Piping for Pharmaceutical, Biotech, Dairy & Food Processing"
+        title={slug ? currentIndustry.name : 'Industries We Serve'}
+        subtitle={slug ? currentIndustry.summary : 'Hygienic Process Piping for Pharmaceutical, Biotech, Dairy & Food Processing'}
         description="Every industry imposes distinct regulatory hygiene standards. From ASME BPE electropolished lines for sterile injectable loops to heavy-duty SMS/DIN dairy unions and CIP spray balls, Lotus Tubes provides tested components with verified metallurgy."
         stats={[
           { value: '7 Core Sectors', label: 'Specialized Ranges' },

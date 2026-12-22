@@ -47,6 +47,7 @@ export const QualityView = () => {
     <div className="quality-page-view">
       {/* 1. Cinematic Quality & Metrology Hero */}
       <PageHero
+        video="/assets/videos/heroes/page-quality.mp4"
         image="/assets/images/hero/hero-quality-documentation-desk.jpg"
         badge="Zero-Defect Metrology & Metallurgy Desk"
         title="Quality Assurance, Material Certification & Testing"

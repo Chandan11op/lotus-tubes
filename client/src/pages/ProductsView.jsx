@@ -92,6 +92,7 @@ export const ProductsView = ({ onOpenEnquiry }) => {
     <>
       {/* Cinematic Catalogue Hero Banner */}
       <PageHero
+        video="/assets/videos/heroes/page-products.mp4"
         image="/assets/images/hero/hero-products-warehouse-logistics.jpg"
         badge="Certified B2B Procurement Catalogue"
         title="Stainless Steel Sanitary Product Catalogue"
@@ -143,12 +144,12 @@ export const ProductsView = ({ onOpenEnquiry }) => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
             {CATEGORIES_MANIFEST.map((cat) => {
-              const productDetailHref = localizePath(cat.primaryProductLink || cat.products?.[0]?.link || '/product/ss-316l-ep-pipe', currentLang);
+              const categoryHref = localizePath(`/category/${cat.id}`, currentLang);
               return (
                 <a
                   key={cat.id}
-                  href={productDetailHref}
-                  title={`View ${cat.title} Specifications & Details`}
+                  href={categoryHref}
+                  title={`Explore all ${cat.title} products`}
                   className="group p-3 rounded-2xl bg-white border border-slate-200 hover:border-[#E93984] shadow-sm hover:shadow-md transition-all flex flex-col justify-between text-left cursor-pointer"
                 >
                   <div className="w-full aspect-square rounded-xl bg-slate-50 border border-slate-100 p-2 flex items-center justify-center overflow-hidden mb-2 group-hover:scale-105 transition-transform">

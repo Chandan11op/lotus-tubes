@@ -12,6 +12,7 @@ import React, { useState, useEffect, useRef } from 'react';
  */
 export const PageHero = ({
   image,
+  video,
   badge = 'Sanitary Stainless Steel Engineering',
   title,
   subtitle,
@@ -51,28 +52,44 @@ export const PageHero = ({
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Background Visual Showcase with Smooth Crossfade & Cinematic Ken Burns Motion */}
+      {/* Background Visual Showcase with Optional Video + Smooth Crossfade & Ken Burns Motion */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {activeSlides.map((s, idx) => (
-          <div
-            key={idx}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              currentSlide === idx ? 'opacity-100' : 'opacity-0'
+        {video ? (
+          <video
+            key={video}
+            src={video}
+            poster={singleImage}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className={`w-full h-full object-cover object-center transition-opacity duration-1000 ease-out ${
+              isLoaded ? 'opacity-100' : 'opacity-0'
             }`}
-          >
-            <img
-              src={s.image}
-              alt={s.title || title || 'Lotus Tubes Industrial Facility'}
-              className={`w-full h-full object-cover object-center transition-all duration-1000 ease-out ${
-                isLoaded ? 'opacity-100' : 'opacity-0 scale-105'
+          />
+        ) : (
+          activeSlides.map((s, idx) => (
+            <div
+              key={idx}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                currentSlide === idx ? 'opacity-100' : 'opacity-0'
               }`}
-              style={{
-                animation: total === 1 ? 'kenBurnsHero 24s ease-out infinite alternate' : undefined
-              }}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-            />
-          </div>
-        ))}
+            >
+              <img
+                src={s.image}
+                alt={s.title || title || 'Lotus Tubes Industrial Facility'}
+                className={`w-full h-full object-cover object-center transition-all duration-1000 ease-out ${
+                  isLoaded ? 'opacity-100' : 'opacity-0 scale-105'
+                }`}
+                style={{
+                  animation: total === 1 ? 'kenBurnsHero 24s ease-out infinite alternate' : undefined
+                }}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+              />
+            </div>
+          ))
+        )}
 
         {/* Cinematic Multi-Tier Gradient Overlays for High-Contrast Text Legibility */}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-slate-950/70" />

@@ -61,7 +61,7 @@ export default function ProductImage({
         />
       )}
 
-      {/* Actual Product Image — Fills container completely */}
+      {/* Actual Product Image — Fills container completely with casual-copy protection */}
       <img
         src={currentSrc}
         alt={alt}
@@ -70,14 +70,18 @@ export default function ProductImage({
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding={priority ? 'sync' : 'async'}
+        draggable={false}
+        onContextMenu={(e) => e.preventDefault()}
         sizes={sizes}
         onLoad={handleLoad}
         onError={handleError}
         style={{
           objectFit,
-          objectPosition
+          objectPosition,
+          WebkitUserDrag: 'none',
+          userSelect: 'none'
         }}
-        className={`w-full h-full block transition-opacity duration-300 ${
+        className={`w-full h-full block transition-opacity duration-300 select-none ${
           loaded ? 'opacity-100' : 'opacity-0'
         } ${imgClassName}`}
       />
