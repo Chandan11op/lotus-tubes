@@ -54,26 +54,11 @@ export const IndustriesView = ({ slug, onOpenEnquiry }) => {
   const currentIndustry = INDUSTRIES[activeIndex] || INDUSTRIES[0];
 
   const matchingProducts = useMemo(() => {
-<<<<<<< HEAD
     const ids = currentIndustry.products || [];
     const matched = ids
       .map((id) => PRODUCTS.find((p) => p.id === id || p.slug === id))
       .filter(Boolean);
     return matched.length > 0 ? matched : PRODUCTS.slice(0, 4);
-=======
-    const slugLower = (currentIndustry?.slug || currentIndustry?.id || '').toLowerCase();
-    const d2Matches = LOTUS_CATALOG.filter((item) =>
-      getIndustriesForProduct(item).some((s) => slugLower.includes(s) || s.includes(slugLower))
-    ).map(toSiteProduct);
-    const seen = new Set(d2Matches.map((p) => p.id));
-    const siteMatches = PRODUCTS.filter((p) => {
-      if (seen.has(p.id)) return false;
-      const inds = (p.industries || []).map((x) => x.toLowerCase());
-      return inds.some((x) => x.includes(slugLower) || slugLower.includes(x));
-    });
-    const combined = [...d2Matches, ...siteMatches];
-    return combined.length > 0 ? combined.slice(0, 12) : PRODUCTS.slice(0, 8);
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
   }, [currentIndustry]);
 
   // Primary highlighted sanitary product for active industry sector
@@ -81,11 +66,10 @@ export const IndustriesView = ({ slug, onOpenEnquiry }) => {
 
   return (
     <div className="industries-page-root bg-[#F7F8FA] text-[#071A52] min-h-screen">
-<<<<<<< HEAD
       {/* 1. CINEMATIC PAGE HERO (DYNAMIC VIDEO PER SELECTED INDUSTRY) */}
       <PageHero
         video={`/assets/videos/heroes/ind-${currentIndustry.slug}.mp4`}
-        image={currentIndustry.image || '/assets/images/hero/hero-industries-collage.jpg'}
+        image={currentIndustry.image || '/F.Assets/images/structure/hero-industries-collage.jpg'}
         badge="Mission-Critical Sanitary Systems"
         title={slug ? currentIndustry.name : 'Industries We Serve'}
         subtitle={slug ? currentIndustry.summary : 'Hygienic Process Piping for Pharmaceutical, Biotech, Dairy & Food Processing'}
@@ -113,50 +97,6 @@ export const IndustriesView = ({ slug, onOpenEnquiry }) => {
           </a>
         ]}
       />
-=======
-      {/* 1. CINEMATIC INDUSTRY HERO WITH 4.5s LOOPING PROCESS VIDEO BACKGROUND */}
-      <section className="relative w-full overflow-hidden text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <IndustryHeroVideoBackground industry={currentIndustry} products={matchingProducts} />
-
-        <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono uppercase tracking-wider text-[#FF75B5] mb-4">
-            <span className="w-2 h-2 rounded-full bg-[#FF2E8B] animate-pulse" />
-            <span>{currentIndustry.name} • Live 4.5s Process Loop</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 max-w-3xl" style={{ fontFamily: "'Syne', sans-serif" }}>
-            {currentIndustry.name} Sanitary Piping Systems
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-100 max-w-3xl leading-relaxed mb-3">
-            {currentIndustry.summary}
-          </p>
-          <p className="text-sm text-slate-200/90 max-w-3xl leading-relaxed mb-6">
-            {currentIndustry.overview}
-          </p>
-
-          <div className="flex flex-wrap gap-2 mb-8">
-            {currentIndustry.standards?.map((std, i) => (
-              <span
-                key={i}
-                className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white"
-              >
-                ✓ {std}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <a href="#interactive-showcase" className="btn btn--primary">
-              View Matching Products &darr;
-            </a>
-            <a href={localizePath('/products', currentLang)} className="btn btn--outline bg-white/10 text-white border-white/30 hover:bg-white hover:text-[#001B5E]">
-              Browse Full Product Catalogue
-            </a>
-          </div>
-        </div>
-      </section>
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
 
       {/* 2. ACCESSIBLE INTERACTIVE SHOWCASE SECTION (NO SCROLL HIJACKING) */}
       <section

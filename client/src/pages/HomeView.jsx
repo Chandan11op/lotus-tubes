@@ -1,27 +1,27 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { CONFIG, INDUSTRIES } from '../data/siteData';
 import { apiService } from '../services/api';
 
 const HERO_BG_SLIDES = [
   {
-    image: '/assets/images/hero/home-slide-1.jpg',
+    image: '/F.Assets/images/structure/home-slide-1.jpg',
     alt: 'Lotus Tubes SS 316L Electropolished Sanitary Tubes Cleanroom'
   },
   {
-    image: '/assets/images/hero/home-slide-2.jpg',
+    image: '/F.Assets/images/structure/home-slide-2.jpg',
     alt: 'Precision CNC-Machined SS 316L Sanitary Butterfly and Diaphragm Valves'
   },
   {
-    image: '/assets/images/hero/home-slide-3.jpg',
+    image: '/F.Assets/images/structure/home-slide-3.jpg',
     alt: 'Biotechnology and Pharmaceutical Sterile Process Piping Skid'
   },
   {
-    image: '/assets/images/hero/home-slide-4.jpg',
+    image: '/F.Assets/images/structure/home-slide-4.jpg',
     alt: 'Automated Dairy and Beverage Stainless Steel Processing Plant'
   },
   {
-    image: '/assets/images/hero/home-slide-5.jpg',
+    image: '/F.Assets/images/structure/home-slide-5.jpg',
     alt: 'Orbital TIG Welding and Mirror Electropolishing of Sanitary Fittings'
   }
 ];
@@ -219,11 +219,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
     {
       name: 'Food Grade EPDM Gaskets',
       cat: 'Sanitary Gasket',
-<<<<<<< HEAD
-      image: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
-=======
       image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg',
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
       spec: 'FDA 21 CFR 177.2600 & USP Class VI',
       link: '/product/epdm-tri-clamp-gasket'
     },
@@ -347,7 +343,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       catStd: 'VALVES • 3A / ISO 5211 PLATFORM',
       name: 'SS 3-Piece Ball Valve (TC End)',
       desc: 'Three-piece clamped sanitary ball valve with ISO mounting pad, PTFE cavity-filled seats.',
-      image: '/assets/images/products images/SS 3PCS BALL VALVE TC END/TPM-370.jpg'
+      image: '/F.Assets/images/products/SS 3PCS BALL VALVE TC END/800a7063-a04a-4e48-8bb0-76a830cf7d93.png'
     },
     {
       slug: 'ss-sanitary-butterfly-valve',
@@ -355,7 +351,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       catStd: 'VALVES • 3A / DIN / SMS',
       name: 'SS Clamped & Pull-Handle Butterfly Valve',
       desc: 'High-cycle sanitary butterfly valve with 4-position pull or trigger handles and FDA seat.',
-      image: '/assets/images/products images/SS BUTTERFLY VALVE/TPM-225.jpg'
+      image: '/F.Assets/images/products/SS BUTTERFLY VALVE/TPM-225.jpg'
     },
     {
       slug: 'ss-316l-ep-pipe',
@@ -363,7 +359,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       catStd: 'TUBES • ASTM A270 / ASME BPE',
       name: 'SS Electropolished (EP) Pipe',
       desc: 'High-purity SS 304 & SS 316L sanitary electropolished tubing for pharmaceutical WFI loops.',
-      image: '/assets/images/products images/SS EP PIPE/TPM-10.jpg'
+      image: '/F.Assets/images/products/SS EP PIPE/TPM-10.jpg'
     },
     {
       slug: 'ss-316l-diaphragm-valve',
@@ -371,7 +367,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       catStd: 'VALVES • 3A / SMS / BPE',
       name: 'SS 316L Diaphragm Valve',
       desc: 'Forged SS 316L diaphragm valve with zero retention angle for sterile aseptic lines.',
-      image: '/assets/images/products images/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg'
+      image: '/F.Assets/images/products/SS DAIPHGRAM VALVE CASTING/TPM-205.jpg'
     },
     {
       slug: 'ss-sight-glass-tc-end',
@@ -379,7 +375,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
       catStd: 'CLAMPS • 3A / BOROSILICATE',
       name: 'SS Sight Glass (TC End)',
       desc: '360-degree inline tubular sight glasses with Tri-Clamp ends for visual process flow.',
-      image: '/assets/images/products images/SS SLIGHT GLASS TC END/TPM-322.jpg'
+      image: '/F.Assets/images/products/SS SLIGHT GLASS TC END/TPM-322.jpg'
     }
   ];
 
@@ -462,7 +458,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
               {/* Realistic Indian Commercial Building Photo with Lotus Tubes Branding */}
               <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 shadow-inner">
                 <img
-                  src="/assets/images/company/lotus-mumbai-building.jpg"
+                  src="/F.Assets/images/company/lotus-mumbai-building.jpg"
                   alt="Lotus Tubes Headquarters — Jain Bhavan CHSL, Dr Bhajekar Ln, Girgaon, Mumbai 400004"
                   className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
                   loading="eager"
@@ -493,7 +489,6 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
               </div>
             </div>
 
-<<<<<<< HEAD
             {/* 2nd Div (Right): 3 Stacked Top Industries Cards (Scrolls smoothly alongside sticky 1st Div) */}
             <div className="lg:col-span-7 flex flex-col gap-5">
               {topThreeIndustries.map((ind, idx) => (
@@ -524,21 +519,6 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
                   </div>
                 </a>
               ))}
-=======
-            {/* Right Hero Visual — Real Studio Photograph */}
-            <div className="lg:col-span-6 flex items-center justify-center relative">
-              <div className="relative w-full max-w-[540px] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-white/5 backdrop-blur-sm group">
-                <img
-                  src="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
-                  alt="Lotus Tubes Stainless Steel Sanitary Pipes, Valves, and Fittings Studio Showcase"
-                  className="w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500"
-                  width="540"
-                  height="450"
-                  loading="eager"
-                />
-                <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/15 pointer-events-none" />
-              </div>
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
             </div>
           </div>
         </div>
@@ -555,7 +535,7 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
         {/* Atmospheric Industrial Backdrop */}
         <div
           className="absolute inset-0 pointer-events-none opacity-25 bg-cover bg-center"
-          style={{ backgroundImage: 'url(/assets/images/hero/home-slide-2.jpg)' }}
+          style={{ backgroundImage: 'url(/F.Assets/images/structure/home-slide-2.jpg)' }}
           aria-hidden="true"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#061A5A]/90 via-[#081D5B]/85 to-[#05143F]/95 pointer-events-none" />
@@ -879,13 +859,8 @@ export const HomeView = ({ onOpenEnquiry, onNotify }) => {
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-slate-100 max-w-[460px]">
                 <img
-<<<<<<< HEAD
-                  src="/assets/images/company/lotus-about-facility.jpg"
+                  src="/F.Assets/images/company/lotus-about-facility.jpg"
                   alt="Lotus Tubes Mumbai Sanitary Stainless Steel Warehouse & PMI Quality Lab"
-=======
-                  src="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
-                  alt="Lotus Tubes High Purity Sanitary Valves & Pipes Warehousing"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
                   className="w-full h-auto object-cover rounded-2xl"
                   width="460"
                   height="345"

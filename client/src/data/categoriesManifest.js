@@ -307,30 +307,18 @@ export const CATEGORIES_MANIFEST = [
     description: 'FDA 21 CFR 177.2600 and USP Class VI certified high-temperature elastomer seals.',
     viewAllLink: '/category/sanitary-gasket',
     primaryProductLink: '/product/silicone-tri-clamp-gasket',
-<<<<<<< HEAD
     heroImage: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
-=======
-    heroImage: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg',
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
     products: [
       {
         name: 'TC Clamp Gasket - EPDM / SILICON / PTFE / TEFLON',
         spec: 'Color Coded Flanged & Unflanged Tri-Clamp Gaskets (1/2" to 12")',
-<<<<<<< HEAD
         image: '/assets/images/products-studio/epdm-tri-clamp-gasket.png',
-=======
-        image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-377.jpg',
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         link: '/product/epdm-tri-clamp-gasket'
       },
       {
         name: 'Flange Gasket & Envelope Seals',
         spec: 'PTFE Envelope Gaskets for SMS, DIN & ANSI Flanged Pipe Lines',
-<<<<<<< HEAD
         image: '/assets/images/products-studio/ptfe-tri-clamp-gasket.png',
-=======
-        image: '/F.Assets/images/products/PIPEHOLDING CLAMP/TPM-376.jpg',
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         link: '/product/ptfe-tri-clamp-gasket'
       }
     ]
@@ -340,17 +328,6 @@ export const CATEGORIES_MANIFEST = [
     title: 'Customized Product',
     countBadge: '1 Product',
     description: 'Tailored sanitary fabrications engineered to client drawings and bespoke vessel requirements.',
-<<<<<<< HEAD
-    viewAllLink: '/category/customized-product',
-    primaryProductLink: '/product/ss-sanitary-pipe-spool',
-    heroImage: '/assets/images/products-studio/ss-sanitary-pipe-spool.png',
-    products: [
-      {
-        name: 'SS Sanitary Pipe Spools & Custom Fabrications',
-        spec: 'Drawing-Based Orbital TIG Welded Assemblies & Custom Sight Ports',
-        image: '/assets/images/products-studio/ss-sanitary-pipe-spool.png',
-        link: '/product/ss-sanitary-pipe-spool'
-=======
     viewAllLink: '/product/customize-products',
     primaryProductLink: '/product/customize-products',
     heroImage: '/F.Assets/images/products/CUSTOMIZE PRODUCTS/TPM-195.jpg',
@@ -360,7 +337,6 @@ export const CATEGORIES_MANIFEST = [
         spec: 'Custom SS 316L / 304 Fabrications, Multi-Port Manifolds & Sight Ports',
         image: '/F.Assets/images/products/CUSTOMIZE PRODUCTS/TPM-195.jpg',
         link: '/product/customize-products'
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
       }
     ]
   },

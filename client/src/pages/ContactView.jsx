@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { CONFIG } from '../data/siteData';
 import { apiService } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
@@ -166,12 +166,8 @@ export const ContactView = ({ onNotify }) => {
   return (
     <div>
       <PageHero
-<<<<<<< HEAD
         video="/assets/videos/heroes/page-contact.mp4"
-        image="/assets/images/hero/hero-contact-calling-team-office.jpg"
-=======
         image="/F.Assets/images/structure/hero-contact-calling-team-office.jpg"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         badge="Mumbai Sales & Sourcing Desk"
         title="Connect with Lotus Tubes Specialists"
         subtitle="Rapid RFQ Turnaround & Technical Sourcing Assistance"

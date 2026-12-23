@@ -48,37 +48,6 @@ export const AboutView = ({ onOpenEnquiry }) => {
   const [activePillar, setActivePillar] = useState(0);
 
   return (
-<<<<<<< HEAD
-    <div className="about-page-view">
-      {/* 1. Cinematic Architectural Hero */}
-      <PageHero
-        video="/assets/videos/heroes/page-about.mp4"
-        image="/assets/images/hero/hero-about-commercial-factory.jpg"
-        badge="Lotus Impex Division • Mumbai Central Stockhub"
-        title="Engineered for Sterile Purity. Built for Industrial Trust."
-        subtitle="Premier Stockist, Fabricator & Global Exporter of Stainless Steel Sanitary Piping Systems"
-        description="Operating from Girgaon, Mumbai, Lotus Tubes delivers high-integrity SS 304 and SS 316L sanitary tubes, orbital fittings, and hygienic valves to pharmaceutical manufacturers, biotech skids, and sanitary food plants across India and global export destinations."
-        stats={[
-          { value: 'Girgaon, Mumbai', label: 'Central Distribution Hub' },
-          { value: 'SS 316L / 304', label: 'Certified Metallurgy' },
-          { value: 'EN 10204 3.1', label: '100% Heat Traceability' },
-          { value: '24-48h', label: 'Rapid Dispatch Lead Time' }
-        ]}
-        actions={[
-          <button
-            key="rfq"
-            type="button"
-            onClick={() => onOpenEnquiry && onOpenEnquiry(null, 'Lotus Tubes Corporate Sourcing Consultation')}
-            className="btn btn--primary"
-          >
-            Consult Engineering Team &rarr;
-          </button>,
-          <a key="cat" href={localizePath('/products', currentLang)} className="btn btn--outline">
-            Explore 30+ Component Range
-          </a>
-        ]}
-      />
-=======
     <div className="about-page-view bg-[#EEF4FF] text-[#001B5E]">
       {/* 1. CINEMATIC HERO WITH 3-SECOND LOOPING FORWARD-MOTION DISPATCH BACKGROUND */}
       <section className="relative w-full overflow-hidden bg-[#001B5E] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/15">
@@ -100,7 +69,6 @@ export const AboutView = ({ onOpenEnquiry }) => {
             }}
           />
         </div>
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
 
         <div className="relative z-10 max-w-7xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono uppercase tracking-wider text-[#FF75B5] mb-5">

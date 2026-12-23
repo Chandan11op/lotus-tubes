@@ -1,23 +1,13 @@
-﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES_MANIFEST } from '../../data/categoriesManifest';
-<<<<<<< HEAD
 import { PRODUCTS, INDUSTRIES } from '../../data/siteData';
-=======
-import { INDUSTRIES, PRODUCTS } from '../../data/siteData';
-import { LOTUS_CATALOG, getIndustriesForProduct, toSiteProduct } from '../../data/design2Catalog';
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
 
 export const Navbar = ({ onToggleMobile }) => {
   const { t, currentLang, localizePath } = useLanguage();
   const { user, isAuthenticated } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
-
-  // Industries Dropdown State (Cascading Flyout just like Products)
-  const [isIndustriesOpen, setIsIndustriesOpen] = useState(false);
-  const [hoveredIndustrySlug, setHoveredIndustrySlug] = useState(null);
-  const industriesTimeoutRef = useRef(null);
 
   // Products Mega Dropdown State
   const [isProductsOpen, setIsProductsOpen] = useState(false);
@@ -26,7 +16,7 @@ export const Navbar = ({ onToggleMobile }) => {
 
   // Industries Mega Dropdown State
   const [isIndustriesOpen, setIsIndustriesOpen] = useState(false);
-  const [hoveredIndustryId, setHoveredIndustryId] = useState(INDUSTRIES[0]?.id || 'pharmaceutical');
+  const [hoveredIndustryId, setHoveredIndustryId] = useState(null);
   const industriesTimeoutRef = useRef(null);
 
   // Direct Inline Search Bar State
@@ -97,32 +87,6 @@ export const Navbar = ({ onToggleMobile }) => {
     navigateToUrl(targetUrl);
   };
 
-  const handleIndustriesHoverOpen = () => {
-    if (industriesTimeoutRef.current) clearTimeout(industriesTimeoutRef.current);
-    setIsIndustriesOpen(true);
-  };
-
-  const handleIndustriesHoverClose = () => {
-    industriesTimeoutRef.current = setTimeout(() => {
-      setIsIndustriesOpen(false);
-      setHoveredIndustrySlug(null);
-    }, 150);
-  };
-
-  const activeIndustry = hoveredIndustrySlug
-    ? INDUSTRIES.find((ind) => (ind.slug || ind.id) === hoveredIndustrySlug)
-    : null;
-
-  const activeIndustryProducts = useMemo(() => {
-    if (!hoveredIndustrySlug) return [];
-    const slugLower = hoveredIndustrySlug.toLowerCase();
-    const d2Matches = LOTUS_CATALOG.filter((item) =>
-      getIndustriesForProduct(item).some((s) => slugLower.includes(s) || s.includes(slugLower))
-    ).map(toSiteProduct);
-    if (d2Matches.length > 0) return d2Matches.slice(0, 12);
-    return PRODUCTS.slice(0, 8);
-  }, [hoveredIndustrySlug]);
-
   const handleProductHoverOpen = () => {
     if (productsTimeoutRef.current) clearTimeout(productsTimeoutRef.current);
     setIsIndustriesOpen(false);
@@ -145,10 +109,13 @@ export const Navbar = ({ onToggleMobile }) => {
   const handleIndustryHoverClose = () => {
     industriesTimeoutRef.current = setTimeout(() => {
       setIsIndustriesOpen(false);
+      setHoveredIndustryId(null);
     }, 150);
   };
 
-  const activeIndustry = INDUSTRIES.find((ind) => ind.id === hoveredIndustryId) || INDUSTRIES[0];
+  const activeIndustry = hoveredIndustryId
+    ? INDUSTRIES.find((ind) => ind.id === hoveredIndustryId) || null
+    : null;
   const activeIndustryProducts = useMemo(() => {
     if (!activeIndustry) return [];
     const ids = activeIndustry.products || [];
@@ -178,13 +145,8 @@ export const Navbar = ({ onToggleMobile }) => {
       }`}
       id="site-header"
     >
-<<<<<<< HEAD
       <div className="max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
         {/* 1. Brand Logo (Top Left — Increased Size) */}
-=======
-      <div className="max-w-[1360px] mx-auto px-4 lg:px-6 flex items-center justify-between gap-3">
-        {/* 1. Brand Logo (Left) */}
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         <a
           href={localizePath('/', currentLang)}
           className="flex items-center gap-3 shrink-0 group focus:outline-none"
@@ -194,19 +156,14 @@ export const Navbar = ({ onToggleMobile }) => {
             <img
               src="/F.Assets/images/brand/final-logo.png"
               alt="Lotus Tubes - Stainless Steel Sanitary Pipes, Fittings & Valves"
-<<<<<<< HEAD
               className="h-12 sm:h-14 lg:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
               width="250"
               height="64"
-=======
-              className="h-9 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
             />
           </div>
           <span className="sr-only">Lotus Tubes</span>
         </a>
 
-<<<<<<< HEAD
         {/* Scoped Center-Pop-Out & Glide-To-Position Keyframes for Navbar */}
         <style>{`
           @keyframes lotusNavPopGlide {
@@ -239,228 +196,18 @@ export const Navbar = ({ onToggleMobile }) => {
         {/* 2. Desktop Navigation (Center): Home, Industries, Products, About Us, News & Social, Contact Us */}
         <nav
           className="hidden xl:flex items-center justify-center flex-1 mx-2 gap-0.5 text-[13px] font-semibold tracking-normal text-slate-700"
-=======
-        {/* 2. Desktop Navigation (Center): [Home, Industries, Products, About Us, News and Social Activities, Contact Us] */}
-        <nav
-          className="hidden xl:flex items-center justify-center flex-1 mx-2 gap-0.5 text-[13.5px] font-semibold tracking-normal text-[#001B5E] whitespace-nowrap"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
           aria-label="Primary Navigation"
         >
           {/* 1st: Home pops in center -> moves to left next to logo */}
           <a
             href={localizePath('/', currentLang)}
-<<<<<<< HEAD
             style={{ '--nav-from-x': '230px', animationDelay: '0.05s' }}
             className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
-=======
-            className="px-2.5 py-1.5 rounded-lg text-[#001B5E] hover:text-[#D1005E] hover:bg-[#F3F7FF] transition-colors whitespace-nowrap"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
           >
             {t('nav_home', 'Home')}
           </a>
 
-<<<<<<< HEAD
           {/* 3rd: Industries pops in center -> moves next to Home (with Cascading Mega Dropdown) */}
-=======
-          {/* Industries (Cascading Flyout Between Home and Products) */}
-          <div
-            className="relative"
-            onMouseEnter={handleIndustriesHoverOpen}
-            onMouseLeave={handleIndustriesHoverClose}
-          >
-            <a
-              href={localizePath('/industries', currentLang)}
-              onClick={(e) => {
-                if (window.innerWidth >= 1280) {
-                  e.preventDefault();
-                  setIsIndustriesOpen((prev) => !prev);
-                }
-              }}
-              className={`px-2.5 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                isIndustriesOpen
-                  ? 'text-[#D1005E] bg-[#FCE7F3]/70 font-bold'
-                  : 'text-[#001B5E] hover:text-[#D1005E] hover:bg-[#F3F7FF]'
-              }`}
-              aria-haspopup="true"
-              aria-expanded={isIndustriesOpen}
-            >
-              <span>{t('nav_industries', 'Industries')}</span>
-              <svg
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  isIndustriesOpen ? 'rotate-180 text-[#D1005E]' : 'text-slate-400'
-                }`}
-                viewBox="0 0 10 6"
-                fill="none"
-              >
-                <path
-                  d="M1 1L5 5L9 1"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
-
-            {isIndustriesOpen && (
-              <div
-                className={`absolute top-full left-0 pt-2 transition-all duration-200 z-50 animate-fadeIn ${
-                  hoveredIndustrySlug ? 'w-[680px]' : 'w-[300px]'
-                } max-w-[95vw]`}
-                role="region"
-                aria-label="Industries We Serve"
-              >
-                <div className="bg-white border border-slate-200/90 rounded-2xl shadow-2xl overflow-hidden font-sans border-t-2 border-t-[#D1005E]">
-                  <div className="px-4 py-2.5 bg-[#001B5E] text-white flex items-center justify-between text-xs">
-                    <span className="font-bold tracking-wider uppercase text-[11px] text-slate-200 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#D1005E]" />
-                      {INDUSTRIES.length} Process Industries
-                    </span>
-                    <a
-                      href={localizePath('/industries', currentLang)}
-                      onClick={() => {
-                        setIsIndustriesOpen(false);
-                        setHoveredIndustrySlug(null);
-                      }}
-                      className="text-[#FF75B5] hover:text-white font-semibold text-[11px] flex items-center gap-1 transition-colors"
-                    >
-                      <span>All Industries</span>
-                      <span>→</span>
-                    </a>
-                  </div>
-
-                  <div className="flex min-h-[340px] max-h-[440px]">
-                    {/* Left: Industries List */}
-                    <div
-                      className={`${
-                        hoveredIndustrySlug ? 'w-[270px] border-r border-slate-200/80' : 'w-full'
-                      } bg-[#F7FAFF] p-2 space-y-0.5 overflow-y-auto shrink-0 transition-all`}
-                    >
-                      {INDUSTRIES.map((ind, idx) => {
-                        const slug = ind.slug || ind.id;
-                        const isSelected = slug === hoveredIndustrySlug;
-                        return (
-                          <button
-                            key={slug || idx}
-                            type="button"
-                            onMouseEnter={() => setHoveredIndustrySlug(slug)}
-                            onClick={() => {
-                              const targetLink = localizePath(`/industries/${slug}`, currentLang);
-                              setIsIndustriesOpen(false);
-                              setHoveredIndustrySlug(null);
-                              if (window.history && window.history.pushState) {
-                                window.history.pushState({}, '', targetLink);
-                                window.dispatchEvent(new PopStateEvent('popstate'));
-                              } else {
-                                window.location.href = targetLink;
-                              }
-                            }}
-                            className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-center justify-between cursor-pointer group ${
-                              isSelected
-                                ? 'bg-white text-[#D1005E] font-bold shadow-sm border border-pink-200/80'
-                                : 'text-[#001B5E] hover:bg-white/80 hover:text-[#D1005E] font-medium'
-                            }`}
-                          >
-                            <span className="flex items-center gap-2 truncate">
-                              <span
-                                className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-mono shrink-0 ${
-                                  isSelected
-                                    ? 'bg-[#D1005E] text-white font-bold'
-                                    : 'bg-[#E9F0FF] text-[#001B5E] group-hover:bg-[#D1005E] group-hover:text-white'
-                                }`}
-                              >
-                                {idx + 1}
-                              </span>
-                              <span className="truncate">{ind.name || ind.title}</span>
-                            </span>
-                            <span className="text-[11px] font-mono text-slate-400 group-hover:text-[#D1005E]">
-                              ›
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Right: Products Used in Hovered Industry */}
-                    {hoveredIndustrySlug && activeIndustry && (
-                      <div className="flex-1 p-4 bg-white flex flex-col justify-between overflow-y-auto animate-fadeIn">
-                        <div>
-                          <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                            <div>
-                              <span className="text-[10px] uppercase font-mono font-bold text-[#D1005E]">
-                                {activeIndustryProducts.length} MATCHING COMPONENTS
-                              </span>
-                              <h3 className="text-sm font-extrabold text-[#001B5E] leading-tight">
-                                {activeIndustry.name || activeIndustry.title}
-                              </h3>
-                            </div>
-                            <a
-                              href={localizePath(`/industries/${hoveredIndustrySlug}`, currentLang)}
-                              onClick={() => {
-                                setIsIndustriesOpen(false);
-                                setHoveredIndustrySlug(null);
-                              }}
-                              className="text-[11px] font-semibold text-[#001B5E] hover:text-[#D1005E] transition-colors"
-                            >
-                              Industry Page →
-                            </a>
-                          </div>
-
-                          <div className="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
-                            {activeIndustryProducts.map((prod) => (
-                              <a
-                                key={prod.id}
-                                href={localizePath(`/product/${prod.slug}`, currentLang)}
-                                onClick={() => {
-                                  setIsIndustriesOpen(false);
-                                  setHoveredIndustrySlug(null);
-                                }}
-                                className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F7FAFF] border border-transparent hover:border-slate-200 transition-all group cursor-pointer"
-                              >
-                                <div className="w-10 h-10 rounded-md bg-slate-50 border border-slate-200 p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
-                                  <img
-                                    src={prod.image}
-                                    alt={prod.name}
-                                    className="w-full h-full object-contain"
-                                    loading="lazy"
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <h4 className="text-xs font-semibold text-slate-800 group-hover:text-[#D1005E] truncate transition-colors leading-tight">
-                                    {prod.name}
-                                  </h4>
-                                  <p className="text-[10px] text-slate-400 truncate mt-0.5 font-normal">
-                                    {prod.standard} • {prod.sizeRange}
-                                  </p>
-                                </div>
-                              </a>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                          <span>SS 304 &amp; SS 316L • EN 10204 3.1</span>
-                          <a
-                            href={localizePath(`/industries/${hoveredIndustrySlug}`, currentLang)}
-                            onClick={() => {
-                              setIsIndustriesOpen(false);
-                              setHoveredIndustrySlug(null);
-                            }}
-                            className="text-[#D1005E] font-bold hover:underline"
-                          >
-                            View Industry Details →
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Products (Interactive Cascading Flyout Menu: Categories on Left, Products on Right) */}
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
           <div
             style={{ '--nav-from-x': '155px', animationDelay: '0.55s' }}
             className="lotus-nav-item relative z-50"
@@ -497,7 +244,9 @@ export const Navbar = ({ onToggleMobile }) => {
 
             {isIndustriesOpen && (
               <div
-                className="absolute top-full left-0 pt-2 w-[680px] max-w-[95vw] z-50 animate-fadeIn"
+                className={`absolute top-full left-0 pt-2 transition-all duration-200 z-50 animate-fadeIn ${
+                  hoveredIndustryId ? 'w-[680px]' : 'w-[300px]'
+                } max-w-[95vw]`}
                 role="region"
                 aria-label="8 Process Industries"
               >
@@ -519,7 +268,11 @@ export const Navbar = ({ onToggleMobile }) => {
 
                   <div className="flex min-h-[340px] max-h-[440px]">
                     {/* Left: 8 Process Industries */}
-                    <div className="w-[270px] border-r border-slate-200/80 bg-slate-50/90 p-2 space-y-0.5 overflow-y-auto shrink-0">
+                    <div
+                      className={`${
+                        hoveredIndustryId ? 'w-[270px] border-r border-slate-200/80' : 'w-full'
+                      } bg-slate-50/90 p-2 space-y-0.5 overflow-y-auto shrink-0 transition-all`}
+                    >
                       {INDUSTRIES.map((ind, idx) => {
                         const isSelected = ind.id === activeIndustry?.id;
                         return (
@@ -844,12 +597,8 @@ export const Navbar = ({ onToggleMobile }) => {
           {/* 6th: About Us pops in center -> stays in center */}
           <a
             href={localizePath('/about', currentLang)}
-<<<<<<< HEAD
             style={{ '--nav-from-x': '0px', animationDelay: '1.30s' }}
             className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
-=======
-            className="px-2.5 py-1.5 rounded-lg text-[#001B5E] hover:text-[#D1005E] hover:bg-[#F3F7FF] transition-colors whitespace-nowrap"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
           >
             {t('nav_about', 'About Us')}
           </a>
@@ -857,12 +606,8 @@ export const Navbar = ({ onToggleMobile }) => {
           {/* 4th: News & Social pops in center -> moves next to Contact Us */}
           <a
             href={localizePath('/news', currentLang)}
-<<<<<<< HEAD
             style={{ '--nav-from-x': '-135px', animationDelay: '0.80s' }}
             className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
-=======
-            className="px-2.5 py-1.5 rounded-lg text-[#001B5E] hover:text-[#D1005E] hover:bg-[#F3F7FF] transition-colors whitespace-nowrap"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
           >
             {t('nav_news_social', 'News & Social')}
           </a>
@@ -870,27 +615,16 @@ export const Navbar = ({ onToggleMobile }) => {
           {/* 2nd: Contact Us pops in center -> moves to opposite right side */}
           <a
             href={localizePath('/contact', currentLang)}
-<<<<<<< HEAD
             style={{ '--nav-from-x': '-230px', animationDelay: '0.30s' }}
             className="lotus-nav-item px-3 py-1.5 rounded-lg text-slate-800 hover:text-[#E93984] hover:bg-slate-50 transition-colors whitespace-nowrap"
-=======
-            className="px-2.5 py-1.5 rounded-lg text-[#001B5E] hover:text-[#D1005E] hover:bg-[#F3F7FF] transition-colors whitespace-nowrap"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
           >
             {t('nav_contact', 'Contact Us')}
           </a>
         </nav>
 
-<<<<<<< HEAD
         {/* 3. Action Controls (Right): Search Bar with Persistent Search Icon + Direct Filter Button + Profile Icon */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="relative w-48 sm:w-64 md:w-72" ref={searchContainerRef}>
-=======
-        {/* 3. Action Controls (Right): Direct Input Search Bar + Profile Icon + Mobile Toggle */}
-        <div className="flex items-center gap-3 ml-auto pl-2 shrink-0">
-          {/* Direct Search Bar in Navbar */}
-          <div className="relative w-40 sm:w-48 lg:w-56" ref={searchContainerRef}>
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               {/* Persistent Search Icon (Always visible even when input is focused/clicked) */}
               <span

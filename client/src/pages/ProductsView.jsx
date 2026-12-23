@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { CATEGORIES, INDUSTRIES, PRODUCTS } from '../data/siteData';
 import { CATEGORIES_MANIFEST } from '../data/categoriesManifest';
 import { LOTUS_CATALOG, getIndustriesForProduct, toSiteProduct } from '../data/design2Catalog';
@@ -107,12 +107,8 @@ export const ProductsView = ({ onOpenEnquiry }) => {
     <>
       {/* Cinematic Catalogue Hero Banner */}
       <PageHero
-<<<<<<< HEAD
         video="/assets/videos/heroes/page-products.mp4"
-        image="/assets/images/hero/hero-products-warehouse-logistics.jpg"
-=======
         image="/F.Assets/images/structure/hero-products-warehouse-logistics.jpg"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
         badge="Certified B2B Procurement Catalogue"
         title="Stainless Steel Sanitary Product Catalogue"
         subtitle="Engineered for High-Purity Pharmaceutical & Hygienic Process Lines"

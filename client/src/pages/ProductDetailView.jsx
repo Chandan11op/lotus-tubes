@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { PRODUCTS, CONFIG } from '../data/siteData';
 import { LOTUS_CATALOG, toSiteProduct } from '../data/design2Catalog';
 import { useLanguage } from '../context/LanguageContext';
@@ -330,7 +330,6 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
             >
               {/* Subtle Lotus Tubes Transparent Watermark */}
               <div
-<<<<<<< HEAD
                 className="absolute inset-0 pointer-events-none opacity-25 bg-center bg-no-repeat"
                 style={{
                   backgroundImage: 'url(/transparent.png)',
@@ -342,9 +341,6 @@ export const ProductDetailView = ({ slug, onOpenEnquiry }) => {
               {/* Clean Product Stage (No Header/Footer Template) */}
               <div
                 className="absolute inset-6 flex items-center justify-center pointer-events-auto z-10"
-=======
-                className="absolute inset-x-[8%] top-[23%] bottom-[19%] flex items-center justify-center pointer-events-auto img-protect-wrap"
->>>>>>> 353510a61348fdc066c5419ea065bd639aa87f07
                 onClick={() => setIsLightboxOpen(true)}
                 onContextMenu={(e) => e.preventDefault()}
                 title="Click to expand high-resolution photograph"
