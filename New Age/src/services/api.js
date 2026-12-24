@@ -176,6 +176,17 @@ export const apiService = {
     return res;
   },
 
+  async googleAuth(payload) {
+    const res = await request('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    if (res?.data?.token && res?.data?.user) {
+      setAuthData(res.data.token, res.data.user);
+    }
+    return res;
+  },
+
   async loginStaff(credentials) {
     const res = await request('/auth/staff/login', {
       method: 'POST',

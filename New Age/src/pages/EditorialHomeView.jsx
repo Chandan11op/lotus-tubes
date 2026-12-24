@@ -147,7 +147,9 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
 
   const trackRef = useRef(null);
   const sceneRef = useRef(null);
-  const videoRef = useRef(null);
+  const disciplineProgressRef = useRef(0);
+  const discStageRef = useRef(0);
+  const discLogoActiveRef = useRef(false);
   const giantRef = useRef(null);
   const stripRef = useRef(null);
   const kmhRef = useRef(null);
@@ -160,6 +162,8 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
   const scrollCueRef = useRef(null);
 
   const [heroChapterIdx, setHeroChapterIdx] = useState(0);
+  const [discStageIdx, setDiscStageIdx] = useState(0);
+  const [discLogoActive, setDiscLogoActive] = useState(false);
   const [stageOpacity, setStageOpacity] = useState(1);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia
@@ -193,7 +197,6 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
     const hzEl = hzRef.current;
     const trackEl = trackRef.current;
     const sceneEl = sceneRef.current;
-    const videoEl = videoRef.current;
     const giantEl = giantRef.current;
     const stripEl = stripRef.current;
     const kmhEl = kmhRef.current;
@@ -250,17 +253,7 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       const u = land ? vh / 430 : hp ? Math.min(vw / 430, 1.4) : Math.min(vw / 1440, vh / 960);
       rootEl.style.setProperty('--u', `${u}px`);
 
-      const edge = hp ? 0.50 * vh : 0.56 * vh;
-      const navClear = hp ? 58 : 68;
-      if (videoEl) {
-        const padX = hp ? 4 : Math.round(vw * 0.015);
-        Object.assign(videoEl.style, {
-          width: `${vw - padX * 2}px`,
-          height: `${Math.max(220, edge - navClear - 8)}px`,
-          left: `${padX}px`,
-          top: `${navClear + 4}px`,
-        });
-      }
+      const edge = hp ? 0.60 * vh : 0.63 * vh;
       sceneEl.style.setProperty('--edge-px', `${edge}px`);
       sceneEl.style.setProperty('--line', `${edge}px`);
 
@@ -359,37 +352,26 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       });
     };
 
-    let cur = 0;
-    let seeking = false;
-    const onSeeking = () => {
-      seeking = true;
-    };
-    const onSeeked = () => {
-      seeking = false;
-    };
-    videoEl?.addEventListener('seeking', onSeeking);
-    videoEl?.addEventListener('seeked', onSeeked);
-
     const scrub = (y) => {
       const local = y - trackTop;
       const q = clamp(local / (A * vh));
-      const dur = videoEl?.duration || 4.0;
-      const target = q * Math.max(0.1, dur - 1 / 48);
-      cur += (target - cur) * 0.2;
-      if (
-        videoEl &&
-        videoEl.readyState >= 1 &&
-        !seeking &&
-        Math.abs(videoEl.currentTime - cur) > 1 / 45
-      ) {
-        try {
-          videoEl.currentTime = cur;
-        } catch {
-          // Ignore seek constraints while buffering
-        }
+      disciplineProgressRef.current = q;
+
+      const nextDiscStage = q < 0.28 ? 0 : q < 0.56 ? 1 : q < 0.82 ? 2 : 3;
+      if (nextDiscStage !== discStageRef.current) {
+        discStageRef.current = nextDiscStage;
+        setDiscStageIdx(nextDiscStage);
       }
-      sceneEl.style.setProperty('--ph', q >= 0.92 ? '1' : '0');
+
+      const logoNow = q >= 0.58;
+      if (logoNow !== discLogoActiveRef.current) {
+        discLogoActiveRef.current = logoNow;
+        setDiscLogoActive(logoNow);
+      }
+
+      sceneEl.style.setProperty('--ph', q >= 0.88 ? '1' : '0');
       const r = clamp((local - A * vh) / (B * vh));
+      sceneEl.dataset.cardsScroll = r > 0.04 ? '1' : '0';
       const pad = Math.min(64, vw * 0.05);
       const startX = pad;
       const endX = Math.min(startX, -(stripW - vw + pad));
@@ -599,8 +581,6 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       if (rafId) cancelAnimationFrame(rafId);
       if (entTimer) clearTimeout(entTimer);
       window.removeEventListener('resize', layout);
-      videoEl?.removeEventListener('seeking', onSeeking);
-      videoEl?.removeEventListener('seeked', onSeeked);
       observers.forEach((o) => o.disconnect());
     };
   }, [reducedMotion]);
@@ -713,9 +693,8 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
                       type="button"
                       role="tab"
                       aria-selected={heroChapterIdx === idx}
-                      className={`le-hero-chap-btn le-mono ${heroChapterIdx === idx ? 'is-active' : ''} ${
-                        idx < heroChapterIdx ? 'is-done' : ''
-                      }`}
+                      className={`le-hero-chap-btn le-mono ${heroChapterIdx === idx ? 'is-active' : ''} ${idx < heroChapterIdx ? 'is-done' : ''
+                        }`}
                       onClick={() => scrollToHeroProgress(chap.targetProgress)}
                     >
                       <span>{String(idx + 1).padStart(2, '0')}</span>
@@ -802,11 +781,14 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
         </div>
       </section>
 
-      {/* SECTION 3: SCROLL-SCRUBBED VIDEO & HORIZONTAL DISCIPLINES */}
+      {/* SECTION 3: SCROLL-SCRUBBED PIPE FLOW & HORIZONTAL DISCIPLINES */}
       <ScrollScrubTrack
         trackRef={trackRef}
         sceneRef={sceneRef}
-        videoRef={videoRef}
+        progressRef={disciplineProgressRef}
+        activeStageIdx={discStageIdx}
+        logoActive={discLogoActive}
+        reducedMotion={reducedMotion}
         giantRef={giantRef}
         stripRef={stripRef}
         kmhRef={kmhRef}

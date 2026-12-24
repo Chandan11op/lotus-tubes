@@ -1,15 +1,17 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Menu, Search, X, ArrowUpRight } from 'lucide-react';
 import { CONFIG } from '../../data/siteData';
+import { LOTUS_CATALOG, resolveDesign2Img } from '../../data/design2Catalog';
+import { useAuth } from '../../context/AuthContext';
 
 const TOP_NAV_SECTIONS = [
   { id: 'about', label: 'About', href: '#about' },
   { id: 'services', label: 'Disciplines', href: '#services' },
   { id: 'group', label: 'Group', href: '#group' },
-  { id: 'catalogue', label: 'Catalogue', href: '#catalogue' },
+  { id: 'catalogue', label: 'Products', href: '#catalogue' },
   { id: 'industries', label: 'Industries', href: '#industries' },
-  { id: 'contact', label: 'Mumbai Desk', href: '#contact' },
+  { id: 'contact', label: 'Contact Us', href: '#contact' },
 ];
 
 const DRAWER_LINKS = [
@@ -23,15 +25,23 @@ const DRAWER_LINKS = [
   { label: 'Quality & MTC Docs', href: '/quality' },
   { label: 'About Lotus Tubes', href: '/about' },
   { label: 'Request Formal Quote', href: '/quote' },
-  { label: 'Contact Mumbai Desk', href: '/contact' },
+  { label: 'Contact Us', href: '/contact' },
 ];
 
-export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
+export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
+  const { user, isAuthenticated, isStaff } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
   const [hoveredSection, setHoveredSection] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Expandable Inline Navbar Search
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchWrapRef = useRef(null);
+  const searchInputRef = useRef(null);
+
   const reducedMotion = useReducedMotion();
   const pillId = useId();
 
@@ -59,23 +69,55 @@ export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
     window.addEventListener('resize', updateScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      window.removeEventListener('resize', updateScroll, { passive: true });
     };
   }, []);
 
-  // Keyboard ergonomics per Web Interface Guidelines (Ctrl/Cmd+K Search, Escape Drawer)
+  // Focus input when inline search bar expands
+  useEffect(() => {
+    if (searchOpen) {
+      const timer = setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [searchOpen]);
+
+  // Close search on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Keyboard ergonomics (Ctrl/Cmd+K expands navbar search, Escape closes search/drawer)
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        onOpenSearch?.();
-      } else if (e.key === 'Escape' && drawerOpen) {
-        setDrawerOpen(false);
+        setSearchOpen(true);
+      } else if (e.key === 'Escape') {
+        if (searchOpen) setSearchOpen(false);
+        if (drawerOpen) setDrawerOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [drawerOpen, onOpenSearch]);
+  }, [drawerOpen, searchOpen]);
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return LOTUS_CATALOG.filter((item) => {
+      const hay = `${item.title} ${item.cat} ${item.std} ${item.finish} ${item.sizes} ${item.desc}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 6);
+  }, [searchQuery]);
 
   const scrollToSection = (e, targetSelector, id) => {
     e.preventDefault();
@@ -100,6 +142,32 @@ export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
     }
   };
 
+  const navigateTarget = (url) => {
+    setSearchOpen(false);
+    setSearchQuery('');
+    if (onNavigate) {
+      onNavigate(url);
+    } else if (window.history && window.history.pushState) {
+      window.history.pushState({}, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    } else {
+      window.location.href = url;
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    const targetUrl = q ? `/products?search=${encodeURIComponent(q)}` : '/products';
+    navigateTarget(targetUrl);
+  };
+
+  const profileHref = isAuthenticated
+    ? isStaff
+      ? '#crm/dashboard'
+      : '#account'
+    : '#login';
+
   const highlightedId = hoveredSection || activeSection;
 
   return (
@@ -113,7 +181,6 @@ export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
             aria-label="Lotus Tubes — Back to top"
           >
             <img src="/F.Assets/images/brand/final-logo.png" alt="Lotus Tubes" />
-            <span className="le-topbar-meta le-mono">SS 304 · 316L</span>
           </a>
 
           {/* Center Nav with Motion-Primitives shared layoutId sliding pill */}
@@ -154,18 +221,115 @@ export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
             })}
           </nav>
 
-          {/* Right Action Cluster: Search (⌘K), Request RFQ CTA, Index Drawer */}
+          {/* Right Action Cluster: Expandable Search Bar, Request RFQ CTA, User Profile Icon */}
           <div className="le-topbar-actions">
-            <button
-              type="button"
-              className="le-menu-pill le-search-trigger"
-              onClick={onOpenSearch}
-              aria-label="Search stainless steel products (Ctrl+K)"
-            >
-              <Search size={13} aria-hidden="true" />
-              <span className="le-hide-sm">Search</span>
-              <kbd className="le-kbd" aria-hidden="true">⌘K</kbd>
-            </button>
+            <div className={`le-nav-search-wrap ${searchOpen ? 'is-expanded' : ''}`} ref={searchWrapRef}>
+              {!searchOpen ? (
+                <button
+                  type="button"
+                  className="le-menu-pill le-search-trigger"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Search stainless steel products"
+                >
+                  <Search size={14} aria-hidden="true" />
+                  <span className="le-hide-sm">Search</span>
+                </button>
+              ) : (
+                <form className="le-nav-search-form" onSubmit={handleSearchSubmit} role="search">
+                  <Search size={14} className="le-nav-search-icon" aria-hidden="true" />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search SS 316L, pipes, valves..."
+                    className="le-nav-search-input"
+                    aria-label="Search stainless steel products"
+                  />
+                  <button
+                    type="button"
+                    className="le-nav-search-close"
+                    onClick={() => {
+                      if (searchQuery) {
+                        setSearchQuery('');
+                        searchInputRef.current?.focus();
+                      } else {
+                        setSearchOpen(false);
+                      }
+                    }}
+                    aria-label={searchQuery ? 'Clear search text' : 'Close search bar'}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                </form>
+              )}
+
+              {/* Live Dropdown Results below expanded search bar */}
+              <AnimatePresence>
+                {searchOpen && searchQuery.trim().length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.16 }}
+                    className="le-nav-search-dropdown"
+                    role="listbox"
+                    aria-label="Matching sanitary products"
+                  >
+                    <div className="le-nav-search-dd-head le-mono">
+                      <span>Matching Products ({searchMatches.length})</span>
+                      <span>Enter ↵</span>
+                    </div>
+
+                    {searchMatches.length > 0 ? (
+                      <div className="le-nav-search-dd-list">
+                        {searchMatches.map((item) => {
+                          const imgSrc = item.images?.length
+                            ? resolveDesign2Img(item.images[0])
+                            : '/F.Assets/images/brand/final-logo.png';
+                          return (
+                            <a
+                              key={item.id}
+                              href={`/product/${item.id}`}
+                              className="le-nav-search-dd-item"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigateTarget(`/product/${item.id}`);
+                              }}
+                            >
+                              <img src={imgSrc} alt={item.title} className="le-nav-search-dd-thumb" loading="lazy" />
+                              <div className="le-nav-search-dd-meta">
+                                <div className="le-nav-search-dd-title">{item.title}</div>
+                                <div className="le-nav-search-dd-sub le-mono">
+                                  {item.std} · {item.sizes}
+                                </div>
+                              </div>
+                              <ArrowUpRight size={14} className="le-nav-search-dd-arrow" aria-hidden="true" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="le-nav-search-dd-empty">
+                        No exact matches for "{searchQuery}". Try SS 316L, Tri-Clamp, Elbow, or Valve.
+                      </div>
+                    )}
+
+                    <a
+                      href={`/products?search=${encodeURIComponent(searchQuery.trim())}`}
+                      className="le-nav-search-dd-footer le-mono"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTarget(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+                      }}
+                    >
+                      <span>View all in Products Catalogue</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <button
               type="button"
@@ -176,15 +340,33 @@ export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
               <ArrowUpRight size={13} aria-hidden="true" />
             </button>
 
+            <a
+              href={profileHref}
+              id="nav-user-profile-btn"
+              className={`le-profile-pill ${isAuthenticated ? 'is-authenticated' : ''}`}
+              title={isAuthenticated ? `Account: ${user?.name || 'Signed In'}` : 'Sign In / Create Account'}
+              aria-label={isAuthenticated ? `User Account (${user?.name || 'Signed In'})` : 'Sign In or Create Account'}
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.hash = profileHref.replace(/^#/, '');
+              }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              {isAuthenticated && <span className="le-profile-dot" aria-hidden="true" />}
+            </a>
+
+            {/* Mobile-only navigation drawer toggle (hidden on desktop >= 1081px) */}
             <button
               type="button"
-              className="le-menu-pill"
+              className="le-menu-pill le-mobile-menu-btn"
               onClick={() => setDrawerOpen(true)}
-              aria-label="Open full site navigation index"
+              aria-label="Open navigation menu"
               aria-expanded={drawerOpen}
             >
-              <Menu size={14} aria-hidden="true" />
-              <span className="le-hide-xs">Index</span>
+              <Menu size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -231,18 +413,18 @@ export const EditorialNav = ({ onOpenSearch, onOpenEnquiry, onNavigate }) => {
                 justifyContent: 'space-between',
                 gap: '24px',
               }}
-              aria-label="Full site index"
+              aria-label="Mobile site navigation"
               onClick={(e) => e.stopPropagation()}
             >
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
                   <span className="le-mono" style={{ fontSize: '11px', letterSpacing: '0.12em', color: '#2f63ff' }}>
-                    LOTUS TUBES · INDEX
+                    LOTUS TUBES · NAVIGATION
                   </span>
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
-                    aria-label="Close navigation index"
+                    aria-label="Close navigation menu"
                     style={{
                       width: '36px',
                       height: '36px',

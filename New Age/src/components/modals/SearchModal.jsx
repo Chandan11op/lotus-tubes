@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { PRODUCTS, CATEGORIES } from '../../data/siteData';
 import { filterAndSearchProducts } from '../../utils/productSearch';
 
@@ -78,7 +78,7 @@ export const SearchModal = ({ isOpen, onClose }) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl bg-surface-container-low rounded-2xl shadow-2xl border border-surface-container-high overflow-hidden flex flex-col max-h-[85vh] font-body-md text-on-surface">
+      <div className="w-full max-w-3xl bg-surface-container-low rounded-2xl shadow-2xl border border-surface-container-high overflow-hidden flex flex-col max-h-[85vh] font-body-md text-on-surface">
         {/* Header Search Input */}
         <div className="p-4 sm:p-5 border-b border-surface-container-high flex items-center gap-3 bg-surface-container-lowest">
           <span className="text-primary-container text-lg">🔍</span>

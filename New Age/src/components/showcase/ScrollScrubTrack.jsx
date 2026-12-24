@@ -1,4 +1,29 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { DisciplineFlowCanvas } from './DisciplineFlowCanvas';
+
+const COMPANY_STAGES = [
+  {
+    kicker: '01 / 04 · EST. 1989 · GIRGAON, MUMBAI',
+    title: 'A Division of Lotus Impex',
+    body: 'Supplying SS 304 and SS 316L stainless steel sanitary pipes, tubes, fittings, and hygienic valves from Mumbai to process plants worldwide.',
+  },
+  {
+    kicker: '02 / 04 · METALLURGICAL TRACEABILITY',
+    title: 'Every Heat Verified',
+    body: 'Every grade, wall thickness, EP or MP surface finish, and EN 10204 3.1 Material Test Certificate is confirmed against each requirement.',
+  },
+  {
+    kicker: '03 / 04 · ZERO DEAD-LEG FLOW',
+    title: 'Engineered for Sterile Lines',
+    body: 'Concentric Tri-Clamp ferrules and smooth internal bores built for pharmaceutical, biotechnology, dairy, food, brewery, and water systems.',
+  },
+  {
+    kicker: '04 / 04 · ONE HYGIENIC STANDARD',
+    title: 'Lotus Tubes',
+    body: 'One Mumbai supply desk uniting 39+ sanitary component families, responsive technical coordination, and reliable domestic & export dispatch.',
+  },
+];
 
 const DISCIPLINES = [
   {
@@ -74,29 +99,54 @@ const DISCIPLINES = [
 export const ScrollScrubTrack = ({
   trackRef,
   sceneRef,
-  videoRef,
+  progressRef,
+  activeStageIdx = 0,
+  logoActive = false,
+  reducedMotion = false,
   giantRef,
   stripRef,
   kmhRef,
   onNavigate,
 }) => {
+  const stage = COMPANY_STAGES[activeStageIdx] || COMPANY_STAGES[0];
+
   return (
     <section className="le-track" id="services" ref={trackRef} aria-label="Sanitary Flow Disciplines">
-      <div className="le-scene" ref={sceneRef}>
-        <video
-          ref={videoRef}
-          muted
-          playsInline
-          preload="auto"
-          poster="/assets/images/company/lotus-sanitary-flow-poster.jpg"
-          src="/assets/videos/heroes/lotus-sanitary-flow.mp4"
+      <div className={`le-scene ${logoActive ? 'is-logo-active' : ''}`} ref={sceneRef}>
+        {/* Full-screen background pipe joining + zoom + shining Lotus Tubes logo */}
+        <DisciplineFlowCanvas
+          progressRef={progressRef}
+          reducedMotion={reducedMotion}
         />
+
+        {/* Foreground Giant Watermark (ahead of background animation, lightens when logo shines) */}
         <div className="le-giant" ref={giantRef} aria-hidden="true">
           Sanitary flow
         </div>
+
         <div className="le-speed" aria-live="off">
           <span ref={kmhRef}>00</span> FLOW/S
         </div>
+
+        {/* Top Company Narrative Above the Center Pipe — Changes on Scroll */}
+        <div className="le-disc-story" aria-live="polite">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeStageIdx}
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+              className="le-disc-story-inner"
+            >
+              <span className="le-disc-kicker le-mono">{stage.kicker}</span>
+              <h2 className="le-disc-title">{stage.title}</h2>
+              <p className="le-disc-body">{stage.body}</p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Lower Equal-Line Disciplines Band Below the Center Pipe */}
         <div className="le-band">
           <div className="le-strip" ref={stripRef}>
             <div className="le-lead">

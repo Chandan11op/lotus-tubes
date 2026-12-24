@@ -37,6 +37,7 @@ import NewsSocialView from './pages/NewsSocialView';
 import PrivacyPolicyView from './pages/PrivacyPolicyView';
 import TermsView from './pages/TermsView';
 import CRMView from './pages/crm/CRMView';
+import AuthView from './pages/AuthView';
 import CustomerAccountView from './pages/CustomerAccountView';
 import NotFoundView from './pages/NotFoundView';
 import { PRODUCTS } from './data/siteData';
@@ -356,7 +357,8 @@ export const App = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const isCRM = route === 'crm' || route === 'login' || route === 'register';
+  const isAuthRoute = route === 'login' || route === 'register';
+  const isCRM = route === 'crm';
 
   const handleOpenEnquiry = (product, productName) => {
     if (typeof product === 'string') {
@@ -391,11 +393,19 @@ export const App = () => {
     <div id="app" className={`app-root ${isRTL ? 'app-root--rtl' : ''}`}>
         {/* Top Viewport Route Transition Indicator */}
         <RouteProgressBar isNavigating={isNavigating} />
-        {isCRM ? (
+        {isAuthRoute ? (
+          <AuthView
+            initialMode={param === 'staff' ? 'staff' : 'customer'}
+            initialRegister={route === 'register'}
+            onNotify={addToast}
+            onNavigate={navigateClientRoute}
+          />
+        ) : isCRM ? (
           <CRMView
-            subroute={route === 'register' ? 'register' : (param || (route === 'login' ? 'login' : 'dashboard'))}
+            subroute={param || 'dashboard'}
             onNotify={addToast}
             onOpenQuickEnquiry={handleOpenEnquiry}
+            onNavigate={navigateClientRoute}
           />
         ) : (
           <div id="public-shell" className="public-shell">
@@ -511,7 +521,7 @@ export const App = () => {
         )}
 
         {/* Floating Typography Preview Launcher (Subpages only when enabled) */}
-        {showTypographyPreview && !isCRM && !isEditorialHome && !enquiryProduct && (
+        {showTypographyPreview && !isCRM && !isAuthRoute && !isEditorialHome && !enquiryProduct && (
           <div
             id="floating-typography-launcher"
             style={{
@@ -559,7 +569,7 @@ export const App = () => {
         <Toast toasts={toasts} onDismiss={dismissToast} />
 
         {/* Floating Customer Help Widgets (Strictly Public Website Pages Only — Hidden on Login, Register, CRM & when Quotation Modal is Open) */}
-        {!isCRM && !enquiryProduct && (
+        {!isCRM && !isAuthRoute && !enquiryProduct && (
           <>
             <FloatingWhatsApp />
             <ChatWithUs />

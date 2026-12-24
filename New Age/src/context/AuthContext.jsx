@@ -53,6 +53,20 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithGoogle = async (googlePayload) => {
+    setLoading(true);
+    try {
+      const res = await apiService.googleAuth(googlePayload);
+      const u = res?.data?.user || res?.user;
+      const t = res?.data?.token || res?.token;
+      setUser(u);
+      setToken(t);
+      return { success: true, user: u, token: t, data: res?.data };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const loginStaff = async (credentials) => {
     setLoading(true);
     try {
@@ -84,6 +98,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     loginCustomer,
     registerCustomer,
+    loginWithGoogle,
     loginStaff,
     logout
   };
