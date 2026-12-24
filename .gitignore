@@ -6,6 +6,8 @@ Lotus Tubes.txt
 server/node_modules
 client/node_modules
 client/dist
+New Age/node_modules
+New Age/dist
 
 # Environment configuration
 server/.env
@@ -15,6 +17,9 @@ server/.env*.local
 client/.env
 client/.env.local
 client/.env*.local
+New Age/.env
+New Age/.env.local
+New Age/.env*.local
 # Catalogue assets, source PDFs, and HTMLs (keep only generated PDF folders)
 client/catalogue/*
 !client/catalogue/catalogues-print/
