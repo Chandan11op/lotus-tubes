@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SupplyGlobeCanvas } from '../components/showcase/SupplyGlobeCanvas';
+import { HeroAssemblyCanvas, HERO_FRAME_COUNT } from '../components/showcase/HeroAssemblyCanvas';
 import { ScrollScrubTrack } from '../components/showcase/ScrollScrubTrack';
 import { GroupMotionSequence } from '../components/showcase/GroupMotionSequence';
 import { ShowcaseCatalogueSection } from '../components/showcase/ShowcaseCatalogueSection';
@@ -31,6 +31,52 @@ const STATS_ITEMS = [
   { to: 12, fmt: 'i', suf: '+', label: 'Priority domestic & international export markets' },
   { fmt: 'raw', display: '3.1', label: 'EN 10204 material test traceability per supply' },
 ];
+
+const HERO_CHAPTERS = [
+  {
+    id: 'exploded',
+    step: '01 / 04 · Exploded Anatomy',
+    shortLabel: 'Anatomy',
+    targetProgress: 0.0,
+    over: 'One hygienic standard',
+    lines: ['Every weld', 'of the', 'line'],
+    lede: 'SS 304 and SS 316L sanitary pipes, Tri-Clamp fittings and hygienic valves — supplied from Mumbai with EN 10204 3.1 traceability.',
+  },
+  {
+    id: 'cavity-seal',
+    step: '02 / 04 · PTFE Cavity & Core',
+    shortLabel: 'Sealing',
+    targetProgress: 0.34,
+    over: 'Zero dead-leg engineering',
+    lines: ['Precision', 'cavity', 'sealing'],
+    lede: 'Virgin PTFE cavity-filled seats lock around a mirror-finished SS 316L full-bore ball — eliminating entrapment zones across CIP/SIP cycles.',
+  },
+  {
+    id: 'clean-bore',
+    step: '03 / 04 · 360° Clean Bore',
+    shortLabel: 'Full Bore',
+    targetProgress: 0.64,
+    over: 'Blowout-proof hygienic flow',
+    lines: ['True', 'full-bore', 'purity'],
+    lede: 'Concentric Tri-Clamp ferrules align cleanly with Ra ≤ 0.38 µm internal polish and lockable lever actuation for uninterrupted sterile flow.',
+  },
+  {
+    id: 'assembled',
+    step: '04 / 04 · Assembled & Tested',
+    shortLabel: 'Verified',
+    targetProgress: 0.96,
+    over: 'Ready for cleanroom service',
+    lines: ['Built for', 'sterile', 'lines'],
+    lede: 'Every 3-piece sanitary ball valve, pipe and fitting ships from our Mumbai desk pressure-tested with heat-number MTR documentation.',
+  },
+];
+
+const getChapterForProgress = (p) => {
+  if (p < 0.25) return 0;
+  if (p < 0.52) return 1;
+  if (p < 0.78) return 2;
+  return 3;
+};
 
 const formatMetric = (v, f) => {
   if (f === 'd2') return v.toFixed(2);
@@ -106,9 +152,15 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
   const stripRef = useRef(null);
   const kmhRef = useRef(null);
 
-  const globeMetricsRef = useRef({ ox: 0, oy: 0, s: 1, w: 0, h: 0, dpr: 1, label: 12.5 });
-  const heroERef = useRef(1);
-  const [globeOpacity, setGlobeOpacity] = useState(1);
+  const heroProgressRef = useRef(0);
+  const heroChapterRef = useRef(0);
+  const scrubDistRef = useRef(2600);
+  const frameBarRef = useRef(null);
+  const frameReadoutRef = useRef(null);
+  const scrollCueRef = useRef(null);
+
+  const [heroChapterIdx, setHeroChapterIdx] = useState(0);
+  const [stageOpacity, setStageOpacity] = useState(1);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -158,6 +210,8 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
     let giantW = 0;
     let trackTop = 0;
     let hwrapH = 0;
+    let scrubDist = 0;
+    let exitDist = 0;
     let stickyMode = false;
     let entering = !reducedMotion;
 
@@ -181,41 +235,16 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
         const short = vh < 520;
         const uc = Math.min(vw / 1440, short ? Math.max(vh / 900, 0.6) : vh / 900);
         rootEl.style.setProperty('--uc', `${uc}px`);
-        const fh = 900 * uc;
-        if (hfEl) hfEl.style.top = `${Math.max(0, (vh - fh) / 2)}px`;
-        heroEl.style.height = short
-          ? `${Math.max(vh, fh, (copyEl?.offsetTop || 0) + (copyEl?.offsetHeight || 0) + 28)}px`
-          : '';
-        const hh = short ? heroEl.offsetHeight : vh;
-        const uv = Math.max(vw / 1440, hh / 900);
+        if (hfEl) hfEl.style.top = '';
+        heroEl.style.height = '';
         rootEl.classList.toggle('sticky', !short);
-        if (gwrapEl) gwrapEl.style.cssText = 'position:absolute;inset:0';
-        globeMetricsRef.current = {
-          ox: vw - 1440 * uv,
-          oy: Math.min(0, (hh - 900 * uv) / 2),
-          s: uv,
-          w: gwrapEl?.clientWidth || vw,
-          h: gwrapEl?.clientHeight || hh,
-          dpr: Math.min(window.devicePixelRatio || 1, 2),
-          label: 12.5 * uv,
-        };
+        if (gwrapEl) gwrapEl.style.cssText = '';
         rootEl.style.setProperty('--us', `${vw / 1440}px`);
       } else {
         rootEl.classList.remove('sticky');
         heroEl.style.height = '';
         if (hfEl) hfEl.style.top = '';
         if (gwrapEl) gwrapEl.style.cssText = '';
-        rootEl.style.setProperty('--gh', `${vw * 0.98}px`);
-        const up = (vw * 1.25) / 800;
-        globeMetricsRef.current = {
-          ox: vw - 1440 * up,
-          oy: 16 - 130 * up,
-          s: up,
-          w: gwrapEl?.clientWidth || vw,
-          h: gwrapEl?.clientHeight || vw * 0.98,
-          dpr: Math.min(window.devicePixelRatio || 1, 2),
-          label: Math.max(9.5, 12.5 * up),
-        };
       }
 
       const u = land ? vh / 430 : hp ? Math.min(vw / 430, 1.4) : Math.min(vw / 1440, vh / 960);
@@ -244,14 +273,14 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       if (!stickyMode) {
         heroEl.style.visibility = '';
       }
+      const scrubVh = stickyMode ? 3.2 : 2.2;
+      const exitVh = stickyMode ? 1.0 : 1.0;
+      scrubDist = scrubVh * vh;
+      exitDist = exitVh * vh;
+      scrubDistRef.current = scrubDist;
+      hwrapH = scrubDist + exitDist;
       if (hwrapEl) {
-        if (stickyMode) {
-          hwrapEl.style.height = '';
-          hwrapH = 1.65 * vh;
-        } else {
-          hwrapH = Math.max(1.65 * vh, heroEl.offsetHeight + 0.12 * vh);
-          hwrapEl.style.height = `${hwrapH}px`;
-        }
+        hwrapEl.style.height = `${hwrapH}px`;
       }
       trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
     };
@@ -272,8 +301,35 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
     };
 
     const heroScroll = (y) => {
-      const e = (hwrapH - y) / vh - 0.47;
-      heroERef.current = e;
+      const p = scrubDist > 0 ? clamp(y / scrubDist, 0, 1) : 1;
+      heroProgressRef.current = p;
+
+      if (p > 0.01 && entering) {
+        entering = false;
+        document.documentElement.classList.add('anim-done');
+        hlLines.forEach((el) => el.classList.remove('ent'));
+      }
+
+      const nextChapter = getChapterForProgress(p);
+      if (nextChapter !== heroChapterRef.current) {
+        heroChapterRef.current = nextChapter;
+        setHeroChapterIdx(nextChapter);
+      }
+
+      if (frameBarRef.current) {
+        frameBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
+      if (frameReadoutRef.current) {
+        const frameNum = Math.min(HERO_FRAME_COUNT, Math.max(1, Math.round(p * (HERO_FRAME_COUNT - 1)) + 1));
+        frameReadoutRef.current.textContent = `FRAME ${String(frameNum).padStart(3, '0')} / ${HERO_FRAME_COUNT}`;
+      }
+      if (scrollCueRef.current) {
+        scrollCueRef.current.textContent =
+          p >= 0.96 ? 'ASSEMBLY COMPLETE · CONTINUE ↓' : 'SCROLL TO ASSEMBLE ↓';
+      }
+
+      const exitRatio = exitDist > 0 ? clamp((y - scrubDist) / exitDist, 0, 1.35) : 0;
+      const e = 1.05 - exitRatio * 1.25;
       const ee = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15);
       horizon(ee, 1 - ease(clamp((-0.12 - e) / 0.4)));
       heroEl.style.visibility = stickyMode && e < -0.06 ? 'hidden' : '';
@@ -281,24 +337,23 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       const k = clamp((0.95 - e) / 0.42);
       if (copyEl) {
         copyEl.style.opacity = (1 - k).toFixed(3);
-        copyEl.style.transform = `translate3d(0,${(-k * 5).toFixed(2)}vh,0)`;
+        copyEl.style.transform = stickyMode
+          ? `translate3d(0,${(-k * 5).toFixed(2)}vh,0)`
+          : '';
       }
-      if (!entering && !reducedMotion) {
+      if (!entering && !reducedMotion && k > 0 && heroChapterRef.current === 0) {
         const j =
-          k > 0 && k < 1
+          k < 1
             ? ((Math.floor(k * 16) * 9301 + 49297) % 233280) / 233280 - 0.5
             : 0;
         hlLines.forEach((el, i) => {
-          const o = j * (i % 2 ? -1 : 1) * 0.09 * (k > 0 ? 1 : 0);
-          el.style.transform = k > 0 ? `translateX(${o.toFixed(3)}em)` : '';
-          el.style.textShadow =
-            k > 0
-              ? `${(-o * 1.6).toFixed(3)}em 0 0 rgba(47,99,255,${(0.7 * k + 0.15).toFixed(2)}),${(o * 0.8).toFixed(3)}em 0 0 rgba(17,17,17,.25)`
-              : '';
-          el.style.clipPath = k > 0 ? `inset(0 ${(k * k * 100).toFixed(1)}% 0 0)` : '';
+          const o = j * (i % 2 ? -1 : 1) * 0.09;
+          el.style.transform = `translateX(${o.toFixed(3)}em)`;
+          el.style.textShadow = `${(-o * 1.6).toFixed(3)}em 0 0 rgba(47,99,255,${(0.7 * k + 0.15).toFixed(2)}),${(o * 0.8).toFixed(3)}em 0 0 rgba(17,17,17,.25)`;
+          el.style.clipPath = `inset(0 ${(k * k * 100).toFixed(1)}% 0 0)`;
         });
       }
-      setGlobeOpacity(Number((0.45 + 0.55 * clamp(e / 0.7)).toFixed(3)));
+      setStageOpacity(Number((1 - clamp(exitRatio * 0.85)).toFixed(3)));
       hfNav.forEach((el) => {
         el.style.opacity = (1 - clamp((0.85 - e) / 0.4)).toFixed(3);
       });
@@ -584,32 +639,48 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
     document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const scrollToHeroProgress = (targetProgress, instant = false) => {
+    const targetY = clamp(targetProgress, 0, 1) * (scrubDistRef.current || 1);
+    window.scrollTo({
+      top: targetY,
+      behavior: instant || reducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  const activeChapter = HERO_CHAPTERS[heroChapterIdx] || HERO_CHAPTERS[0];
+
   return (
     <div className="le-root" ref={rootRef}>
-      {/* SECTION 1: STICKY HERO + 3D GLOBE */}
+      {/* SECTION 1: PINNED SCROLL-SCRUBBED VALVE ASSEMBLY HERO */}
       <div className="le-hwrap" ref={hwrapRef}>
         <section className="le-hero" id="top" ref={heroRef}>
           <div className="le-gwrap" ref={gwrapRef}>
-            <SupplyGlobeCanvas
-              metricsRef={globeMetricsRef}
-              heroERef={heroERef}
+            <HeroAssemblyCanvas
+              progressRef={heroProgressRef}
+              opacity={stageOpacity}
               reducedMotion={reducedMotion}
-              opacity={globeOpacity}
+              onScrubToProgress={scrollToHeroProgress}
             />
           </div>
 
           <div className="le-hf" ref={hfRef}>
             <div className="le-copy" ref={copyRef}>
-              <p className="le-over ent">One hygienic standard</p>
-              <h1 className="le-hl">
-                <span className="ln ent">Every weld</span>
-                <span className="ln ent">of the</span>
-                <span className="ln ent">line</span>
-              </h1>
-              <p className="le-lede ent">
-                SS 304 and SS 316L sanitary pipes, Tri-Clamp fittings and hygienic valves — supplied from Mumbai with EN
-                10204 3.1 traceability.
-              </p>
+              <div
+                key={activeChapter.id}
+                className={heroChapterIdx > 0 && !reducedMotion ? 'le-chapter-swap' : ''}
+              >
+                <div className="le-hero-step le-mono">{activeChapter.step}</div>
+                <p className={heroChapterIdx === 0 ? 'le-over ent' : 'le-over'}>{activeChapter.over}</p>
+                <h1 className="le-hl">
+                  {activeChapter.lines.map((line, idx) => (
+                    <span key={idx} className={heroChapterIdx === 0 ? 'ln ent' : 'ln'}>
+                      {line}
+                    </span>
+                  ))}
+                </h1>
+                <p className={heroChapterIdx === 0 ? 'le-lede ent' : 'le-lede'}>{activeChapter.lede}</p>
+              </div>
+
               <div className="le-btns ent">
                 <a
                   className="le-btn fill"
@@ -625,6 +696,33 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
                 >
                   Request Quote
                 </button>
+              </div>
+
+              <div className="le-hero-hud" aria-label="Assembly scroll progress">
+                <div className="le-hero-hud-meta le-mono">
+                  <span ref={frameReadoutRef}>FRAME 001 / {HERO_FRAME_COUNT}</span>
+                  <span ref={scrollCueRef}>SCROLL TO ASSEMBLE ↓</span>
+                </div>
+                <div className="le-hero-rail" aria-hidden="true">
+                  <div className="le-hero-rail-fill" ref={frameBarRef} />
+                </div>
+                <div className="le-hero-chapters" role="tablist" aria-label="Assembly chapters">
+                  {HERO_CHAPTERS.map((chap, idx) => (
+                    <button
+                      key={chap.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={heroChapterIdx === idx}
+                      className={`le-hero-chap-btn le-mono ${heroChapterIdx === idx ? 'is-active' : ''} ${
+                        idx < heroChapterIdx ? 'is-done' : ''
+                      }`}
+                      onClick={() => scrollToHeroProgress(chap.targetProgress)}
+                    >
+                      <span>{String(idx + 1).padStart(2, '0')}</span>
+                      <span>{chap.shortLabel}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

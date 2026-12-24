@@ -291,7 +291,7 @@ html:has(.le-root) {
 }
 
 .le-root.sticky .le-hwrap {
-  height: 165vh;
+  height: 420vh;
 }
 
 .le-root.sticky .le-hero {
@@ -303,16 +303,81 @@ html:has(.le-root) {
 
 .le-gwrap {
   position: absolute;
-  inset: 0;
+  top: 68px;
+  bottom: 0;
+  left: clamp(350px, 34vw, 510px);
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px clamp(14px, 2.2vw, 38px) 22px 0;
 }
 
-.le-globe {
+.le-assembly-stage {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, calc((100vh - 112px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.le-assembly-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.le-assembly-glow {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 6% 4%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(47, 99, 255, 0.06) 0%,
+    rgba(229, 238, 250, 0.28) 48%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  pointer-events: none;
+}
+
+.le-assembly-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 52%, #000 64%, rgba(0, 0, 0, 0.45) 86%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 86% at 50% 52%, #000 64%, rgba(0, 0, 0, 0.45) 86%, transparent 100%);
+}
+
+.le-assembly-canvas {
   width: 100%;
   height: 100%;
   display: block;
+  filter: brightness(1.04) contrast(1.03);
+}
+
+.le-assembly-feather {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0) 14%, rgba(255, 255, 255, 0) 88%, #ffffff 100%),
+    linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 14%, rgba(255, 255, 255, 0) 84%, #ffffff 100%);
+}
+
+.le-assembly-preload {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted2);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  padding: 4px 9px;
+  border-radius: 999px;
+  pointer-events: none;
 }
 
 .le-hz {
@@ -325,22 +390,53 @@ html:has(.le-root) {
 
 .le-hf {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(1440 * var(--uc));
-  height: calc(900 * var(--uc));
-  z-index: 2;
+  inset: 0;
+  padding-top: 68px;
+  display: flex;
+  align-items: center;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .le-copy {
-  position: absolute;
-  left: calc(104 * var(--uc));
-  top: calc(198 * var(--uc));
-  width: calc(610 * var(--uc));
+  position: relative;
+  left: clamp(28px, 5.2vw, 84px);
+  width: clamp(320px, 34vw, 495px);
+  pointer-events: auto;
+}
+
+.le-chapter-swap {
+  animation: le-chapter-in 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes le-chapter-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.le-hero-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(47, 99, 255, 0.06);
+  border: 1px solid rgba(47, 99, 255, 0.18);
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 12px;
 }
 
 .le-over {
-  font: 700 max(calc(18.5 * var(--uc)), 12px) / 1 "Archivo", sans-serif;
+  font: 700 max(calc(17.5 * var(--uc)), 12px) / 1 "Archivo", sans-serif;
   color: var(--cobalt);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -351,8 +447,8 @@ html:has(.le-root) {
   font-weight: 400;
   text-transform: uppercase;
   color: var(--ink);
-  font-size: calc(114.3 * var(--uc));
-  line-height: 0.953;
+  font-size: clamp(50px, 6.4vw, 98px);
+  line-height: 0.95;
   letter-spacing: -0.004em;
   margin-top: calc(8 * var(--uc));
 }
@@ -363,18 +459,92 @@ html:has(.le-root) {
 }
 
 .le-lede {
-  font-size: max(calc(18 * var(--uc)), 13.5px);
-  line-height: 1.46;
+  font-size: clamp(13.5px, 1.15vw, 17px);
+  line-height: 1.48;
   color: var(--muted);
-  margin-top: calc(21 * var(--uc));
-  max-width: max(calc(440 * var(--uc)), 260px);
+  margin-top: clamp(12px, 1.6vh, 20px);
+  max-width: 440px;
 }
 
 .le-btns {
   display: flex;
-  gap: calc(14 * var(--uc));
-  margin-top: calc(20 * var(--uc));
+  gap: 12px;
+  margin-top: clamp(14px, 1.8vh, 22px);
   flex-wrap: wrap;
+}
+
+.le-hero-hud {
+  margin-top: clamp(16px, 2.2vh, 26px);
+  padding-top: 14px;
+  border-top: 1px solid rgba(17, 17, 17, 0.09);
+  max-width: 430px;
+}
+
+.le-hero-hud-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.le-hero-rail {
+  width: 100%;
+  height: 2.5px;
+  background: rgba(17, 17, 17, 0.09);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.le-hero-rail-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cobalt) 0%, #5caec0 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.le-hero-chapters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.le-hero-chap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.le-hero-chap-btn:hover {
+  border-color: var(--cobalt);
+  color: var(--ink);
+}
+
+.le-hero-chap-btn.is-done {
+  border-color: rgba(47, 99, 255, 0.28);
+  color: var(--ink);
+}
+
+.le-hero-chap-btn.is-active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #ffffff;
 }
 
 .le-btn {
@@ -1792,62 +1962,106 @@ html:has(.le-root) {
 
 /* ---------- PORTRAIT / LANDSCAPE / MOBILE RESPONSIVE ---------- */
 .le-root.m-port .le-hero {
-  height: auto;
+  position: sticky;
+  top: 0;
+  height: 100svh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  padding: 66px 18px 14px;
   overflow: hidden;
 }
 
 .le-root.m-port .le-hf {
   position: relative;
-  width: auto;
+  inset: auto;
+  width: 100%;
   height: auto;
-  padding: 84px 20px 0;
+  padding: 0;
+  display: block;
 }
 
 .le-root.m-port .le-copy {
   position: static;
-  width: auto;
-  margin-top: clamp(44px, 9vh, 90px);
+  left: auto;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.le-root.m-port .le-hero-step {
+  font-size: 9.5px;
+  padding: 4px 9px;
+  margin-bottom: 8px;
 }
 
 .le-root.m-port .le-over {
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .le-root.m-port .le-hl {
-  font-size: min(17vw, 108px);
-  margin-top: 10px;
+  font-size: clamp(38px, 11vw, 68px);
+  margin-top: 4px;
 }
 
 .le-root.m-port .le-lede {
-  font-size: 15px;
-  margin-top: 18px;
-  max-width: 420px;
+  font-size: 13.5px;
+  margin-top: 10px;
+  max-width: 100%;
 }
 
 .le-root.m-port .le-btns {
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .le-root.m-port .le-btn {
-  height: 40px;
-  padding: 0 20px;
-  font-size: 11px;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 10.5px;
+}
+
+.le-root.m-port .le-hero-hud {
+  margin-top: 10px;
+  padding-top: 10px;
+  max-width: 100%;
+}
+
+.le-root.m-port .le-hero-chap-btn {
+  font-size: 9px;
+  padding: 5px 4px;
 }
 
 .le-root.m-port .le-gwrap {
   order: 2;
   position: relative;
-  flex: 1 0 auto;
-  height: calc(var(--gh, 92vw));
-  margin-top: 8px;
+  inset: auto;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  flex: 1 1 auto;
+  min-height: 180px;
+  width: 100%;
+  padding: 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
-.le-root.m-port .le-gwrap,
+.le-root.m-port .le-assembly-stage {
+  max-width: min(100%, 540px);
+  max-height: 100%;
+}
+
+.le-root.m-land .le-hero {
+  position: sticky;
+  top: 0;
+}
+
 .le-root.m-land .le-gwrap {
   -webkit-mask-image: linear-gradient(#000 72%, transparent);
   mask-image: linear-gradient(#000 72%, transparent);
