@@ -1,8 +1,42 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-// Frames 001–110 contain the complete pipe slide-in, center join, and metallic shine sweep
-// in full crisp detail (frames 111+ have source video compression artifacts).
 export const DISCIPLINE_FRAME_COUNT = 110;
+
+const STAGE_VIDEOS = [
+  {
+    src: '/assets/videos/heroes/page-about.mp4',
+    label: '01 · MUMBAI HERITAGE',
+  },
+  {
+    src: '/assets/videos/heroes/page-quality.mp4',
+    label: '02 · HEAT TRACEABILITY',
+  },
+  {
+    src: '/assets/videos/heroes/lotus-sanitary-flow.mp4',
+    label: '03 · STERILE FLOW',
+  },
+  {
+    src: '/assets/videos/heroes/cat-ba-ep-tubes-fittings.mp4',
+    label: '04 · LOTUS TUBES LINE',
+  },
+  {
+    src: '/assets/videos/heroes/cat-sanitary-tubes.mp4',
+    label: '05 · SANITARY TUBES',
+  },
+  {
+    src: '/assets/videos/heroes/cat-sanitary-fittings.mp4',
+    label: '06 · ORBITAL FITTINGS',
+  },
+  {
+    src: '/assets/videos/heroes/cat-sanitary-valves.mp4',
+    label: '07 · HYGIENIC VALVES',
+  },
+  {
+    src: '/assets/videos/heroes/cat-sanitary-tank-accessories.mp4',
+    label: '08 · TANK & CIP SYSTEMS',
+  },
+];
 
 const getFrameSrc = (index) => {
   const num = String(index + 1).padStart(3, '0');
@@ -17,12 +51,13 @@ const smoothstep = (x) => {
 
 /**
  * DisciplineFlowCanvas
- * Renders the crisp 110-frame sanitary pipe joining & metallic shine sequence across
- * the full background of the Disciplines section, gently zooming into the joined pipe
- * while revealing a large, transparent-background shining Lotus Tubes logo in the center.
+ * Renders scroll-synced background videos that transition smoothly as the numbered
+ * stages & discipline cards scroll, layered beneath the 110-frame sanitary pipe
+ * joining sequence and the centered shining Lotus Tubes emblem.
  */
 export const DisciplineFlowCanvas = ({
   progressRef,
+  activeVideoIdx = 0,
   reducedMotion = false,
 }) => {
   const containerRef = useRef(null);
@@ -33,7 +68,10 @@ export const DisciplineFlowCanvas = ({
 
   const [loadPct, setLoadPct] = useState(0);
 
-  // Progressive preloader: Frame 0 & strategic keyframes first, then remaining frames
+  const safeVideoIdx = Math.min(STAGE_VIDEOS.length - 1, Math.max(0, activeVideoIdx));
+  const activeVideo = STAGE_VIDEOS[safeVideoIdx] || STAGE_VIDEOS[0];
+
+  // Progressive preloader
   useEffect(() => {
     let cancelled = false;
     let loadedCount = 0;
@@ -118,15 +156,14 @@ export const DisciplineFlowCanvas = ({
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Seamless studio gradient matching the discipline frame background
+      // Clean bright studio gradient so multiply blend reveals the moving video behind
       const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
-      bgGrad.addColorStop(0, '#f3f4f6');
-      bgGrad.addColorStop(0.5, '#eaecef');
-      bgGrad.addColorStop(1, '#e2e5e9');
+      bgGrad.addColorStop(0, '#ffffff');
+      bgGrad.addColorStop(0.5, '#f6f7fa');
+      bgGrad.addColorStop(1, '#eef1f6');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Slight crop to keep edges clean + full-width coverage centered on the pipe
       const crop = 0.03;
       const sx = img.naturalWidth * crop * 0.5;
       const sy = img.naturalHeight * crop * 0.5;
@@ -144,7 +181,6 @@ export const DisciplineFlowCanvas = ({
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 
-      // Feather bottom-right corner mark cleanly into the studio backdrop
       const cornerRadius = Math.max(dw, dh) * 0.16;
       const cxCorner = dx + dw;
       const cyCorner = dy + dh;
@@ -156,9 +192,9 @@ export const DisciplineFlowCanvas = ({
         cyCorner,
         cornerRadius
       );
-      gradCorner.addColorStop(0, 'rgba(232, 235, 239, 0.98)');
-      gradCorner.addColorStop(0.5, 'rgba(232, 235, 239, 0.7)');
-      gradCorner.addColorStop(1, 'rgba(232, 235, 239, 0)');
+      gradCorner.addColorStop(0, 'rgba(244, 246, 250, 0.98)');
+      gradCorner.addColorStop(0.5, 'rgba(244, 246, 250, 0.7)');
+      gradCorner.addColorStop(1, 'rgba(244, 246, 250, 0)');
       ctx.fillStyle = gradCorner;
       ctx.fillRect(cxCorner - cornerRadius, cyCorner - cornerRadius, cornerRadius, cornerRadius);
 
@@ -180,11 +216,9 @@ export const DisciplineFlowCanvas = ({
         }
       }
 
-      // Gentle crisp zoom-in after pipes join (~56% -> 95%) without softening pixels
       const zoomNorm = smoothstep((currentProgress - 0.56) / 0.34);
       const zoomFactor = 1 + zoomNorm * 0.1;
 
-      // Reveal large transparent-background Lotus Tubes logo in center once joined
       const logoReveal = smoothstep((currentProgress - 0.58) / 0.16);
       if (logoStageRef.current) {
         const logoScale = 0.88 + logoReveal * 0.12;
@@ -229,9 +263,31 @@ export const DisciplineFlowCanvas = ({
       role="img"
       aria-label="Stainless steel sanitary pipe joining animation with Lotus Tubes emblem"
     >
-      <canvas ref={canvasRef} className="le-disc-canvas" />
+      {/* Scroll-Synced Background Video Layer (Crossfades as numbers & cards scroll) */}
+      <div className="le-disc-video-layer" aria-hidden="true">
+        <AnimatePresence mode="sync">
+          <motion.video
+            key={activeVideo.src}
+            src={activeVideo.src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 0.42 }}
+            exit={reducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.65, ease: 'easeInOut' }}
+            className="le-disc-video"
+          />
+        </AnimatePresence>
+        <div className="le-disc-video-wash" />
+      </div>
 
-      {/* Centered Shining Lotus Tubes Logo (Transparent Background, Large & Sharp) */}
+      {/* Pipe Joining Canvas blended smoothly over video backdrop */}
+      <canvas ref={canvasRef} className="le-disc-canvas is-blended" />
+
+      {/* Centered Shining Lotus Tubes Logo */}
       <div
         ref={logoStageRef}
         className="le-disc-logo-stage"
@@ -245,6 +301,11 @@ export const DisciplineFlowCanvas = ({
           />
           <div className="le-disc-logo-shine" />
         </div>
+      </div>
+
+      <div className="le-disc-reel-badge le-mono" aria-hidden="true">
+        <span className="le-disc-reel-dot" />
+        <span>{activeVideo.label}</span>
       </div>
 
       {loadPct < 100 && (

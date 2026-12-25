@@ -1,39 +1,29 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useLanguage } from '../context/LanguageContext';
-import PageHero from '../components/common/PageHero';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Calendar, Clock, Search, X, Sparkles } from 'lucide-react';
 import { CONFIG } from '../data/siteData';
-
-const STORAGE_KEY = 'lotus_news_posts';
+import { getCombinedNewsPosts } from '../data/newsData';
+import '../styles/lotusEditorial.css';
 
 export const NewsSocialView = ({ onOpenEnquiry }) => {
-  const { t, currentLang, localizePath } = useLanguage();
-  const [posts, setPosts] = useState([]);
+  const reducedMotion = useReducedMotion();
+  const [posts, setPosts] = useState(() => getCombinedNewsPosts());
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sortOrder, setSortOrder] = useState('newest'); // 'newest' | 'oldest'
+  const [sortOrder, setSortOrder] = useState('newest');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeArticle, setActiveArticle] = useState(null);
 
   useEffect(() => {
     const loadPosts = () => {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const parsed = stored ? JSON.parse(stored) : [];
-        const list = Array.isArray(parsed) ? parsed : [];
-        setPosts(list);
-
-        // If URL has ?article=<id>, auto-open that article reader
-        if (typeof window !== 'undefined') {
-          const params = new URLSearchParams(window.location.search);
-          const articleId = params.get('article');
-          if (articleId) {
-            const match = list.find((p) => String(p.id) === String(articleId));
-            if (match) {
-              setActiveArticle(match);
-            }
-          }
+      const list = getCombinedNewsPosts();
+      setPosts(list);
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const articleId = params.get('article');
+        if (articleId) {
+          const match = list.find((p) => String(p.id) === String(articleId));
+          if (match) setActiveArticle(match);
         }
-      } catch {
-        setPosts([]);
       }
     };
 
@@ -46,21 +36,16 @@ export const NewsSocialView = ({ onOpenEnquiry }) => {
     };
   }, []);
 
-  // Derive available categories dynamically alongside core defaults
   const categories = useMemo(() => {
     const base = ['All', 'Company News', 'Trade Fair', 'Product Release', 'Social Responsibility'];
     posts.forEach((p) => {
-      if (p.category && !base.includes(p.category)) {
-        base.push(p.category);
-      }
+      if (p.category && !base.includes(p.category)) base.push(p.category);
     });
     return base;
   }, [posts]);
 
-  // Sorted & Filtered list (both new and old)
   const filteredPosts = useMemo(() => {
     const getTimestamp = (p) => new Date(p.updatedAt || p.createdAt || p.date || 0).getTime() || 0;
-
     return [...posts]
       .sort((a, b) => {
         const diff = getTimestamp(b) - getTimestamp(a);
@@ -82,296 +67,299 @@ export const NewsSocialView = ({ onOpenEnquiry }) => {
       });
   }, [posts, selectedCategory, sortOrder, searchQuery]);
 
+  const leadPost = filteredPosts[0] || null;
+  const gridPosts = leadPost ? filteredPosts.slice(1) : [];
   const rawWaNumber = (CONFIG.whatsapp || CONFIG.whatsappNumber || '919867304316').replace(/\D/g, '');
 
   return (
-    <div className="news-social-page bg-white text-slate-900 min-h-screen">
-      {/* 1. Hero Header */}
-      <PageHero
-        video="/assets/videos/heroes/page-news.mp4"
-        image="/F.Assets/images/products/SS BALL VALVE 2PCS/TPM-275.jpg"
-        badge="Corporate Communications & Community Updates"
-        title={t('news_social_title', 'News and Social Activities')}
-        subtitle="Official Press Releases, Trade Exhibitions, Product Announcements & CSR Milestones"
-        description="Browse our complete chronological archive of Lotus Tubes engineering news, pharmaceutical exhibition appearances, quality updates, and social responsibility initiatives."
-        stats={[
-          { value: `${posts.length} Published`, label: 'Total Archive Stories' },
-          { value: 'Real-Time', label: 'Synced from Admin Desk' },
-          { value: 'Est. 1989', label: 'Mumbai Heritage' },
-          { value: 'Global Reach', label: '12+ Export Markets' }
-        ]}
-        actions={[
-          <button
-            key="rfq"
-            type="button"
-            onClick={() => onOpenEnquiry && onOpenEnquiry(null, 'Corporate News & Sales Inquiry')}
-            className="btn btn--primary"
-          >
-            Request RFQ &rarr;
-          </button>,
-          <a
-            key="admin"
-            href="#crm/news-social"
-            className="btn btn--outline"
-          >
-            ⚙️ Manage in Admin Portal
-          </a>
-        ]}
-      />
+    <div className="le-root le-news-page">
+      {/* 1. Editorial Motion Hero with Background Video & Motion Graphics */}
+      <section className="le-subhero">
+        <div className="le-subhero-bg" aria-hidden="true">
+          <video
+            src="/assets/videos/heroes/page-news.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="le-subhero-video"
+          />
+          <div className="le-subhero-scrim" />
+          <div className="le-subhero-grid" />
+          <svg className="le-tp-orbit-svg" viewBox="0 0 800 500" fill="none">
+            <motion.circle
+              cx="650"
+              cy="200"
+              r="190"
+              stroke="rgba(47, 99, 255, 0.35)"
+              strokeWidth="1"
+              strokeDasharray="6 10"
+              animate={reducedMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+              style={{ transformOrigin: '650px 200px' }}
+            />
+          </svg>
+        </div>
 
-      {/* 2. Complete News & Social Archive Section (Old & New) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        {/* Filter, Search & Sort Controls */}
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 mb-10 flex flex-col gap-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="relative flex-1 max-w-md">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search news, announcements, exhibitions..."
-                className="w-full h-10 px-4 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#E93984] focus:ring-2 focus:ring-[#E93984]/20"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs cursor-pointer"
-                >
-                  ✕
-                </button>
-              )}
+        <div className="le-container le-subhero-inner">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="le-mono le-subhero-kicker">
+              <Sparkles size={12} />
+              LOTUS TUBES JOURNAL · NEWS &amp; SOCIAL ACTIVITIES
+            </span>
+            <h1 className="le-subhero-title">
+              Industry Updates &amp; <span>Community Impact</span>
+            </h1>
+            <p className="le-subhero-desc">
+              Official announcements, pharmaceutical exhibition showcases, inventory milestones, and social
+              responsibility initiatives across Maharashtra and our global export corridors.
+            </p>
+            <div className="le-subhero-actions">
+              <button
+                type="button"
+                className="le-btn fill"
+                onClick={() => onOpenEnquiry && onOpenEnquiry(null, 'News & Corporate Inquiry')}
+              >
+                Connect With Our Desk <ArrowUpRight size={14} />
+              </button>
+              <a href="#news-archive" className="le-btn line" style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.35)' }}>
+                Browse {posts.length} Stories ↓
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 2. Archive Filters & Stories */}
+      <section className="le-section" id="news-archive">
+        <div className="le-container">
+          <div className="le-toolbar">
+            <div className="le-tabs" role="tablist" aria-label="News categories">
+              {categories.map((cat) => {
+                const isActive = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`le-tab ${isActive ? 'active' : ''}`}
+                    onClick={() => setSelectedCategory(cat)}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="le-news-cat-pill"
+                        className="le-tab-bg"
+                        transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                    <span className="le-tab-label">{cat}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex items-center gap-3">
-              <label htmlFor="news-sort-select" className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                Sort Archive:
-              </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <Search
+                  size={15}
+                  style={{ position: 'absolute', left: '14px', color: '#6b6f78', pointerEvents: 'none' }}
+                />
+                <input
+                  type="search"
+                  className="le-search-input"
+                  style={{ paddingLeft: '36px' }}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search stories, exhibitions, CSR..."
+                  aria-label="Search news and social activity"
+                />
+              </div>
+
               <select
-                id="news-sort-select"
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
-                className="h-10 px-3 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#E93984]"
+                className="le-search-input"
+                style={{ minWidth: '170px', cursor: 'pointer' }}
+                aria-label="Sort articles"
               >
-                <option value="newest">Latest Updated First (Newest → Oldest)</option>
-                <option value="oldest">Chronological Archive (Oldest → Newest)</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
               </select>
             </div>
           </div>
 
-          {/* Category Filter Chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
-            {categories.map((cat) => (
+          {filteredPosts.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '56px 20px', border: '1px dashed var(--hair)', borderRadius: '18px' }}>
+              <h2 style={{ fontFamily: '"Anton", Impact, sans-serif', fontSize: '30px', textTransform: 'uppercase', marginBottom: '8px' }}>
+                No Matching Stories Found
+              </h2>
+              <p style={{ color: 'var(--muted)', marginBottom: '18px' }}>
+                Reset filters to inspect all published news and social responsibility updates.
+              </p>
               <button
-                key={cat}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#0C225E] text-white shadow-sm'
-                    : 'bg-white text-slate-600 hover:text-[#E93984] border border-slate-200'
-                }`}
+                className="le-btn fill"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSearchQuery('');
+                }}
               >
-                {cat}
+                Show All Stories
               </button>
-            ))}
-            <span className="ml-auto text-xs font-mono text-slate-500">
-              Showing {filteredPosts.length} of {posts.length} updates
-            </span>
-          </div>
-        </div>
-
-        {/* Archive Grid */}
-        {filteredPosts.length === 0 ? (
-          <div className="bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-12 sm:p-16 text-center max-w-2xl mx-auto">
-            <div className="w-16 h-16 rounded-full bg-pink-50 text-[#E93984] flex items-center justify-center text-3xl mx-auto mb-4">
-              📰
             </div>
-            <h2 className="text-xl font-bold text-[#0C225E] mb-2">
-              {posts.length === 0
-                ? 'No News or Social Activity Articles Published Yet'
-                : 'No Articles Match Current Filters'}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-              {posts.length === 0
-                ? 'Official company press releases, trade fair exhibitions, and CSR updates created by the administration team will appear here.'
-                : 'Try resetting the category filter or clearing your search keywords to view all old and new articles.'}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              {posts.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('All');
-                    setSearchQuery('');
-                  }}
-                  className="px-5 py-2.5 rounded-full bg-[#0C225E] text-white text-xs font-bold cursor-pointer"
+          ) : (
+            <>
+              {/* Featured Lead Story */}
+              {leadPost && (
+                <motion.article
+                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45 }}
+                  className="le-news-lead-card"
+                  onClick={() => setActiveArticle(leadPost)}
                 >
-                  Show All Articles
-                </button>
-              )}
-              <a
-                href="#crm/news-social"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#E93984] to-[#FC63A7] text-white text-xs font-bold shadow-md"
-              >
-                <span>Open Super Admin News Manager</span>
-                <span>→</span>
-              </a>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredPosts.map((post, idx) => {
-              const isMostRecent = sortOrder === 'newest' && idx === 0 && selectedCategory === 'All' && !searchQuery.trim();
-              return (
-                <article
-                  key={post.id}
-                  className={`bg-white rounded-2xl border overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between ${
-                    isMostRecent ? 'border-[#E93984]/60 ring-2 ring-[#E93984]/15' : 'border-slate-200'
-                  }`}
-                >
-                  {post.imageUrl && (
-                    <div className="relative h-52 overflow-hidden bg-slate-100">
-                      <img
-                        src={post.imageUrl}
-                        alt={post.title}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                      {isMostRecent && (
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#E93984] text-white text-[10px] font-bold uppercase tracking-wider shadow-md">
-                          ★ Latest Update
-                        </span>
-                      )}
+                  <div className="le-news-lead-media">
+                    <img src={leadPost.imageUrl} alt={leadPost.title} />
+                    <span className="le-news-cat le-mono">{leadPost.category}</span>
+                  </div>
+                  <div className="le-news-lead-body">
+                    <div className="le-news-meta le-mono" style={{ color: 'var(--muted)' }}>
+                      <span><Calendar size={12} /> {leadPost.date}</span>
+                      {leadPost.readTime && <span><Clock size={12} /> {leadPost.readTime}</span>}
+                      <span>· Featured Story</span>
                     </div>
-                  )}
-
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between text-xs text-slate-400 mb-2.5 font-mono">
-                        <span className="px-2.5 py-0.5 rounded bg-pink-50 text-[#E93984] font-bold text-[10px] uppercase">
-                          {post.category || 'Company News'}
-                        </span>
-                        <span>{post.date}</span>
-                      </div>
-
-                      <h3 className="text-lg font-extrabold text-[#0C225E] leading-snug mb-2">
-                        {post.title}
-                      </h3>
-
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 mb-4">
-                        {post.summary}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-slate-400 font-medium truncate">
-                        By {post.author || 'Lotus Tubes Editorial'}
+                    <h2>{leadPost.title}</h2>
+                    <p>{leadPost.summary}</p>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: 'auto', paddingTop: '14px', borderTop: '1px solid var(--hair)' }}>
+                      <span className="le-mono" style={{ fontSize: '11px', color: 'var(--muted)' }}>
+                        By {leadPost.author}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveArticle(post)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-[#E93984] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
-                      >
-                        <span>Read More</span>
-                        <span>→</span>
-                      </button>
+                      <span className="le-btn fill" style={{ height: '38px', padding: '0 18px', fontSize: '11px' }}>
+                        Read Full Article <ArrowUpRight size={13} />
+                      </span>
                     </div>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                </motion.article>
+              )}
+
+              {/* Remaining Stories Grid */}
+              {gridPosts.length > 0 && (
+                <div className="le-news-page-grid">
+                  {gridPosts.map((post, idx) => (
+                    <motion.article
+                      key={post.id}
+                      initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{ duration: 0.4, delay: (idx % 3) * 0.06 }}
+                      whileHover={reducedMotion ? undefined : { y: -4 }}
+                      className="le-news-light-card"
+                      onClick={() => setActiveArticle(post)}
+                    >
+                      <div className="le-news-card-media">
+                        <img src={post.imageUrl} alt={post.title} loading="lazy" />
+                        <span className="le-news-cat le-mono">{post.category}</span>
+                      </div>
+                      <div className="le-news-light-body">
+                        <div className="le-news-meta le-mono" style={{ color: 'var(--muted)' }}>
+                          <span><Calendar size={11} /> {post.date}</span>
+                          {post.readTime && <span><Clock size={11} /> {post.readTime}</span>}
+                        </div>
+                        <h3>{post.title}</h3>
+                        <p>{post.summary}</p>
+                        <div className="le-news-light-foot">
+                          <span>{post.author}</span>
+                          <span className="le-mono" style={{ color: 'var(--cobalt)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            Read <ArrowUpRight size={12} />
+                          </span>
+                        </div>
+                      </div>
+                    </motion.article>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </section>
 
-      {/* 3. Full Article Reader Modal */}
-      {activeArticle && (
-        <div
-          className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeArticle.title}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveArticle(null);
-          }}
-        >
-          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-fadeIn">
-            {activeArticle.imageUrl && (
-              <div className="relative h-64 sm:h-80 w-full bg-slate-100">
-                <img
-                  src={activeArticle.imageUrl}
-                  alt={activeArticle.title}
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setActiveArticle(null)}
-                  className="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-[#E93984] text-white font-bold flex items-center justify-center transition-colors cursor-pointer shadow-lg"
-                  aria-label="Close article"
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-
-            <div className="p-6 sm:p-10">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-pink-50 text-[#E93984] text-xs font-bold uppercase tracking-wider">
-                    {activeArticle.category || 'Company News'}
-                  </span>
-                  <span className="text-xs font-mono text-slate-500">{activeArticle.date}</span>
-                </div>
-                {!activeArticle.imageUrl && (
+      {/* Full Article Reader Modal */}
+      <AnimatePresence>
+        {activeArticle && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="le-news-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeArticle.title}
+            onClick={() => setActiveArticle(null)}
+          >
+            <motion.div
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.25 }}
+              className="le-news-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {activeArticle.imageUrl && (
+                <div className="le-news-modal-media">
+                  <img src={activeArticle.imageUrl} alt={activeArticle.title} />
                   <button
                     type="button"
+                    className="le-news-modal-close"
                     onClick={() => setActiveArticle(null)}
-                    className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer"
+                    aria-label="Close article"
                   >
-                    ✕
+                    <X size={16} />
                   </button>
-                )}
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0C225E] leading-tight mb-3">
-                {activeArticle.title}
-              </h2>
-              <div className="text-xs text-slate-500 font-medium mb-6 pb-4 border-b border-slate-200">
-                Published by <strong className="text-slate-800">{activeArticle.author || 'Lotus Tubes Editorial'}</strong>
-              </div>
-
-              <p className="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed mb-5 bg-slate-50 p-4 rounded-xl border-l-4 border-[#E93984]">
-                {activeArticle.summary}
-              </p>
-
-              {activeArticle.content && (
-                <div className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line mb-8">
-                  {activeArticle.content}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-slate-200">
-                <a
-                  href={`https://wa.me/${rawWaNumber}?text=${encodeURIComponent(`Hello Lotus Tubes, regarding your update: "${activeArticle.title}"`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold"
-                >
-                  <span>💬 Connect Regarding This Update</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setActiveArticle(null)}
-                  className="px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
-                >
-                  Close Article
-                </button>
+              <div className="le-news-modal-body">
+                <div className="le-news-modal-meta le-mono">
+                  <span className="le-news-cat-dark">{activeArticle.category}</span>
+                  <span>{activeArticle.date}</span>
+                  {activeArticle.readTime && <span>· {activeArticle.readTime}</span>}
+                </div>
+
+                <h3>{activeArticle.title}</h3>
+                <p className="le-news-modal-author">By {activeArticle.author || 'Lotus Tubes Editorial'}</p>
+                <p className="le-news-modal-lead">{activeArticle.summary}</p>
+                {activeArticle.content && (
+                  <div className="le-news-modal-content">{activeArticle.content}</div>
+                )}
+
+                <div className="le-news-modal-actions">
+                  <a
+                    href={`https://wa.me/${rawWaNumber}?text=${encodeURIComponent(`Hello Lotus Tubes, regarding your update: "${activeArticle.title}"`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="le-btn fill"
+                  >
+                    Connect on WhatsApp ↗
+                  </a>
+                  <button
+                    type="button"
+                    className="le-btn line"
+                    onClick={() => setActiveArticle(null)}
+                  >
+                    Close Article
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

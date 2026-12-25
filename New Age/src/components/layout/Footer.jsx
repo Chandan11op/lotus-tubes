@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { CONFIG } from '../../data/siteData';
 import { apiService } from '../../services/api';
@@ -33,13 +33,17 @@ export const Footer = ({ onOpenTypography }) => {
         {/* Figma Approved Top Action Strip: Consultation & Help Desk */}
         <div className="pb-8 border-b border-white/15 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <a href={localizePath('/', currentLang)} className="inline-block group focus:outline-none bg-white px-3.5 py-2 rounded-xl shadow-md" aria-label="Lotus Tubes - Return to Home">
+            <a href={localizePath('/', currentLang)} className="inline-block group focus:outline-none" aria-label="Lotus Tubes - Return to Home">
               <img
-                src="/F.Assets/images/brand/final-logo.png"
+                src="/assets/images/brand/final-logo-light.png"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/F.Assets/images/brand/final-logo.png';
+                }}
                 alt="Lotus Tubes - Stainless Steel Sanitary Pipes & Valves"
-                className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-102"
-                width="200"
-                height="44"
+                className="h-14 sm:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-102"
+                width="260"
+                height="64"
               />
             </a>
           </div>

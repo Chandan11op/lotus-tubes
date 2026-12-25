@@ -4,7 +4,10 @@ import { ScrollScrubTrack } from '../components/showcase/ScrollScrubTrack';
 import { GroupMotionSequence } from '../components/showcase/GroupMotionSequence';
 import { ShowcaseCatalogueSection } from '../components/showcase/ShowcaseCatalogueSection';
 import { IndustriesShowcaseSection } from '../components/showcase/IndustriesShowcaseSection';
-import { AI_TEAM_MEMBERS, CONFIG, LEADERSHIP } from '../data/siteData';
+import { NewsSocialShowcaseSection } from '../components/showcase/NewsSocialShowcaseSection';
+import { EditorialFooter } from '../components/layout/EditorialFooter';
+import { TEAM_PORTFOLIO_PROFILES } from '../data/teamProfiles';
+import { CONFIG, LEADERSHIP } from '../data/siteData';
 import { apiService } from '../services/api';
 import '../styles/lotusEditorial.css';
 
@@ -149,6 +152,7 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
   const sceneRef = useRef(null);
   const disciplineProgressRef = useRef(0);
   const discStageRef = useRef(0);
+  const discVideoRef = useRef(0);
   const discLogoActiveRef = useRef(false);
   const giantRef = useRef(null);
   const stripRef = useRef(null);
@@ -163,6 +167,7 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
 
   const [heroChapterIdx, setHeroChapterIdx] = useState(0);
   const [discStageIdx, setDiscStageIdx] = useState(0);
+  const [discVideoIdx, setDiscVideoIdx] = useState(0);
   const [discLogoActive, setDiscLogoActive] = useState(false);
   const [stageOpacity, setStageOpacity] = useState(1);
   const [reducedMotion, setReducedMotion] = useState(() =>
@@ -372,6 +377,16 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       sceneEl.style.setProperty('--ph', q >= 0.88 ? '1' : '0');
       const r = clamp((local - A * vh) / (B * vh));
       sceneEl.dataset.cardsScroll = r > 0.04 ? '1' : '0';
+
+      // Sync background video across stages 01..04 (0..3) and horizontal discipline cards (4..7)
+      const nextVideoIdx =
+        r > 0.04
+          ? 4 + Math.min(3, Math.floor(r * 4))
+          : nextDiscStage;
+      if (nextVideoIdx !== discVideoRef.current) {
+        discVideoRef.current = nextVideoIdx;
+        setDiscVideoIdx(nextVideoIdx);
+      }
       const pad = Math.min(64, vw * 0.05);
       const startX = pad;
       const endX = Math.min(startX, -(stripW - vw + pad));
@@ -787,6 +802,7 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
         sceneRef={sceneRef}
         progressRef={disciplineProgressRef}
         activeStageIdx={discStageIdx}
+        activeVideoIdx={discVideoIdx}
         logoActive={discLogoActive}
         reducedMotion={reducedMotion}
         giantRef={giantRef}
@@ -800,13 +816,16 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
         onExploreAll={() => document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' })}
       />
 
-      {/* SECTION 5: COMPLETE HARDWARE SHOWCASE (ALL PRODUCTS) */}
+      {/* SECTION 5: COMPLETE HARDWARE SHOWCASE (MAX 3 ROWS + VIEW MORE) */}
       <ShowcaseCatalogueSection onNavigate={onNavigate} onOpenEnquiry={onOpenEnquiry} />
 
-      {/* SECTION 5: INTERACTIVE INDUSTRIES VERTICALS */}
+      {/* SECTION 6: INTERACTIVE INDUSTRIES VERTICALS */}
       <IndustriesShowcaseSection onNavigate={onNavigate} />
 
-      {/* SECTION 6: LEADERSHIP, MUMBAI HUB & DIRECT RFQ */}
+      {/* SECTION 7: NEWS & SOCIAL ACTIVITY (WITH BACKGROUND VIDEO & MOTION GRAPHICS) */}
+      <NewsSocialShowcaseSection onNavigate={onNavigate} />
+
+      {/* SECTION 8: LEADERSHIP, MUMBAI HUB & DIRECT RFQ */}
       <section className="le-section" id="contact">
         <div className="le-container">
           <div className="le-sec-head">
@@ -856,21 +875,34 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
                 </div>
 
                 <div className="le-team-strip">
-                  {[
-                    { name: LEADERSHIP.name, role: LEADERSHIP.title, photo: LEADERSHIP.photo },
-                    ...AI_TEAM_MEMBERS.map((m) => ({ name: m.name, role: m.department, photo: m.photo })),
-                  ].map((person) => (
-                    <div key={person.name} className="le-person-chip">
-                      <img src={person.photo} alt={person.name} loading="lazy" />
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: '12.5px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {TEAM_PORTFOLIO_PROFILES.map((person) => (
+                    <a
+                      key={person.slug}
+                      href={`/team/${person.slug}`}
+                      className="le-person-chip le-person-link"
+                      onClick={(e) => {
+                        if (onNavigate) {
+                          e.preventDefault();
+                          onNavigate(`/team/${person.slug}`);
+                        }
+                      }}
+                    >
+                      <img
+                        src={person.photo}
+                        alt={person.name}
+                        style={{ objectPosition: person.focalPoint }}
+                        loading="lazy"
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="le-person-name">
                           {person.name}
                         </div>
-                        <div className="le-mono" style={{ fontSize: '10px', color: '#6b6f78', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {person.role}
+                        <div className="le-mono le-person-role">
+                          {person.department}
                         </div>
                       </div>
-                    </div>
+                      <span className="le-person-go le-mono" aria-hidden="true">↗</span>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -969,104 +1001,7 @@ export const EditorialHomeView = ({ onNavigate, onOpenEnquiry, onNotify }) => {
       </section>
 
       {/* ARCHITECTURAL FOOTER */}
-      <footer className="le-footer">
-        <div className="le-footer-grid">
-          <div>
-            <img
-              src="/F.Assets/images/brand/final-logo.png"
-              alt="Lotus Tubes"
-              style={{ height: '34px', width: 'auto', background: '#fff', padding: '5px 10px', borderRadius: '6px', marginBottom: '14px' }}
-            />
-            <p style={{ fontSize: '14px', lineHeight: 1.6, color: 'rgba(255,255,255,0.68)', maxWidth: '320px' }}>
-              Lotus Tubes (a division of Lotus Impex) supplies SS 304 and SS 316L sanitary pipes, tubes, fittings, and
-              hygienic valves from Mumbai, India.
-            </p>
-          </div>
-
-          <div className="le-footer-col">
-            <h4>Product Lines</h4>
-            <ul>
-              <li>
-                <a href="/category/sanitary-pipes" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/category/sanitary-pipes'); } }}>
-                  Sanitary Pipes &amp; Tubes
-                </a>
-              </li>
-              <li>
-                <a href="/category/sanitary-fittings" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/category/sanitary-fittings'); } }}>
-                  Sanitary Pipe Fittings
-                </a>
-              </li>
-              <li>
-                <a href="/category/tri-clamp" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/category/tri-clamp'); } }}>
-                  Tri-Clamp &amp; Unions
-                </a>
-              </li>
-              <li>
-                <a href="/category/manual-valves" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/category/manual-valves'); } }}>
-                  Hygienic Process Valves
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="le-footer-col">
-            <h4>Company</h4>
-            <ul>
-              <li>
-                <a href="/about" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/about'); } }}>
-                  About Lotus Tubes
-                </a>
-              </li>
-              <li>
-                <a href="/industries" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/industries'); } }}>
-                  Industries Served
-                </a>
-              </li>
-              <li>
-                <a href="/quality" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/quality'); } }}>
-                  Quality &amp; Documentation
-                </a>
-              </li>
-              <li>
-                <a href="/quote" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/quote'); } }}>
-                  Request a Quote
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="le-footer-col">
-            <h4>Legal &amp; Portal</h4>
-            <ul>
-              <li>
-                <a href="/privacy-policy" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/privacy-policy'); } }}>
-                  Privacy Policy
-                </a>
-              </li>
-              <li>
-                <a href="/terms-and-conditions" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/terms-and-conditions'); } }}>
-                  Terms &amp; Conditions
-                </a>
-              </li>
-              <li>
-                <a href="/account" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/account'); } }}>
-                  Customer Portal
-                </a>
-              </li>
-              <li>
-                <a href="/#login" onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('/#login'); } }}>
-                  Staff Access
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="le-footer-bottom">
-          <span>© 2026 Lotus Tubes (Lotus Impex). Mumbai, India.</span>
-          <span>SS 304 / SS 316L · ASTM A270 · ASME BPE · EN 10204 3.1</span>
-        </div>
-      </footer>
+      <EditorialFooter onNavigate={onNavigate} />
     </div>
   );
 };

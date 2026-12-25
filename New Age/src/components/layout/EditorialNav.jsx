@@ -1,27 +1,30 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Menu, Search, X, ArrowUpRight } from 'lucide-react';
-import { CONFIG } from '../../data/siteData';
+import { Menu, Search, X, ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
+import { CONFIG, INDUSTRIES, PRODUCTS } from '../../data/siteData';
+import { CATEGORIES_MANIFEST } from '../../data/categoriesManifest';
 import { LOTUS_CATALOG, resolveDesign2Img } from '../../data/design2Catalog';
 import { useAuth } from '../../context/AuthContext';
 
 const TOP_NAV_SECTIONS = [
-  { id: 'about', label: 'About', href: '#about' },
-  { id: 'services', label: 'Disciplines', href: '#services' },
-  { id: 'group', label: 'Group', href: '#group' },
-  { id: 'catalogue', label: 'Products', href: '#catalogue' },
-  { id: 'industries', label: 'Industries', href: '#industries' },
-  { id: 'contact', label: 'Contact Us', href: '#contact' },
+  { id: 'about', label: 'About', href: '#about', route: '/' },
+  { id: 'services', label: 'Disciplines', href: '#services', route: '/' },
+  { id: 'products', label: 'Products', href: '#catalogue', route: '/products', dropdown: 'products' },
+  { id: 'industries', label: 'Industries', href: '#industries', route: '/industries', dropdown: 'industries' },
+  { id: 'news-social', label: 'News & Social', href: '#news-social', route: '/news' },
+  { id: 'contact', label: 'Contact Us', href: '#contact', route: '/' },
 ];
 
 const DRAWER_LINKS = [
   { label: 'Overview Showcase', href: '/', hash: '#top' },
   { label: 'Full Product Catalogue', href: '/products' },
-  { label: 'Sanitary Pipes & Tubes', href: '/category/sanitary-pipes' },
+  { label: 'Sanitary Pipes & Tubes', href: '/category/sanitary-tubes' },
   { label: 'Sanitary Fittings & Bends', href: '/category/sanitary-fittings' },
-  { label: 'Tri-Clamp & Unions', href: '/category/tri-clamp' },
-  { label: 'Manual & Actuated Valves', href: '/category/manual-valves' },
+  { label: 'Tri-Clamp & Hose Fittings', href: '/category/sanitary-hose-fittings' },
+  { label: 'Sanitary Process Valves', href: '/category/sanitary-valves' },
   { label: 'Process Industries', href: '/industries' },
+  { label: 'News & Social Activity', href: '/news' },
+  { label: 'Leadership & Team', href: '/team/chirag-shah' },
   { label: 'Quality & MTC Docs', href: '/quality' },
   { label: 'About Lotus Tubes', href: '/about' },
   { label: 'Request Formal Quote', href: '/quote' },
@@ -36,6 +39,12 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
+  // Mega Dropdowns (Products & Industries)
+  const [openDropdown, setOpenDropdown] = useState(null); // 'products' | 'industries' | null
+  const [hoveredCategoryId, setHoveredCategoryId] = useState(null);
+  const [hoveredIndustryId, setHoveredIndustryId] = useState(null);
+  const dropdownTimerRef = useRef(null);
+
   // Expandable Inline Navbar Search
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -45,6 +54,9 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
   const reducedMotion = useReducedMotion();
   const pillId = useId();
 
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const isHomePage = currentPath === '/' || currentPath === '' || currentPath === '/index.html';
+
   // Track active scroll section + overall page scroll progress hairline
   useEffect(() => {
     const updateScroll = () => {
@@ -53,15 +65,28 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
       setScrolled(y > 24);
       setScrollProgress(Math.min(1, Math.max(0, y / docH)));
 
-      const marker = y + window.innerHeight * 0.34;
-      let current = TOP_NAV_SECTIONS[0].id;
-      for (const item of TOP_NAV_SECTIONS) {
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= marker) {
-          current = item.id;
+      if (isHomePage) {
+        const marker = y + window.innerHeight * 0.34;
+        let current = TOP_NAV_SECTIONS[0].id;
+        for (const item of TOP_NAV_SECTIONS) {
+          const targetId = item.href.replace('#', '');
+          const el = document.getElementById(targetId);
+          if (el && el.offsetTop <= marker) {
+            current = item.id;
+          }
         }
+        setActiveSection(current);
+      } else if (currentPath.startsWith('/products') || currentPath.startsWith('/category') || currentPath.startsWith('/product')) {
+        setActiveSection('products');
+      } else if (currentPath.startsWith('/industr')) {
+        setActiveSection('industries');
+      } else if (currentPath.startsWith('/news')) {
+        setActiveSection('news-social');
+      } else if (currentPath.startsWith('/about') || currentPath.startsWith('/team')) {
+        setActiveSection('about');
+      } else if (currentPath.startsWith('/contact')) {
+        setActiveSection('contact');
       }
-      setActiveSection(current);
     };
 
     updateScroll();
@@ -69,9 +94,9 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
     window.addEventListener('resize', updateScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll, { passive: true });
+      window.removeEventListener('resize', updateScroll);
     };
-  }, []);
+  }, [isHomePage, currentPath]);
 
   // Focus input when inline search bar expands
   useEffect(() => {
@@ -95,7 +120,7 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Keyboard ergonomics (Ctrl/Cmd+K expands navbar search, Escape closes search/drawer)
+  // Keyboard ergonomics
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -104,11 +129,12 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
       } else if (e.key === 'Escape') {
         if (searchOpen) setSearchOpen(false);
         if (drawerOpen) setDrawerOpen(false);
+        if (openDropdown) setOpenDropdown(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [drawerOpen, searchOpen]);
+  }, [drawerOpen, searchOpen, openDropdown]);
 
   const searchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -119,32 +145,37 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
     }).slice(0, 6);
   }, [searchQuery]);
 
-  const scrollToSection = (e, targetSelector, id) => {
-    e.preventDefault();
-    setDrawerOpen(false);
-    if (id) setActiveSection(id);
-    const el = document.querySelector(targetSelector);
-    if (el) {
-      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-    }
-  };
+  const activeCategory = useMemo(() => {
+    const targetId = hoveredCategoryId || CATEGORIES_MANIFEST[0]?.id;
+    return CATEGORIES_MANIFEST.find((c) => c.id === targetId) || null;
+  }, [hoveredCategoryId]);
 
-  const handleDrawerLink = (e, item) => {
-    setDrawerOpen(false);
-    if (item.hash && window.location.pathname === '/') {
-      e.preventDefault();
-      document.querySelector(item.hash)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-      return;
-    }
-    if (onNavigate) {
-      e.preventDefault();
-      onNavigate(item.href);
-    }
-  };
+  const activeIndustry = useMemo(() => {
+    const targetId = hoveredIndustryId || INDUSTRIES[0]?.id;
+    return INDUSTRIES.find((ind) => ind.id === targetId) || null;
+  }, [hoveredIndustryId]);
+
+  const activeIndustryProducts = useMemo(() => {
+    if (!activeIndustry) return [];
+    const ids = activeIndustry.products || [];
+    const byId = ids
+      .map((id) => PRODUCTS.find((p) => p.id === id || p.slug === id))
+      .filter(Boolean);
+    const byTag = PRODUCTS.filter(
+      (p) =>
+        !byId.some((b) => b.id === p.id) &&
+        ((p.industries || []).some((i) => i.toLowerCase().includes(activeIndustry.id)) ||
+          (p.category || '').toLowerCase().includes('valve') ||
+          (p.category || '').toLowerCase().includes('pipe'))
+    );
+    return [...byId, ...byTag].slice(0, 7);
+  }, [activeIndustry]);
 
   const navigateTarget = (url) => {
     setSearchOpen(false);
     setSearchQuery('');
+    setOpenDropdown(null);
+    setDrawerOpen(false);
     if (onNavigate) {
       onNavigate(url);
     } else if (window.history && window.history.pushState) {
@@ -155,11 +186,67 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
     }
   };
 
+  const handleNavClick = (e, item) => {
+    e.preventDefault();
+    setDrawerOpen(false);
+    setOpenDropdown(null);
+    setActiveSection(item.id);
+
+    if (isHomePage && item.href.startsWith('#')) {
+      const el = document.querySelector(item.href);
+      if (el) {
+        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    if (item.route && item.route !== '/') {
+      navigateTarget(item.route);
+    } else {
+      navigateTarget('/');
+      setTimeout(() => {
+        const el = document.querySelector(item.href);
+        if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }, 240);
+    }
+  };
+
+  const handleDrawerLink = (e, item) => {
+    setDrawerOpen(false);
+    if (item.hash && isHomePage) {
+      e.preventDefault();
+      document.querySelector(item.hash)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+      return;
+    }
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(item.href);
+    }
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = searchQuery.trim();
     const targetUrl = q ? `/products?search=${encodeURIComponent(q)}` : '/products';
     navigateTarget(targetUrl);
+  };
+
+  const openMegaDropdown = (type) => {
+    if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
+    setOpenDropdown(type);
+    if (type === 'products' && !hoveredCategoryId) {
+      setHoveredCategoryId(CATEGORIES_MANIFEST[0]?.id || null);
+    }
+    if (type === 'industries' && !hoveredIndustryId) {
+      setHoveredIndustryId(INDUSTRIES[0]?.id || null);
+    }
+  };
+
+  const scheduleCloseMegaDropdown = () => {
+    if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
+    dropdownTimerRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 170);
   };
 
   const profileHref = isAuthenticated
@@ -176,47 +263,315 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
         <div className="le-topbar-inner">
           <a
             className="le-topbar-brand"
-            href="#top"
-            onClick={(e) => scrollToSection(e, '#top', 'about')}
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              if (isHomePage) {
+                window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+              } else {
+                navigateTarget('/');
+              }
+            }}
             aria-label="Lotus Tubes — Back to top"
           >
             <img src="/F.Assets/images/brand/final-logo.png" alt="Lotus Tubes" />
           </a>
 
-          {/* Center Nav with Motion-Primitives shared layoutId sliding pill */}
+          {/* Center Nav with Motion-Primitives sliding pill + Mega Dropdowns */}
           <nav
             className="le-topbar-nav"
             aria-label="Primary sections"
-            onMouseLeave={() => setHoveredSection(null)}
+            onMouseLeave={() => {
+              setHoveredSection(null);
+              scheduleCloseMegaDropdown();
+            }}
           >
             {TOP_NAV_SECTIONS.map((item) => {
               const isHighlighted = highlightedId === item.id;
               const isCurrent = activeSection === item.id;
+              const hasDropdown = Boolean(item.dropdown);
+              const isDropdownOpen = openDropdown === item.dropdown;
+
               return (
-                <a
+                <div
                   key={item.id}
-                  href={item.href}
-                  className={`le-topbar-link ${isCurrent ? 'is-active' : ''}`}
-                  aria-current={isCurrent ? 'location' : undefined}
-                  onMouseEnter={() => setHoveredSection(item.id)}
-                  onFocus={() => setHoveredSection(item.id)}
-                  onBlur={() => setHoveredSection(null)}
-                  onClick={(e) => scrollToSection(e, item.href, item.id)}
+                  className="le-nav-item-wrap"
+                  onMouseEnter={() => {
+                    setHoveredSection(item.id);
+                    if (hasDropdown) {
+                      openMegaDropdown(item.dropdown);
+                    } else {
+                      setOpenDropdown(null);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (hasDropdown) scheduleCloseMegaDropdown();
+                  }}
                 >
-                  {isHighlighted && (
-                    <motion.span
-                      layoutId={`le-topbar-pill-${pillId}`}
-                      className="le-topbar-pill"
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }
-                      }
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="le-topbar-link-label">{item.label}</span>
-                </a>
+                  <a
+                    href={item.route !== '/' ? item.route : item.href}
+                    className={`le-topbar-link ${isCurrent ? 'is-active' : ''} ${isDropdownOpen ? 'is-dd-open' : ''}`}
+                    aria-current={isCurrent ? 'location' : undefined}
+                    aria-haspopup={hasDropdown ? 'true' : undefined}
+                    aria-expanded={hasDropdown ? isDropdownOpen : undefined}
+                    onFocus={() => setHoveredSection(item.id)}
+                    onBlur={() => setHoveredSection(null)}
+                    onClick={(e) => handleNavClick(e, item)}
+                  >
+                    {isHighlighted && (
+                      <motion.span
+                        layoutId={`le-topbar-pill-${pillId}`}
+                        className="le-topbar-pill"
+                        transition={
+                          reducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }
+                        }
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="le-topbar-link-label">
+                      {item.label}
+                      {hasDropdown && (
+                        <ChevronDown
+                          size={12}
+                          className={`le-nav-chev ${isDropdownOpen ? 'is-rotated' : ''}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </a>
+
+                  {/* PRODUCTS MEGA DROPDOWN (Editorial Theme) */}
+                  <AnimatePresence>
+                    {item.dropdown === 'products' && isDropdownOpen && (
+                      <motion.div
+                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.985 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="le-mega-dd"
+                        role="region"
+                        aria-label="Product Catalogue Categories"
+                        onMouseEnter={() => openMegaDropdown('products')}
+                        onMouseLeave={scheduleCloseMegaDropdown}
+                      >
+                        <div className="le-mega-dd-head">
+                          <span className="le-mono le-mega-dd-kicker">
+                            <span className="le-mega-dot" />
+                            11 PRODUCT CATEGORIES
+                          </span>
+                          <a
+                            href="/products"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateTarget('/products');
+                            }}
+                            className="le-mega-dd-all le-mono"
+                          >
+                            Full Catalogue <ArrowUpRight size={12} />
+                          </a>
+                        </div>
+
+                        <div className="le-mega-dd-body">
+                          <div className="le-mega-dd-left">
+                            {CATEGORIES_MANIFEST.map((cat, idx) => {
+                              const isSel = activeCategory?.id === cat.id;
+                              return (
+                                <button
+                                  key={cat.id}
+                                  type="button"
+                                  onMouseEnter={() => setHoveredCategoryId(cat.id)}
+                                  onClick={() => navigateTarget(`/category/${cat.id}`)}
+                                  className={`le-mega-cat-btn ${isSel ? 'is-selected' : ''}`}
+                                >
+                                  <span className="le-mega-cat-left">
+                                    <span className="le-mega-idx le-mono">{String(idx + 1).padStart(2, '0')}</span>
+                                    <span className="le-mega-cat-title">{cat.title}</span>
+                                  </span>
+                                  <ChevronRight size={13} className="le-mega-arrow" />
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {activeCategory && (
+                            <div className="le-mega-dd-right">
+                              <div className="le-mega-right-head">
+                                <div>
+                                  <span className="le-mono le-mega-badge">{activeCategory.countBadge}</span>
+                                  <h4>{activeCategory.title}</h4>
+                                </div>
+                                <a
+                                  href={activeCategory.viewAllLink}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigateTarget(activeCategory.viewAllLink);
+                                  }}
+                                  className="le-mega-view-all le-mono"
+                                >
+                                  View All →
+                                </a>
+                              </div>
+
+                              <div className="le-mega-prod-list">
+                                {activeCategory.products.map((prod, pIdx) => (
+                                  <a
+                                    key={pIdx}
+                                    href={prod.link}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigateTarget(prod.link);
+                                    }}
+                                    className="le-mega-prod-item"
+                                  >
+                                    <div className="le-mega-prod-thumb">
+                                      <img src={prod.image} alt={prod.name} loading="lazy" />
+                                    </div>
+                                    <div className="le-mega-prod-info">
+                                      <div className="le-mega-prod-name">{prod.name}</div>
+                                      <div className="le-mega-prod-spec">{prod.spec}</div>
+                                    </div>
+                                    <ArrowUpRight size={13} className="le-mega-prod-go" />
+                                  </a>
+                                ))}
+                              </div>
+
+                              <div className="le-mega-right-foot le-mono">
+                                <span>SS 304 &amp; SS 316L · EN 10204 3.1 MTC</span>
+                                <a
+                                  href="/products"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigateTarget('/products');
+                                  }}
+                                >
+                                  Browse All 40+ →
+                                </a>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* INDUSTRIES MEGA DROPDOWN (Editorial Theme) */}
+                  <AnimatePresence>
+                    {item.dropdown === 'industries' && isDropdownOpen && (
+                      <motion.div
+                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.985 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="le-mega-dd"
+                        role="region"
+                        aria-label="Process Industries"
+                        onMouseEnter={() => openMegaDropdown('industries')}
+                        onMouseLeave={scheduleCloseMegaDropdown}
+                      >
+                        <div className="le-mega-dd-head">
+                          <span className="le-mono le-mega-dd-kicker">
+                            <span className="le-mega-dot" />
+                            {INDUSTRIES.length} PROCESS INDUSTRIES
+                          </span>
+                          <a
+                            href="/industries"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateTarget('/industries');
+                            }}
+                            className="le-mega-dd-all le-mono"
+                          >
+                            All Industries <ArrowUpRight size={12} />
+                          </a>
+                        </div>
+
+                        <div className="le-mega-dd-body">
+                          <div className="le-mega-dd-left">
+                            {INDUSTRIES.map((ind, idx) => {
+                              const isSel = activeIndustry?.id === ind.id;
+                              return (
+                                <button
+                                  key={ind.id}
+                                  type="button"
+                                  onMouseEnter={() => setHoveredIndustryId(ind.id)}
+                                  onClick={() => navigateTarget(`/industry/${ind.slug}`)}
+                                  className={`le-mega-cat-btn ${isSel ? 'is-selected' : ''}`}
+                                >
+                                  <span className="le-mega-cat-left">
+                                    <span className="le-mega-idx le-mono">{String(idx + 1).padStart(2, '0')}</span>
+                                    <span className="le-mega-cat-title">{ind.name}</span>
+                                  </span>
+                                  <ChevronRight size={13} className="le-mega-arrow" />
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {activeIndustry && (
+                            <div className="le-mega-dd-right">
+                              <div className="le-mega-right-head">
+                                <div>
+                                  <span className="le-mono le-mega-badge">
+                                    {activeIndustryProducts.length} MATCHING COMPONENTS
+                                  </span>
+                                  <h4>{activeIndustry.name}</h4>
+                                </div>
+                                <a
+                                  href={`/industry/${activeIndustry.slug}`}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigateTarget(`/industry/${activeIndustry.slug}`);
+                                  }}
+                                  className="le-mega-view-all le-mono"
+                                >
+                                  Industry Page →
+                                </a>
+                              </div>
+
+                              <div className="le-mega-prod-list">
+                                {activeIndustryProducts.map((prod) => (
+                                  <a
+                                    key={prod.id}
+                                    href={`/product/${prod.slug}`}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigateTarget(`/product/${prod.slug}`);
+                                    }}
+                                    className="le-mega-prod-item"
+                                  >
+                                    <div className="le-mega-prod-thumb">
+                                      <img src={prod.image} alt={prod.name} loading="lazy" />
+                                    </div>
+                                    <div className="le-mega-prod-info">
+                                      <div className="le-mega-prod-name">{prod.name}</div>
+                                      <div className="le-mega-prod-spec">{prod.standard || prod.material}</div>
+                                    </div>
+                                    <ArrowUpRight size={13} className="le-mega-prod-go" />
+                                  </a>
+                                ))}
+                              </div>
+
+                              <div className="le-mega-right-foot le-mono">
+                                <span>ASME BPE · ASTM A270 · 3-A Standards</span>
+                                <a
+                                  href={`/industry/${activeIndustry.slug}`}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigateTarget(`/industry/${activeIndustry.slug}`);
+                                  }}
+                                >
+                                  View Industry Details →
+                                </a>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </nav>
@@ -358,7 +713,7 @@ export const EditorialNav = ({ onOpenEnquiry, onNavigate }) => {
               {isAuthenticated && <span className="le-profile-dot" aria-hidden="true" />}
             </a>
 
-            {/* Mobile-only navigation drawer toggle (hidden on desktop >= 1081px) */}
+            {/* Mobile-only navigation drawer toggle */}
             <button
               type="button"
               className="le-menu-pill le-mobile-menu-btn"

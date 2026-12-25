@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from './context/LanguageContext';
 import { extractLangFromPath, localizePath } from './i18n/index.js';
 import EditorialNav from './components/layout/EditorialNav';
+import EditorialFooter from './components/layout/EditorialFooter';
 import TopBar from './components/layout/TopBar';
 import Navbar from './components/layout/Navbar';
 import MobileDrawer from './components/layout/MobileDrawer';
@@ -22,9 +23,10 @@ import TypographyCustomizer from './components/common/TypographyCustomizer';
 
 // Page Views
 import EditorialHomeView from './pages/EditorialHomeView';
+import EditorialProductsView from './pages/EditorialProductsView';
+import TeamProfileView from './pages/TeamProfileView';
 import Design2HomeView from './pages/Design2HomeView';
 import HomeView from './pages/HomeView';
-import ProductsView from './pages/ProductsView';
 import CategoryView from './pages/CategoryView';
 import ProductDetailView from './pages/ProductDetailView';
 import IndustriesView from './pages/IndustriesView';
@@ -51,6 +53,7 @@ const KNOWN_ROUTES = [
   'product',
   'industries',
   'industry',
+  'team',
   'about',
   'quality',
   'resources',
@@ -282,6 +285,11 @@ export const App = () => {
       title = t('seo_news_title', 'News and Social Activities | Lotus Tubes Corporate Updates');
       description = t('seo_news_desc', 'Official company announcements, pharmaceutical exhibition appearances, product releases, and social responsibility activities from Lotus Tubes.');
       breadcrumbs.push({ name: t('nav_news_social', 'News and Social Activities'), path: '/news' });
+    } else if (route === 'team') {
+      const personLabel = param ? param.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Leadership & Team';
+      title = `${personLabel} | Portfolio & Engineering Desk | Lotus Tubes`;
+      description = 'Meet Lotus Tubes executive leadership and dedicated technical coordinators in Mumbai delivering certified SS 304 and SS 316L sanitary supply.';
+      breadcrumbs.push({ name: 'Team Portfolio', path: `/team/${param || 'chirag-shah'}` });
     } else if (route === 'privacy-policy') {
       title = 'Privacy Policy | Lotus Tubes (Lotus Impex)';
       description = 'Privacy Policy for Lotus Tubes (Lotus Impex) B2B stainless steel sanitary pipes, fittings, and valves enquiries, customer accounts, and communications.';
@@ -388,6 +396,12 @@ export const App = () => {
   };
 
   const isEditorialHome = route === 'home';
+  const isEditorialPage =
+    route === 'home' ||
+    route === 'products' ||
+    route === 'news' ||
+    route === 'news-social' ||
+    route === 'team';
 
   return (
     <div id="app" className={`app-root ${isRTL ? 'app-root--rtl' : ''}`}>
@@ -414,7 +428,7 @@ export const App = () => {
               Skip to main content
             </a>
 
-            {isEditorialHome ? (
+            {isEditorialPage ? (
               <EditorialNav
                 onOpenSearch={() => setIsSearchOpen(true)}
                 onOpenEnquiry={handleOpenEnquiry}
@@ -456,7 +470,14 @@ export const App = () => {
                   <NewsSocialView onOpenEnquiry={handleOpenEnquiry} />
                 )}
                 {route === 'products' && (
-                  <ProductsView onOpenEnquiry={handleOpenEnquiry} />
+                  <EditorialProductsView onNavigate={navigateClientRoute} onOpenEnquiry={handleOpenEnquiry} />
+                )}
+                {route === 'team' && (
+                  <TeamProfileView
+                    slug={param}
+                    onNavigate={navigateClientRoute}
+                    onOpenEnquiry={handleOpenEnquiry}
+                  />
                 )}
                 {route === 'category' && (
                   <CategoryView slug={param} onOpenEnquiry={handleOpenEnquiry} />
@@ -486,11 +507,17 @@ export const App = () => {
               </ErrorBoundary>
             </main>
 
-            {/* Dual Split Pre-Footer Action Banner (Subpages only; Home has integrated editorial footer) */}
-            {!isEditorialHome && <PreFooterBanner onOpenEnquiry={handleOpenEnquiry} />}
+            {/* Dual Split Pre-Footer Action Banner (Legacy subpages only) */}
+            {!isEditorialPage && <PreFooterBanner onOpenEnquiry={handleOpenEnquiry} />}
 
             {/* Global Public Footer */}
-            {!isEditorialHome && <Footer onOpenTypography={() => setIsTypographyOpen(true)} />}
+            {!isEditorialHome && (
+              isEditorialPage ? (
+                <EditorialFooter onNavigate={navigateClientRoute} />
+              ) : (
+                <Footer onOpenTypography={() => setIsTypographyOpen(true)} />
+              )
+            )}
           </div>
         )}
 

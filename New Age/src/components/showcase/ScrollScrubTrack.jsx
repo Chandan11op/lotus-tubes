@@ -27,7 +27,7 @@ const COMPANY_STAGES = [
 
 const DISCIPLINES = [
   {
-    slug: 'sanitary-pipes',
+    slug: 'sanitary-tubes',
     title: 'Sanitary\nPipes & Tubes',
     desc: 'SS 304 and SS 316L welded and seamless tubing with electro-polished (EP) and mechanically polished (MP) finishes.',
     icon: (
@@ -49,7 +49,7 @@ const DISCIPLINES = [
     ),
   },
   {
-    slug: 'tri-clamp',
+    slug: 'sanitary-hose-fittings',
     title: 'Tri-Clamp\n& Unions',
     desc: 'Ferrules, single/double pin clamps, SMS 1145 and DIN 11851 unions engineered for rapid CIP/SIP disassembly.',
     icon: (
@@ -61,7 +61,7 @@ const DISCIPLINES = [
     ),
   },
   {
-    slug: 'gaskets',
+    slug: 'sanitary-gasket',
     title: 'Hygienic\nGaskets',
     desc: 'Silicone, EPDM, PTFE, and FKM/Viton Tri-Clamp sealing rings compatible with high-purity thermal cycling.',
     icon: (
@@ -72,7 +72,7 @@ const DISCIPLINES = [
     ),
   },
   {
-    slug: 'manual-valves',
+    slug: 'sanitary-valves',
     title: 'Manual &\nActuated Valves',
     desc: 'Sanitary butterfly, diaphragm, 3-piece TC ball, sampling, and pneumatic valves configured per line requirement.',
     icon: (
@@ -83,7 +83,7 @@ const DISCIPLINES = [
     ),
   },
   {
-    slug: 'tank-cleaning',
+    slug: 'sanitary-tank-accessories',
     title: 'Tank &\nCIP Systems',
     desc: 'Static and 360° rotary spray balls, pressure manholes, and borosilicate sight glasses for hygienic vessels.',
     icon: (
@@ -101,6 +101,7 @@ export const ScrollScrubTrack = ({
   sceneRef,
   progressRef,
   activeStageIdx = 0,
+  activeVideoIdx = 0,
   logoActive = false,
   reducedMotion = false,
   giantRef,
@@ -113,13 +114,14 @@ export const ScrollScrubTrack = ({
   return (
     <section className="le-track" id="services" ref={trackRef} aria-label="Sanitary Flow Disciplines">
       <div className={`le-scene ${logoActive ? 'is-logo-active' : ''}`} ref={sceneRef}>
-        {/* Full-screen background pipe joining + zoom + shining Lotus Tubes logo */}
+        {/* Full-screen background video + pipe joining + zoom + shining Lotus Tubes logo */}
         <DisciplineFlowCanvas
           progressRef={progressRef}
+          activeVideoIdx={activeVideoIdx}
           reducedMotion={reducedMotion}
         />
 
-        {/* Foreground Giant Watermark (ahead of background animation, lightens when logo shines) */}
+        {/* Foreground Giant Watermark */}
         <div className="le-giant" ref={giantRef} aria-hidden="true">
           Sanitary flow
         </div>
